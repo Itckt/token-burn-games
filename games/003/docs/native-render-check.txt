@@ -1,0 +1,13 @@
+2026-11-26 — native offscreen renderer validation
+
+Native renderer: llvmpipe (LLVM 19.1.7, 256 bits) OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1
+Actual GLES replay passed: 1455 operations; 97 draws; all framebuffer checks complete; GL error 0.
+
+Five shader programs compiled and linked on the system Mesa EGL context.
+Four 900x480 frames reviewed: district November afternoon, district November evening,
+district July rain, and normal battle evening.
+
+Scope: actual application renderer API calls, native GLSL compilation/linking,
+framebuffer completeness, GL errors and canvas pixels.
+This is not a browser DOM screenshot, CSS layout check, phone touch test or FPS benchmark.
+No packages were installed; the temporary inspection tools are not game dependencies.

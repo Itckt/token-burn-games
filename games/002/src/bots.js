@@ -8,6 +8,14 @@
   const Freight = node ? require("./freight.js") : Slipwake.freight;
   const Supply = node ? require("./supply.js") : Slipwake.supply;
 
+  const skills=Object.freeze({
+    friendly:{reaction:1.45,spread:.51,turn:7,cadence:1.48},
+    standard:{reaction:1,spread:.25,turn:12,cadence:1},
+    expert:{reaction:.65,spread:.12,turn:16,cadence:.83}
+  });
+  function skill(match,actor) {
+    return actor.team===1 && Object.hasOwn(skills,match.difficulty) ? skills[match.difficulty] : skills.standard;
+  }
   function chooseEnemy(match, actor) {
     let best = Infinity, target = -1;
     for (const foe of match.actors) {
@@ -28,6 +36,7 @@
     return next;
   }
   function intent(match, actor, dt) {
+    const level=skill(match,actor);
     const rally = actor.team === 0 && match.relay?.carrier !== actor.id ? match.rally : null;
     const supply = !rally && Supply.destination(match, actor);
     const station = match.signal && Signal.stations[match.signal.station];
@@ -44,11 +53,11 @@
       actor.task = task;
       actor.lastFocus = focus;
       actor.target = focus ?? chooseEnemy(match, actor);
-      actor.think = 0.38 + match.random() * 0.25;
+      actor.think = (0.38 + match.random() * 0.25)*level.reaction;
       const goal = objective || match.actors[actor.target];
       actor.path = goal && !A.clearLine(actor.x, actor.z, goal.x, goal.z, A.radius + 0.03)
         ? A.route(actor.x, actor.z, goal.x, goal.z) : [];
-      actor.spread = (match.random() - 0.5) * 0.25;
+      actor.spread = (match.random() - 0.5) * level.spread;
     }
     const foe = match.actors[actor.target];
     if (!foe && !objective) return null;
@@ -80,12 +89,15 @@
         if (d > 0 && d < 1.3) { mx += ax / d * (1.3 - d) * 2; mz += az / d * (1.3 - d) * 2; }
       }
     }
+    // walk() normalizes steering. Without this arrival speed, a tiny spacing
+    // correction beside the objective becomes a full-speed step every tick.
+    if (objective && !followingPath) pace*=Math.min(1,Math.hypot(mx,mz)/0.8);
     const aim = Math.atan2(aimX, aimZ) + (foe ? actor.spread : 0);
-    const yaw = M.angleMix(actor.yaw, aim, 1 - Math.exp(-12 * dt));
+    const yaw = M.angleMix(actor.yaw, aim, 1 - Math.exp(-level.turn * dt));
     return {mx, mz, pace, yaw, fire: visible && distance < 12.2 && Math.cos(yaw - aim) > 0.96,
       pulse: visible && distance < 2.55 && actor.id % 3 === 2};
   }
-  const api = {intent};
+  const api = {intent,skills,skill};
   if (node) module.exports = api;
   else (globalThis.Slipwake ||= {}).bots = api;
 })();

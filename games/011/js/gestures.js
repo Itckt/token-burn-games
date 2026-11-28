@@ -13,9 +13,11 @@
     listen(canvas, "pointerdown", event => {
       if (!available() || event.button !== 0 || pointers.size >= 2) return;
       const x = event.clientX, y = event.clientY;
-      const tap = probing() && pointers.size === 0;
-      for (const p of pointers.values()) p.tap = false;
-      pointers.set(event.pointerId, { x, y, startX: x, startY: y, tap });
+      const pending = pointers.size === 0, tap = probing() && pending;
+      // All single-pointer presses tolerate a little hand jitter. The second
+      // pointer starts pinching immediately and cancels both tap candidates.
+      for (const p of pointers.values()) { p.tap = false; p.pending = false; }
+      pointers.set(event.pointerId, { x, y, startX: x, startY: y, tap, pending });
       canvas.setPointerCapture(event.pointerId);
       canvas.focus({ preventScroll: true });
     });
@@ -26,10 +28,10 @@
       const two = pointers.size === 2, before = two ? span() : 0;
       let dx = x - p.x, dy = y - p.y;
       p.x = x; p.y = y;
-      if (p.tap) {
+      if (p.pending) {
         dx = x - p.startX; dy = y - p.startY;
         if (Math.hypot(dx, dy) <= tapSlop) return;
-        p.tap = false;
+        p.tap = false; p.pending = false;
       }
       if (two) {
         const after = span();
@@ -54,7 +56,18 @@
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? pageHeight() : 1;
       magnify(Math.exp(clamp(event.deltaY * unit, -260, 260) * 0.00135));
     }, { passive: false });
-    return () => pointers.clear();
+    return () => {
+      const captured = Array.from(pointers.keys());
+      pointers.clear();
+      // Blur, a hidden page or context loss ends the gesture before pointerup.
+      // Release native capture too, so returning cannot keep routing to canvas.
+      if (typeof canvas.releasePointerCapture !== "function") return;
+      for (const id of captured) {
+        try {
+          if (!canvas.hasPointerCapture || canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+        } catch { /* The browser may already have released this pointer. */ }
+      }
+    };
   }
 
   if (common) module.exports = { bind };

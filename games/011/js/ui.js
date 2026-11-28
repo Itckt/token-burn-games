@@ -281,7 +281,8 @@
 
   function stationLabel(local) {
     const azimuth = local.bearing === null || local.km < 0.05 ? "" : " · " + degrees(local.bearing);
-    return local.zone + " · " + local.km.toFixed(1) + " km" + azimuth;
+    const zone = { Eye: "風眼", Eyewall: "眼壁", Rainband: "雨帶", "Between bands": "雨帶之間" }[local.zone] || local.zone;
+    return zone + " · " + local.km.toFixed(1) + " km" + azimuth;
   }
 
   function clock(time) {

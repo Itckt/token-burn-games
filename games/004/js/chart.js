@@ -4,6 +4,11 @@
   const Beacon = root.HarbourBeacon, Cargo = root.HarbourCargo, Cableway = root.HarbourCableway;
   // Plot world x/z. North is negative z. The backing canvas is twice the chart's design size.
   const mapPoint = (x, z) => [84 + x * 0.80, 24 + z * 0.40];
+  function context2D(canvas) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Chart Canvas 2D is unavailable');
+    return ctx;
+  }
   function line(ctx, points) {
     ctx.beginPath();
     points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
@@ -17,7 +22,7 @@
       [[[2,13],[26,13],[21,17],[6,17],[2,13]],[[6,12],[6,8],[21,8],[22,12]],[[9,7],[9,4],[18,4],[18,7]],[[10,10],[12,10]],[[15,10],[18,10]]]
     ];
     buttons.forEach((button, i) => {
-      const ctx = button.querySelector('canvas').getContext('2d');
+      const ctx = context2D(button.querySelector('canvas'));
       ctx.setTransform(2,0,0,2,0,0); ctx.clearRect(0,0,28,22); ctx.lineWidth = 1.3;
       ctx.strokeStyle = i === selected ? '#ff9a7b' : '#a5b3b3';
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -26,7 +31,7 @@
   }
   function chartBase(city) {
     const plate = document.createElement('canvas'); plate.width = 336; plate.height = 136;
-    const ctx = plate.getContext('2d'); ctx.scale(2,2);
+    const ctx = context2D(plate); ctx.scale(2,2);
     ctx.fillStyle = '#142126'; ctx.fillRect(0,0,168,68);
     ctx.strokeStyle = '#253338'; ctx.lineWidth = 0.55;
     for (let x = 0; x < 168; x += 14) line(ctx, [[x,0],[x,68]]);
@@ -81,7 +86,7 @@
   function routePlate(base, routeIndex) {
     const plate = document.createElement('canvas');
     plate.width = base.width; plate.height = base.height;
-    const ctx = plate.getContext('2d');
+    const ctx = context2D(plate);
     ctx.drawImage(base, 0, 0); ctx.scale(2, 2);
     const path = [];
     for (let i = 0; i <= 100; i++) {
@@ -111,12 +116,14 @@
       const base = chartBase(city);
       this.plates = F.routes.map((_, i) => routePlate(base, i));
     }
-    pick(clientX, clientY) {
+    pick(clientX, clientY, radius = 9) {
       const {left, top, width, height} = this.canvas.getBoundingClientRect();
       const x = clientX - left, y = clientY - top;
-      if (!this.markers || !(width > 0 && height > 0 && x >= 0 && x < width && y >= 0 && y < height)) return null;
-      let nearest = null, distance = 9;
-      // Use CSS pixels and the last painted chart. A slow frame must not move the hit target.
+      if (!this.markers || !Number.isFinite(radius) || radius <= 0 ||
+          !(width > 0 && height > 0 && x >= 0 && x < width && y >= 0 && y < height)) return null;
+      let nearest = null, distance = radius;
+      // The radius is in CSS pixels: fingers get more room without changing which
+      // nearby marker wins. Use the last painted chart so slow frames cannot move it.
       for (const [id, [mx, my]] of Object.entries(this.markers)) {
         const d = Math.hypot(mx * width / 168 - x, my * height / 68 - y);
         if (d < distance) { nearest = id; distance = d; }
@@ -124,7 +131,7 @@
       return nearest;
     }
     draw(state, shot, aspect) {
-      const ctx = this.canvas.getContext('2d');
+      const ctx = context2D(this.canvas);
       ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(this.plates[state.route], 0, 0); ctx.scale(2,2);
       ctx.lineWidth = 0.75;
       const eye = mapPoint(shot.eye[0], shot.eye[2]);

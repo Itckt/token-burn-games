@@ -208,9 +208,11 @@ function environment(options={}) {
   const doc=new Events(), win=new Events(), elements=new Map();
   doc.options=options; doc.body=new Element("body",doc); doc.activeElement=doc.body; doc.hidden=false;
   doc.createElement=tag=>new Element(tag,doc);
+  doc.createElementNS=(namespace,tag)=>{const node=new Element(tag,doc);node.namespaceURI=namespace;return node;};
   for (const match of html.matchAll(/<([a-z][\w-]*)\s+([^>]*?\bid="([^"]+)"[^>]*)>/gi)) {
     const el=doc.createElement(match[1]), attrs=match[2];
     el.id=match[3];
+    if (el.tagName === "SVG") el.namespaceURI = "http://www.w3.org/2000/svg";
     for (const a of attrs.matchAll(/([\w-]+)="([^"]*)"/g)) el.setAttribute(a[1],a[2]);
     el.className=el.getAttribute("class")||""; el.hidden=/\bhidden(?:\s|$)/.test(attrs);
     elements.set(el.id,el);

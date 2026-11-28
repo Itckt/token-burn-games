@@ -29,33 +29,34 @@ function bindTwistTrials(session, byId, changed, focusPuzzle, storage) {
       best = records.record(trial.code, session.trialElapsed(), trial.turns);
       recorded = trial;
     }
-    input.disabled = daily.disabled = active;
+    input.disabled = daily.disabled = active || session.exerciseActive;
     start.hidden = active;
     start.disabled = !draft || !session.canStartSequence;
-    start.textContent = finished ? "Retry trial" : "Start trial";
+    start.textContent = finished ? "再挑戰一次" : "開始計時賽";
     end.hidden = !active;
     byId("trial-stage").hidden = !trial;
     byId("view-label").hidden = !!trial;
     if (trial) byId("trial-stage-code").textContent = trial.code;
     byId("trial-turns").textContent = trial?.turns ?? 0;
     byId("trial-best").textContent = best ? TwistTrials.formatTime(best.ms) : "—";
-    byId("trial-best-turns").textContent = best ? best.turns + (best.turns === 1 ? " turn" : " turns") : "";
+    byId("trial-best-turns").textContent = best ? best.turns + " 步" : "";
     let note = message;
-    if (finished) note = "Solved. Retry this code to race the same mix.";
-    else if (active) note = trial.startedAt === null ? "Inspect the cube. Your first turn starts the clock." :
-      "Clock running. End trial to keep the last completed turn and return to free play.";
+    if (session.exerciseActive) note = "先完成或離開目前嘅教學／挑戰，再開始計時賽。";
+    else if (finished) note = "六面還原！再玩同一代碼，挑戰自己個紀錄。";
+    else if (active) note = trial.startedAt === null ? "慢慢觀察；你手動轉第一步先開始計時。" :
+      "計緊時間。結束計時賽會保留最後完成嘅一轉，返回自由練習。";
     if (status.textContent !== note) status.textContent = note;
     syncClock();
   }
 
   function readCode() {
-    if (session.trialActive) return;
+    if (session.trialActive || session.exerciseActive) return;
     try {
       draft = TwistTrials.parseCode(input.value);
-      message = draft.length + (draft.length === 1 ? " scramble turn." : " scramble turns.");
-    } catch (error) {
+      message = "用 " + draft.length + " 步打亂嘅固定開局。";
+    } catch {
       draft = null;
-      message = error.message;
+      message = "格式：1–20 步數、連字號，再加 1–16 個英文字母或數字，例如 3-HKBU。";
     }
     best = draft ? records.best(draft.code) : null;
     input.setAttribute("aria-invalid", String(!draft));
@@ -63,6 +64,7 @@ function bindTwistTrials(session, byId, changed, focusPuzzle, storage) {
   }
   input.addEventListener("input", readCode);
   daily.addEventListener("click", () => {
+    if (session.trialActive || session.exerciseActive) return;
     input.value = TwistTrials.dailyCode();
     readCode();
   });
@@ -83,7 +85,7 @@ function bindTwistTrials(session, byId, changed, focusPuzzle, storage) {
   });
   end.addEventListener("click", () => {
     if (session.endTrial()) {
-      message = "Trial ended. You can keep playing this position.";
+      message = "計時賽已結束，可以由而家嘅位置繼續練習。";
       changed();
       start.focus();
     }

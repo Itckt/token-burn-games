@@ -25,14 +25,14 @@ test("the starter mix is playable immediately and reset creates a fresh solved c
 test("a turn eases through fractional angles and commits its integer state at the boundary", () => {
   const s = new Session([]);
   s.manual("F'");
-  s.tick(132.5);
+  s.tick(47.5);
   close(s.active.angle, Math.PI / 2 * 0.15625);
   assert.deepEqual(s.pieces, cube.create());
   assert.deepEqual(s.history, []);
-  s.tick(132.5);
+  s.tick(47.5);
   close(s.active.progress, 0.5);
   close(s.active.angle, Math.PI / 4);
-  s.tick(265);
+  s.tick(95);
   assert.deepEqual(s.pieces, cube.turn(cube.create(), "F'"));
   assert.deepEqual(s.history, ["F'"]);
   assert.equal(s.active, null);
@@ -41,14 +41,20 @@ test("a turn eases through fractional angles and commits its integer state at th
 
 test("rapid manual input is ordered, bounded and carried across a late frame", () => {
   const s = new Session([]);
-  const moves = cube.scramble(16, seeded(32));
-  for (const m of moves) assert.equal(s.manual(m), true);
+  const moves = cube.scramble(4, seeded(32));
+  for (const m of moves) {
+    const revision = s.revision;
+    assert.equal(s.manual(m), true);
+    assert.ok(s.revision > revision, "each queued input needs a UI revision");
+  }
+  const fullRevision = s.revision;
   assert.equal(s.manual("U"), false);
+  assert.equal(s.revision, fullRevision);
   assert.equal(s.scramble(), false);
   assert.equal(s.requestSolve(), null);
   assert.equal(s.undo(), false);
-  s.tick(900);
-  assert.ok(s.cursor >= 1);
+  s.tick(285);
+  assert.equal(s.cursor, 1);
   assert.ok(s.active.progress > 0);
   assert.ok(s.manual("U"));
   s.tick(20000);
@@ -59,7 +65,7 @@ test("rapid manual input is ordered, bounded and carried across a late frame", (
 
 test("the slider changes the remaining duration without moving the current angle", () => {
   const s = new Session([]);
-  s.manual("D2");
+  s.playAlgorithm(["D2"]);
   s.tick(530 * 1.25 / 2);
   close(s.active.progress, 0.5);
   const angle = s.active.angle;
@@ -72,6 +78,32 @@ test("the slider changes the remaining duration without moving the current angle
   s.tick(530 * 1.25 / 4);
   assert.equal(s.active, null);
   assert.deepEqual(s.history, ["D2"]);
+});
+
+test("manual and undo turns keep a fixed responsive pace at every playback speed", () => {
+  for (const speed of SPEEDS) {
+    for (const [move, duration] of [["R", 190], ["F2", 237.5]]) {
+      const s = new Session([]);
+      s.setSpeed(speed);
+      assert.ok(s.manual(move));
+      s.tick(duration / 2);
+      close(s.active.progress, 0.5);
+      const angle = s.active.angle;
+      s.setSpeed(speed === 2 ? 0.5 : 2);
+      assert.equal(s.active.angle, angle);
+      s.tick(duration / 2 - 0.001);
+      assert.equal(s.history.length, 0);
+      s.tick(0.001);
+      assert.deepEqual(s.history, [move]);
+      assert.equal(s.mode, "idle");
+      assert.ok(s.undo());
+      s.tick(duration - 0.001);
+      assert.equal(s.history.length, 1);
+      s.tick(0.001);
+      assert.ok(s.solved);
+      assert.deepEqual(s.history, []);
+    }
+  }
 });
 
 test("undo animates one inverse and removes one recorded turn, including a half turn", () => {
@@ -285,6 +317,47 @@ test("failed loads and invalid scramble samples preserve the puzzle, history and
     assert.deepEqual(s.history, cube.STARTER);
     assert.equal(s.source, "Starter mix");
   }
+});
+
+test("a guided exercise allows manual turns while blocking assists until load or reset clears the gate", () => {
+  const s = new Session(["F"]);
+  s.exercise = { kind: "tutorial" };
+  assert.equal(s.exerciseActive, true);
+  assert.equal(s.canStartSequence, false);
+  const before = cube.clone(s.pieces), history = s.history.slice(), source = s.source;
+  assert.equal(s.undo(), false);
+  assert.equal(s.scramble(), false);
+  assert.equal(s.playAlgorithm(["F'"]), false);
+  assert.equal(s.requestSolve(), null);
+  assert.equal(s.startTrial("3-HKBU"), false);
+  assert.equal(s.seek(0), false);
+  assert.deepEqual(s.pieces, before);
+  assert.deepEqual(s.history, history);
+  assert.throws(() => s.load(["X"], "Bad load"), RangeError);
+  assert.equal(s.exerciseActive, true, "a failed load must preserve the exercise");
+  assert.ok(s.manual("F'"));
+  s.tick(190);
+  assert.ok(s.solved);
+  assert.equal(s.source, source, "manual lesson turns must retain the exercise label");
+  assert.equal(s.exerciseActive, true, "the owner decides when a lesson is complete");
+  assert.equal(s.canStartSequence, false);
+
+  s.exercise = null;
+  assert.equal(s.exerciseActive, false);
+  assert.equal(s.canStartSequence, true);
+  assert.ok(s.undo());
+  s.tick(190);
+  s.exercise = { kind: "arcade" };
+  s.load(["R2"], "Replacement");
+  assert.equal(s.exerciseActive, false);
+  assert.equal(s.canStartSequence, true);
+  s.exercise = { kind: "arcade" };
+  s.manual("U");
+  s.reset();
+  assert.equal(s.exercise, null);
+  assert.equal(s.active, null);
+  assert.ok(s.solved);
+  assert.equal(s.canStartSequence, true);
 });
 
 test("fractional frame intervals commit exactly on quarter- and half-turn boundaries at every speed", () => {

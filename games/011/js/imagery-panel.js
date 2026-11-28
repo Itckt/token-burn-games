@@ -7,7 +7,8 @@
   const lighting = common ? require("./lighting.js") : root.Isobar.lighting;
   const doppler = common ? require("./doppler.js") : root.Isobar.doppler;
   const ui = common ? require("./ui.js") : root.Isobar.ui;
-  const MAP_NAMES = { radar: "Rain rate", doppler: "Doppler wind", wind: "Wind field", pressure: "Pressure relief" };
+  const MAP_NAMES = { radar: "降雨雷達", doppler: "多普勒風速", wind: "風場", pressure: "氣壓地形" };
+  const LIGHT_PERIODS = { Night: "夜晚", Daylight: "日間", Dawn: "清晨", Dusk: "黃昏" };
 
   function mount({ doc, get, all, listen, state, schedule, changed, probePoint, readings }) {
     const imagery = all("[data-imagery]"), layers = all("[data-layer]"), products = all("[data-product]");
@@ -36,7 +37,7 @@
     colorScale("doppler-ramp", doppler.STOPS, "speed", "velocity");
 
     function syncLight() {
-      const time = lighting.clock(state.lightMinutes), period = lighting.at(state.lightMinutes).period;
+      const time = lighting.clock(state.lightMinutes), period = LIGHT_PERIODS[lighting.at(state.lightMinutes).period];
       lightTime.value = String(state.lightMinutes);
       lightTime.setAttribute("aria-valuetext", time + ", " + period);
       get("light-reading").textContent = time + " · " + period;
@@ -45,7 +46,7 @@
     function syncPosition() {
       position.value = String(state.cloudPercent);
       const percent = state.cloudPercent + "%";
-      position.setAttribute("aria-valuetext", percent + " clouds, " + (100 - state.cloudPercent) + "% map");
+      position.setAttribute("aria-valuetext", percent + " 雲圖，" + (100 - state.cloudPercent) + "% 地圖");
       get("stage").style.setProperty("--split", percent);
     }
 
@@ -56,12 +57,13 @@
         button.setAttribute("aria-pressed", String(antenna.x === preset.x && antenna.z === preset.z));
       }
       const km = v => (Math.abs(v) * field.KM_PER_UNIT).toFixed(1);
-      get("radar-coordinates").textContent = km(antenna.x) + " km " + (antenna.x < 0 ? "W" : "E") + " · " +
-        km(antenna.z) + " km " + (antenna.z > 0 ? "S" : "N");
+      get("radar-coordinates").textContent = km(antenna.x) + " km " + (antenna.x < 0 ? "西" : "東") + " · " +
+        km(antenna.z) + " km " + (antenna.z > 0 ? "南" : "北");
       get("radar-place").disabled = !online || !probePoint();
     }
 
     function sync() {
+      syncPosition(); syncLight();
       const mode = state.imagery, radar = mode === "radar" || mode === "doppler";
       const split = online && state.comparing, mapOnly = mode !== "cloud" && !state.comparing;
       if (!split && doc.activeElement === position) (online ? compare : get("storm-canvas")).focus({ preventScroll: true });

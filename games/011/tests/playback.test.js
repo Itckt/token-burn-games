@@ -24,7 +24,7 @@ test("chapter buttons and scrubbing sample the same seeded scene and update both
   for (const [index, stage] of cycle.STAGES.entries()) {
     p.data("stage", String(index)).click(); p.step();
     checkPose(p, stage.start);
-    assert.equal(p.get("cycle-stage").textContent, stage.name);
+    assert.equal(p.get("cycle-stage").textContent, ["形成期", "增強期", "最強期", "減弱期"][index]);
     assert.equal(p.data("stage", String(index)).getAttribute("aria-current"), "step");
     assert.equal(p.get("signal").value, String(stage.from));
     assert.equal(p.get("viewport-signal").value, String(stage.from));
@@ -34,7 +34,7 @@ test("chapter buttons and scrubbing sample the same seeded scene and update both
   }
   slide(p, "cycle-time", 22.3); p.step();
   checkPose(p, 22.3); const first = p.last();
-  assert.match(p.get("cycle-time").getAttribute("aria-valuetext"), /22\.3 seconds, Deepening/);
+  assert.match(p.get("cycle-time").getAttribute("aria-valuetext"), /22\.3 秒，增強期/);
   slide(p, "cycle-time", 59.3); p.step();
   slide(p, "cycle-time", 22.3); p.step(8000);
   assert.deepEqual(p.last(), first);
@@ -45,7 +45,7 @@ test("chapter buttons and scrubbing sample the same seeded scene and update both
 test("life cycle playback honours speed, pause and visibility, stops exactly at the end and replays from zero", () => {
   const p = createPage({ reducedMotion: true });
   p.get("cycle-play").click(); p.step(5000);
-  assert.equal(p.get("cycle-play-label").textContent, "Pause life cycle");
+  assert.equal(p.get("cycle-play-label").textContent, "暫停颱風一生");
   p.data("speed", "2").click(); p.run(50, 20);
   checkPose(p, 2);
   p.get("cycle-play").click(); p.step(30000);
@@ -54,13 +54,13 @@ test("life cycle playback honours speed, pause and visibility, stops exactly at 
   p.doc.hidden = true; p.doc.fire("visibilitychange"); p.step(8000);
   p.doc.hidden = false; p.doc.fire("visibilitychange"); p.step(9000); checkPose(p, 2.04);
   slide(p, "cycle-time", 59.8); p.step();
-  assert.equal(p.get("cycle-play-label").textContent, "Resume life cycle");
+  assert.equal(p.get("cycle-play-label").textContent, "繼續颱風一生");
   p.get("cycle-play").click(); p.step(); p.run(3, 75);
   checkPose(p, 60);
   assert.equal(p.frames.size, 0);
   assert.equal(p.get("cycle-time").value, "60.0");
   assert.equal(p.get("cycle-position").textContent, "01:00 / 01:00");
-  assert.equal(p.get("cycle-play-label").textContent, "Replay life cycle");
+  assert.equal(p.get("cycle-play-label").textContent, "重播颱風一生");
   assert.equal(p.get("wind-value").textContent, cycle.readingsAt(60).wind.toFixed(0));
   p.key(" "); p.step(9000); checkPose(p, 0);
   assert.equal(p.get("signal").value, "1"); assert.equal(p.last().speed, 2);
@@ -72,7 +72,7 @@ test("manual control takes over from the current pose, including an edit to the 
   const paused = p.last();
   assert.notEqual(paused.strength, storm.normalized(paused.signal));
   slide(p, "viewport-signal", paused.signal); p.step();
-  assert.equal(p.get("cycle-stage").textContent, "Manual control");
+  assert.equal(p.get("cycle-stage").textContent, "手動控制");
   close(p.last().time, paused.time); close(p.last().phase, paused.phase);
   close(p.last().strength, storm.normalized(paused.signal));
   assert.equal(p.frames.size, 0);
@@ -85,7 +85,7 @@ test("manual control takes over from the current pose, including an edit to the 
   const expected = { ...playing, playing: true };
   storm.advance(expected, 0.02);
   for (const key of ["phase", "time", "strength", "rainTravel"]) close(p.last()[key], expected[key]);
-  assert.equal(p.get("cycle-play-label").textContent, "Play life cycle");
+  assert.equal(p.get("cycle-play-label").textContent, "播放颱風一生");
 });
 
 test("context restoration picks up the same radar, probe and life cycle frame and releases both sets of resources", () => {
@@ -104,7 +104,7 @@ test("context restoration picks up the same radar, probe and life cycle frame an
   assert.equal(p.get("probe-location").textContent, location);
   assert.equal(p.get("probe-rain").textContent, rain);
   assert.equal(p.get("probe-marker").hidden, false);
-  assert.equal(p.get("cycle-stage").textContent, "Peak");
+  assert.equal(p.get("cycle-stage").textContent, "最強期");
   p.win.fire("pagehide", { persisted: false }); assert.ok(p.gl.resources.every(r => r.deleted));
 });
 
@@ -115,10 +115,10 @@ test("the static instrument readouts and stage inspection work when WebGL is una
   assert.equal(p.data("imagery", "radar").disabled, true);
   p.key("p"); p.data("probe", "eye").click();
   p.data("stage", "2").click();
-  assert.equal(p.get("probe-location").textContent, "Eye · 0.0 km");
+  assert.equal(p.get("probe-location").textContent, "風眼 · 0.0 km");
   assert.equal(p.get("probe-pressure").textContent, cycle.readingsAt(34).pressure.toFixed(0));
   assert.equal(p.get("signal-output").textContent, "10");
   assert.equal(p.get("model-time").textContent, "T+ 00:34");
-  assert.equal(p.get("status-text").textContent, "Graphics offline");
+  assert.equal(p.get("status-text").textContent, "圖像暫時未能顯示");
   assert.equal(p.frames.size, 0);
 });

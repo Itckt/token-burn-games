@@ -68,6 +68,7 @@
     return [x + radius * Math.cos(angle), y, z + radius * Math.sin(angle)];
   }
   function forest(world, trees) {
+    if (world.style.canopy === "broadleaf") return broadleafForest(world, trees);
     const sides = 5, out = writer(trees.length * sides * 4);
     for (const tree of trees) {
       const { x, y, z, height: h, width: w, angle, tint } = tree;
@@ -84,6 +85,35 @@
             ringPoint(x, y + h * bottom, z, w * radius, b), col);
         }
         layer++;
+      }
+    }
+    return out.finish();
+  }
+  // Six-sided, closed crowns give the reservoir an evergreen broadleaf silhouette.
+  // Everything is generated in the same static batch; no imported models or textures.
+  function broadleafForest(world, trees) {
+    const sides = 6, out = writer(trees.length * sides * 5);
+    for (const tree of trees) {
+      const { x, y, z, height: h, width: w, angle, tint } = tree;
+      const base = M.mixColor(world.style.pine, world.style.needles, tint * 0.85);
+      const lower = [], upper = [];
+      const trunkTip = [x + w * 0.08, y + h * 0.74, z];
+      const crownBase = [x, y + h * 0.34, z];
+      const crownTip = [x + w * 0.14, y + h, z + w * 0.08];
+      for (let i = 0; i < sides; i++) {
+        const a = angle + i * M.TAU / sides;
+        const uneven = 0.94 + 0.06 * Math.sin(a * 3 + tint * 4);
+        lower.push(ringPoint(x, y + h * 0.52, z, w * 1.20 * uneven, a));
+        upper.push(ringPoint(x + w * 0.08, y + h * 0.74, z, w * 1.62 * uneven, a));
+      }
+      for (let i = 0; i < sides; i++) {
+        const j = (i + 1) % sides, a = angle + i * M.TAU / sides;
+        out.face(ringPoint(x, y - h * 0.065, z, w * 0.17, a), trunkTip,
+          ringPoint(x, y - h * 0.065, z, w * 0.17, a + M.TAU / sides), [0.31, 0.27, 0.19]);
+        out.face(crownBase, lower[i], lower[j], base.map(v => v * 0.79));
+        out.face(lower[i], upper[i], lower[j], base);
+        out.face(lower[j], upper[i], upper[j], base);
+        out.face(upper[i], crownTip, upper[j], base.map(v => v * 1.12));
       }
     }
     return out.finish();
@@ -116,7 +146,9 @@
         const ridge = Math.abs(world.noise(x * 9.6 + 71, z * 9.6 + layer * 13));
         const detail = world.noise(x * 25 + layer, z * 25 - 18);
         const h = (layer ? 136 : 67) + broad * (layer ? 83 : 54) + ridge * 42 + detail * 13;
-        const r = (layer ? 630 : 407) + 18 * broad;
+        // These are decorative hills, outside the measured/collidable square.
+        // A radius above HALF alone still overlaps all four square corners.
+        const r = Math.max(Math.SQRT2 * T.HALF + 126, (layer ? 710 : 530) + 18 * broad);
         [ [r - 110, -24], [r - 72, h * 0.42], [r - 28, h * 0.75 + detail * 8], [r, h] ]
           .forEach(([radius, height], k) => rows[k].push([x * radius, height, z * radius]));
       }
@@ -132,7 +164,8 @@
     return out.finish();
   }
   // Red holds bed height from -16 to +4 m. Blue extends it to +12 m for high water.
-  // Green is canopy occlusion. Filtered channels still decode linearly across the join.
+  // Regional maps also store +12 to +76 m in alpha for the high reservoir.
+  // Green is canopy occlusion. Filtered channels still decode linearly across the joins.
   function landscapeTexture(grid, trees, size = 256) {
     const data = new Uint8Array(size * size * 4);
     const unit = 2 * T.HALF / size;
@@ -142,7 +175,7 @@
         const h = grid.surfaceAt((i + 0.5) * unit - T.HALF, (j + 0.5) * unit - T.HALF);
         data[k] = Math.round(M.clamp((h + 16) / 20, 0, 1) * 255);
         data[k + 2] = Math.round(M.clamp((h - 4) / 8, 0, 1) * 255);
-        data[k + 3] = 255;
+        data[k + 3] = grid.waterRegions ? Math.round(M.clamp((h - 12) / 64, 0, 1) * 255) : 255;
       }
     }
     for (const tree of trees) {

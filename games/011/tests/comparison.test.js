@@ -15,7 +15,7 @@ test("comparison clears and draws disjoint pixel columns with a single projectio
   p.get("compare-toggle").click(); p.step();
   assert.equal(p.last().imagery, "radar"); assert.equal(p.last().comparing, true);
   assert.equal(p.get("compare-divider").hidden, false); assert.equal(p.get("cloud-markers").hidden, false);
-  assert.equal(p.get("compare-map-name").textContent, "Rain rate");
+  assert.equal(p.get("compare-map-name").textContent, "降雨雷達");
   p.key("i"); p.key("x"); p.step();
   const allocations = gl.resources.length, uploads = gl.uploads;
   for (const percent of [37, 1, 99, 100, 0, 50]) {
@@ -36,7 +36,7 @@ test("comparison clears and draws disjoint pixel columns with a single projectio
     }
     assert.equal(gl.capabilities.has(gl.SCISSOR_TEST), false);
     assert.equal(stage.style["--split"], percent + "%");
-    assert.match(p.get("compare-position").getAttribute("aria-valuetext"), new RegExp("^" + percent + "% clouds"));
+    assert.match(p.get("compare-position").getAttribute("aria-valuetext"), new RegExp("^" + percent + "% 雲圖"));
     assert.equal(p.last().time, 0); assert.equal(p.frames.size, 0);
     assert.equal(gl.resources.length, allocations); assert.equal(gl.uploads, uploads);
   }

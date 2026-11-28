@@ -21,7 +21,10 @@
     canvas.addEventListener('pointerdown',event=>{
       if (!input.available() || event.button!==0 || pointers.size>=2) return;
       const x=event.clientX, y=event.clientY;
-      pointers.set(event.pointerId,{x,y,start:{x,y}});
+      // A fingertip (or a pen resting on glass) rarely lands perfectly still.
+      // Keep mouse selection precise while allowing a small natural touch wobble.
+      const threshold=event.pointerType==='touch' || event.pointerType==='pen' ? 8 : 5;
+      pointers.set(event.pointerId,{x,y,start:{x,y},threshold});
       canvas.focus({preventScroll:true});
       canvas.setPointerCapture(event.pointerId);
       input.clearHover();
@@ -38,7 +41,7 @@
         const next=span();
         if (pinchSpan>1 && next>1) input.zoom(next/pinchSpan);
         pinchSpan=next;
-      } else if (dragged || sim.moved(p.start,p)) {
+      } else if (dragged || sim.moved(p.start,p,p.threshold)) {
         dragged=true; input.rotate(dx,dy);
       }
       if (dragged) canvas.dataset.dragging='true';
@@ -55,7 +58,7 @@
       const end={x:event.clientX,y:event.clientY};
       // A device can deliver its final drag or pinch distance only on pointerup.
       if (!cancelled) move(p,end.x,end.y);
-      const tap=!cancelled && pointers.size===1 && !dragged && !sim.moved(p.start,end);
+      const tap=!cancelled && pointers.size===1 && !dragged && !sim.moved(p.start,end,p.threshold);
       pointers.delete(event.pointerId); pinchSpan=0;
       releaseCapture(event.pointerId);
       if (!pointers.size) { dragged=false; canvas.dataset.dragging='false'; }

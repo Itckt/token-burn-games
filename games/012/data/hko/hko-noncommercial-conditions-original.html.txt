@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-hk" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <title>香港天文台網站資料的使用條件(非商業用途)｜香港天文台(HKO)｜關於我們</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="keywords" content=" 香港天文台網站資料的使用條件(非商業用途);Conditions of the Use of Materials available on the Hong Kong Observatory Website for Non-commercial Purposes">
+    <meta name="description" content="香港天文台網站資料的使用條件(非商業用途);Conditions of the Use of Materials available on the Hong Kong Observatory Website for Non-commercial Purposes">
+    <meta name="recordId" content="2018123100000000142">
+    <meta name="lang" content="tc">
+	<meta property="fb:app_id" content="468280339992518" />
+	<meta property="og:type" content="website" />
+	<meta property="og:title" content="香港天文台網站資料的使用條件(非商業用途)" />
+	<meta property="og:description" content="香港天文台(下稱「天文台」)網站的內容(下稱「資料」)，可供免費發布、複製、改編、分發或列印，或以複製本形式向公眾提供，或以表層連結方式建立超連結至天文台網站，作非商業用途，但必須遵守下列條件(下稱「" />
+	<meta property="og:image" content="" />
+	<meta property="og:url" content="https://www.hko.gov.hk/tc/appweb/applink.htm" />
+	<meta property="og:image:width" content="600" />
+	<meta property="og:image:height" content="314" />
+
+    <!-- Bootstrap -->
+    <link id="styleSheet0" href="/css/bootstrap.css" rel="stylesheet" media="screen" type="text/css">
+    <link id="styleSheet1" href="/css/bsplus.css" rel="stylesheet" media="all" type="text/css">
+    <link id="styleSheet2" href="/css/default.css" rel="stylesheet" media="screen" type="text/css">
+    <link id="styleSheet3" href="/css/layout.css" rel="stylesheet" media="all" type="text/css">
+    <link href="/css/flexslider.css" rel="stylesheet" media="all" type="text/css">
+    <link href="/css/jquery-ui.min.css" rel="stylesheet" media="all" type="text/css">
+    <style type="text/css">
+		<!--
+.head1 {
+	font-size: 19pt;
+	text-align: justify;
+	color: #003366;
+	margin:0px;
+}
+.content {  font-size: 15pt}
+.point {  font-size: 13pt}
+.hlight {
+	font-size: 15pt;
+	font-weight: bold;
+	color: #660000;
+}
+-->
+    </style>
+    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:/ -->
+    <!--[if lt IE 9]>
+    <script type="text/javascript" src="js/html5shiv.js"></script>
+    <script type="text/javascript" src="js/respond.min.js"></script>
+    <![endif]-->
+    <script type="text/javascript" src="/js/jquery.min.js"></script>
+    <script type="text/javascript" src="/js/jquery-ui.min.js"></script>
+    <script type="text/javascript" src="/js/jquery.cookie.js"></script>
+    <script type="text/javascript" src="/js/jquery.easing.js"></script>
+    <script type="text/javascript" src="/js/jquery.flexslider.js"></script>
+    <script type="text/javascript" src="/js/menu.js"></script>
+    <script type="text/javascript" src="/js/bootstrap.js"></script>
+	
+	<script type="text/javascript" src="/js/moment.js"></script>
+	<script type="text/javascript" src="/js/vue.min.js"></script>
+	<script type="text/javascript" src="/js/vue-router.js"></script>
+	<script type="text/javascript" src="/js/vue-extend.js"></script>
+	<script type="text/javascript" src="/js/tmp.js"></script>
+	<script type="text/javascript" src="/js/jquery.rwdImageMaps.min.js"></script>
+
+    <script type="text/javascript">
+		
+var menu_id = '0';
+var section_id = '2018010100000010021';
+
+          
+
+	</script>
+</head>
+<body id="page_bg">
+<div id="skipwrapper">
+    <a id="top" title="page top"></a>
+    <a id="skiptocontent" href="#mainContentSkip" class="access">跳至主要內容</a>
+</div>
+<div id="wrap">
+    <div id="header" class="headerArea">
+        <div class="container">
+            <div class="headerTool">
+				<script type="text/javascript">createHeader();</script>
+            </div>
+        </div>
+    </div>
+    <div class="bodyArea">
+        <div class="container">
+            <div class="contentArea">
+                <a id="mainContentSkip"></a>
+                <div class="mainHeader"></div>
+                <div class="breadcrumb"></div>
+				<script type="text/javascript">pageTop();</script>
+				<div id="mainContent" class="mainContent">
+                <!--Begin Content-->
+                <h1>香港天文台網站資料的使用條件(非商業用途)</h1>
+                <div class="border_blank">
+                    <!--Content Start-->
+<p>香港天文台(下稱「天文台」)網站的內容(下稱「資料」)，可供免費發布、複製、改編、分發或列印，或以複製本形式向公眾提供，或以表層連結方式建立超連結至天文台網站，作非商業用途，但必須遵守下列條件(下稱「使用條件」)：</p>
+<ol style="padding-left: 1em;">
+<li>授權只適用於使用知識產權由香港政府(下稱「政府」)擁有的資料。</li>
+<li>資料(包括但不限於作者署名、商標或說明)必須準確地複製，不得用以誤導他人，或以任何方式侵犯政府的精神權利。</li>
+<li>資料的所有複製本，包括但不限於紙張複製本、數碼複製本和載於其他媒體的複製本：<br />
+(a)	必須註明政府為資料的知識產權擁有人；<br />
+(b)	使用者必須註明該資料為天文台網站https://www.weather.gov.hk或https://www.hko.gov.hk的一部分和該網站由天文台出版；以及<br />
+(c)	必須轉載天文台的知識產權公告和本使用條件。
+</li>
+<li>如因使用、複製及／或分發資料而直接或間接引起有關侵犯任何權利(包括但不限於任何人的知識產權)的指稱或申索，使用者必須就所涉的一切費用、損失、損害及法律責任，向政府作出彌償。</li>
+<li>使用者在分發或複製任何資料時，必須在資料上清楚展示以下免責聲明或天文台標誌 (<a href="https://www.hko.gov.hk/tc/abouthko/logoexplain/logoexplaine.htm">https://www.hko.gov.hk/tc/abouthko/logoexplain/logoexplaine.htm</a>)。使用者在分發或複製任何資料時展示以下免責聲明或香港天文台標誌，亦被視作表示同意該免責聲明：<br /><br />
+
+「免責聲明<br />
+本網站／刊物／產品／服務載有一些複製或摘錄自香港天文台(下稱「天文台」)網站的資料，有關網站包括<a href="https://www.weather.gov.hk">https://www.weather.gov.hk</a>和<a href="https://www.hko.gov.hk">https://www.hko.gov.hk</a>，以及weather.gov.hk和hko.gov.hk的子域。本網站／刊物／產品／服務所載任何內容提供複製或摘錄自天文台網站所載的資料或連接至天文台網站的連結，並不構成天文台與任何人就本網站／刊物／產品／服務，或所載任何內容有任何形式的合作或聯繫。本網站／刊物／產品／服務並無任何資料構成任何申述、保證或暗示天文台同意、認可、推薦或批准本網站／刊物／產品／服務的任何內容。對於任何因使用、不當使用、依據或不能使用本網站／刊物／產品／服務的任何內容而引致或涉及的任何損失、毀壞或損害(包括但不限於因而造成的損失、毀壞或損害)，天文台概不承擔任何法律責任、義務或責任。」
+</li>
+<li>在任何情況下，嚴禁出售或交換資料的任何部分，或以資料的任何部分獲得利益、得益、利潤或報酬。</li>
+<li>在任何情況下，均不得視作已獲取資料的任何知識產權。</li>
+<li>不得使用資料誹謗、辱罵、騷擾、纏擾、恐嚇他人或侵犯他人的法律權利(例如私隱權及宣傳權)。</li>
+<li>不得使用資料作任何不當、誹謗、淫褻或非法用途。</li>
+<li>不得將資料用於侵犯知識產權或令任何人的任何權利受到不利影響的其他內容或材料上。</li>
+<li>可以在網站／產品／服務利用表層連結方式建立超連結至本網站，但不得把本網站內容當作本身所擁有般展示，或就本網站內容作失實陳述，或誤導使用者有關本網站內容的來源或擁有權。</li>
+<li>任何網站／刊物／產品／服務如載有資料屬誹謗(不論是否永久形式)、色情、淫褻，或以任何方式違反香港法律或侵犯知識產權和任何人的精神權利，政府概不准許該網站／刊物／產品／服務建立超連結至本網站或複製資料。政府可全權酌情決定在任何時間要求任何網站／刊物／產品／服務刪除連接至本網站的超連結或已複製資料。</li>
+<li>天文台可不時修改及／或修訂本使用條件而不作預先通知。資料使用者須定期檢閱本使用條件，以查閱是否有任何修改及／或修訂。</li>
+<li>政府保留權利隨時撤回本使用條件所給予的許可而不作事先通知。</li>
+<li>有關私隱權的事宜，請瀏覽：<a href="https://www.hko.gov.hk/tc/privacy/policy.htm">https://www.hko.gov.hk/tc/privacy/policy.htm</a></li>
+</ol>
+就上述條件而言，「香港」是指中華人民共和國香港特別行政區。
+<br />
+<div style="text-align:center;">
+<input onclick="javascript:document.location='https://eforms.weather.gov.hk/eforms_v2/appweb_uc.fm';" type=button value="接受" name=accterm title="接受">
+<br><br></div>
+<p></p>
+<p>有關其他申請或查詢，請以電郵(<a href="mailto: mailbox@hko.gov.hk">mailbox@hko.gov.hk</a>)或傳真(+852 2311 9448)方式與天文台聯絡。</p>
+<!--Content End-->
+<script>var last_revision_date = '2021年6月24日';</script>
+                </div>
+				<!--End Content-->
+                </div>
+            </div>
+            <script type="text/javascript">pageBottom();</script>
+        </div>
+    </div>
+    <div id="footer" class="footerArea">
+        <div class="container"> 
+			<script type="text/javascript">createFooter();</script>
+        </div>
+    </div>
+</div>
+</body>
+</html>

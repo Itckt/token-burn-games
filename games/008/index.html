@@ -1,19 +1,25 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-HK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f5ef">
-  <title>Field Atlas · Terrain Studio</title>
+  <meta name="theme-color" content="#203e33">
+  <title>山海誌 · Field Atlas HK</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2324382f'/%3E%3Cpath d='m6 28 9-16 5 8 5-12 9 20Z' fill='none' stroke='%23edcc8e' stroke-width='2'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <script defer src="js/math.js"></script>
   <script defer src="js/noise.js"></script>
+  <script defer src="js/eastdam-data.js"></script>
+  <script defer src="js/eastdam.js"></script>
   <script defer src="js/terrain.js"></script>
   <script defer src="js/erosion.js"></script>
   <script defer src="js/hydrology.js"></script>
   <script defer src="js/waterways.js"></script>
   <script defer src="js/meshes.js"></script>
+  <script defer src="js/eastdam-meshes.js"></script>
+  <script defer src="js/hk-sun.js"></script>
+  <script defer src="js/trail-game.js"></script>
+  <script defer src="js/photo.js"></script>
   <script defer src="js/simulation.js"></script>
   <script defer src="js/observatory.js"></script>
   <script defer src="js/weather.js"></script>
@@ -28,10 +34,15 @@
   <script defer src="js/basin-panel.js"></script>
   <script defer src="js/flight-panel.js"></script>
   <script defer src="js/observatory-panel.js"></script>
+  <script defer src="js/expedition.js"></script>
+  <script defer src="js/onboarding.js"></script>
+  <script defer src="js/photo-panel.js"></script>
+  <script defer src="js/trail-panel.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/><path d="M18 10h1"/></symbol>
     <symbol id="i-guide" viewBox="0 0 24 24"><path d="M3 5.5q4.4-1.6 9 1.6 4.6-3.2 9-1.6v13q-4.4-1.6-9 1.6-4.6-3.2-9-1.6zM12 7v13"/></symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 6h7m4 0h7M3 12h13m4 0h1M3 18h2m4 0h12"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
     <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4" transform="rotate(-8 12 12)"/><g fill="currentColor" stroke="none"><circle cx="8" cy="9" r="1.25"/><circle cx="15.5" cy="8" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="8.5" cy="16" r="1.25"/><circle cx="16" cy="15" r="1.25"/></g></symbol>
@@ -59,6 +70,36 @@
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="i-key" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.5m3 0h.5m3 0h.5m3 0h.5M6 12h.5m3 0h.5m3 0h.5m3 0h.5M8 15h8"/></symbol>
     <symbol id="i-hash" viewBox="0 0 24 24"><path d="m9 3-3 18M18 3l-3 18M4 9h17M3 16h17"/></symbol>
+    <defs>
+      <pattern id="sheet-grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#36594e" stroke-opacity=".19" stroke-width="1"/></pattern>
+      <pattern id="dam-hatching" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(34)"><path d="M0 0H7" stroke="#857853" stroke-opacity=".42" stroke-width="1.6"/></pattern>
+      <g id="trail-paper">
+        <rect x="-280" y="-230" width="560" height="460" fill="#eae9ce"/>
+        <path id="sheet-contours" fill="none" stroke="#9ba982" stroke-width="1.25"/>
+        <path id="sheet-reservoir" fill="#a9cabe" stroke="#73a799" stroke-width="2"/>
+        <path id="sheet-bay" fill="#acd1d1" stroke="#77a8a9" stroke-width="2"/>
+        <path id="sheet-embankment" fill="url(#dam-hatching)"/>
+        <rect x="-280" y="-230" width="560" height="460" fill="url(#sheet-grid)"/>
+        <g fill="#365e57" font-family="Georgia, serif" font-style="italic" text-anchor="middle">
+          <text x="-188" y="-147" font-size="18">High Island</text><text x="-188" y="-127" font-size="18">Reservoir</text>
+          <text x="120" y="117" font-size="18">East Dam bay</text><text x="120" y="137" font-size="15" font-style="normal">東壩海灣</text>
+        </g>
+      </g>
+      <g id="trail-ink">
+        <g fill="none" stroke="#fffbe8" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+          <path id="sheet-trail"/>
+          <use href="#sheet-trail" class="trail-overprint"/>
+        </g>
+        <g class="sheet-control" id="sheet-a"><circle r="11"/><text>A</text></g>
+        <g class="sheet-control" id="sheet-b"><circle r="11"/><text>B</text></g>
+        <g class="sheet-control" id="sheet-c"><circle r="11"/><text>C</text></g>
+        <g fill="#294f49" font-family="Consolas, monospace" font-size="15" font-weight="bold">
+          <path d="M239 -176l8 -25 8 25-8-4z"/><text x="247" y="-207" text-anchor="middle">N</text>
+          <path d="M144 197v6h100v-6m-50 1v5" fill="none" stroke="#294f49" stroke-width="2.5"/>
+          <text x="194" y="190" text-anchor="middle">100 m</text>
+        </g>
+      </g>
+    </defs>
   </svg>
   <header class="topbar">
     <div class="topbar-inner">
@@ -71,19 +112,69 @@
             <path d="M18.1 26.1c2.1-2.3 2-4.7 4.3-6.3 1.6-.9 2 2.4 4.2 4.3 2.7 2.7-.3 3.1-2.8 4-2.8 1.1-7.8.6-5.7-2Z"/>
           </g>
         </svg>
-        <span class="wordmark">Field Atlas</span><span class="identity-rule"></span><span class="product-name">Terrain studio</span>
+        <span class="wordmark">山海誌</span><span class="identity-rule"></span><span class="product-name">FIELD ATLAS HK<small>原創山海探索</small></span>
       </div>
       <div class="header-actions">
-        <span class="local-status"><i class="status-dot"></i>Local session</span>
-        <button class="guide-button" id="guide-open"><svg class="icon"><use href="#i-guide"/></svg>Field guide</button>
+        <span class="local-status"><i class="status-dot"></i>離線山野站</span>
+        <button class="guide-button" id="guide-open"><svg class="icon"><use href="#i-guide"/></svg>玩法指南</button>
       </div>
     </div>
   </header>
   <main class="workbench">
     <section class="viewer-card" id="viewer" aria-label="Terrain viewer">
+      <div id="field-launch">
+      <div class="field-selector" role="group" aria-label="東壩遊戲">
+        <button id="choose-trail" type="button" aria-pressed="true" aria-controls="trail-feature"><svg class="icon"><use href="#i-map"/></svg>東壩定位 <span>Pin the Trail</span></button>
+        <button id="choose-film" type="button" aria-pressed="false" aria-controls="photo-feature"><svg class="icon"><use href="#i-camera"/></svg>攝影手記 <span>East Dam on Film</span></button>
+      </div>
+      <section class="trail-feature" id="trail-feature" aria-labelledby="trail-title">
+        <div class="trail-brief">
+          <span class="photo-location"><svg class="icon"><use href="#i-pin"/></svg>西貢 · HIGH ISLAND GEO TRAIL</span>
+          <h2 id="trail-title" lang="en">Pin <i>the Trail</i></h2>
+          <p>你企喺步道邊一段？望清楚四周，喺地圖釘低你嘅位置。</p>
+          <p lang="en">Find three viewpoints on the East Dam trail. Every metre counts.</p>
+          <div class="roll-picker">
+            <select id="trail-level" aria-label="定位難度" disabled><option value="guided">導賞 · Guided ±35 m</option><option value="surveyor">測繪 · Surveyor ±15 m</option></select>
+            <button class="shutter-button" id="trail-start" type="button" disabled><svg class="icon"><use href="#i-pin"/></svg>開始定位 · Play</button>
+          </div>
+        </div>
+        <figure class="trail-cover">
+          <svg viewBox="-280 -230 560 460" aria-hidden="true"><use href="#trail-paper"/><use href="#trail-ink"/></svg>
+          <figcaption><strong>萬宜地質步道</strong><span>1.402 km</span></figcaption>
+        </figure>
+      </section>
+      <section class="photo-feature" id="photo-feature" aria-labelledby="photo-feature-title" hidden>
+        <div class="photo-brief">
+          <span class="photo-location"><svg class="icon"><use href="#i-pin"/></svg>西貢 · 萬宜水庫東壩</span>
+          <h2 id="photo-feature-title" lang="en">East Dam <i>on Film</i></h2>
+          <p>東壩攝影手記　沿地質步道，用三張相記低藍錨、岩柱同海蝕洞。</p>
+          <div class="roll-picker">
+            <select id="photo-level" aria-label="攝影挑戰難度" disabled><option value="walk">練習卷 · Unlimited</option><option value="assignment">委託卷 · 5 exposures</option></select>
+            <button class="shutter-button" id="photo-start" type="button" disabled><svg class="icon"><use href="#i-camera"/></svg>開始取景 · Play</button>
+          </div>
+        </div>
+        <figure class="route-print"><img src="docs/eastdam-overview.png" alt="模型鳥瞰圖，壩頂道路分隔水庫同海灣">
+          <figcaption>萬宜地質步道 <span>1.402 km</span></figcaption>
+        </figure>
+      </section>
+      </div>
+      <div class="field-stage">
       <div class="scene" id="scene">
         <canvas id="world" tabindex="0" aria-label="Interactive 3D landscape. Drag to look. Open the field guide for keyboard controls."></canvas>
         <div class="scene-shade"></div>
+        <div class="trail-view-tag" id="trail-view-tag" hidden><span>萬宜水庫東壩</span><strong id="trail-view-round"></strong></div>
+        <div class="trail-instrument" id="trail-instrument" hidden><span>朝向 / BEARING</span><strong id="trail-heading"></strong><small id="trail-light"></small></div>
+        <div class="photo-slate" id="photo-slate" hidden>
+          <div><small id="photo-station"></small><strong id="photo-subject"></strong></div>
+          <span id="photo-coordinates"></span>
+        </div>
+        <div class="film-frame" id="film-frame" hidden aria-hidden="true">
+          <div class="film-bracket" id="film-bracket"><i></i></div>
+          <div class="film-dot" id="film-dot"></div>
+        </div>
+        <div class="film-flash" id="film-flash" aria-hidden="true"></div>
+        <p class="photo-cue" id="photo-cue" hidden></p>
+        <div class="site-pin" id="site-pin" hidden aria-hidden="true"><span id="site-pin-name"></span><small id="site-pin-en"></small></div>
         <div class="live-chip"><i class="status-dot"></i><span id="live-label">Live view</span>
           <progress id="tour-progress" max="1" value="0" aria-label="Tour distance" hidden></progress></div>
         <div class="compass" id="compass" role="img" aria-label="Camera heading"><span>N</span>
@@ -103,18 +194,80 @@
           <p id="relay-guidance"></p>
           <div class="relay-line"><span id="relay-split"></span><button type="button" id="relay-again" hidden>Retry</button><button type="button" id="relay-end">End relay</button></div>
         </div>
+        <div class="expedition-marker" id="expedition-marker" hidden aria-hidden="true"><span id="expedition-marker-number">1</span><i></i></div>
+        <section class="expedition-hud" id="expedition-hud" hidden aria-label="山海集章進度">
+          <div class="expedition-top"><span class="expedition-kicker">山海集章 / FIELD PASSPORT</span><button type="button" id="expedition-end" aria-label="離開集章挑戰">退出</button></div>
+          <div class="expedition-target"><strong id="expedition-title">第 1 站</strong><output id="expedition-distance">— m</output></div>
+          <p id="expedition-guidance">跟住地標飛，接近之後按 X 煞停。</p>
+          <div class="expedition-bottom"><div id="expedition-stamps" aria-label="三個地點嘅印章"><span id="stamp-0" data-collected="false">01</span><span id="stamp-1" data-collected="false">02</span><span id="stamp-2" data-collected="false">03</span></div><div class="hold-meter"><span>停定 1 秒蓋印</span><progress id="expedition-hold" max="1" value="0" aria-label="停定蓋印進度"></progress></div></div>
+          <p id="expedition-result" role="status" hidden></p>
+          <button type="button" class="expedition-retry" id="expedition-retry" hidden>再玩一次</button>
+        </section>
+        <section class="tutorial-hud" id="tutorial-hud" hidden aria-label="三步起飛教學">
+          <div class="tutorial-top"><span id="tutorial-step">起飛練習 / 1 · 3</span><button type="button" id="tutorial-close" aria-label="退出起飛教學">退出</button></div>
+          <strong id="tutorial-title">先望一望四周</strong>
+          <p id="tutorial-detail">拖曳畫面，或者按方向鍵轉頭。</p>
+          <div class="tutorial-bottom"><progress id="tutorial-progress" max="3" value="0" aria-label="教學完成步驟"></progress><output id="tutorial-feedback">轉一轉鏡頭就可以繼續</output></div>
+        </section>
         <div class="touch-flight" id="touch-flight" hidden aria-label="Touch movement controls">
           <button data-key="KeyW" aria-label="Move forward">▲</button><button data-key="KeyA" aria-label="Move left">◀</button>
           <button data-key="KeyS" aria-label="Move back">▼</button><button data-key="KeyD" aria-label="Move right">▶</button>
           <button data-key="KeyE" aria-label="Climb">＋</button><button data-key="KeyQ" aria-label="Descend">−</button>
+          <button data-key="ShiftLeft" aria-label="按住加速" class="touch-sprint">加速</button><button data-key="KeyX" aria-label="按住煞停" class="touch-brake">煞停</button>
         </div>
         <div class="scene-error" id="scene-error" role="alert" hidden>
           <strong id="error-title">3D view unavailable</strong><p id="error-detail"></p>
         </div>
         <div class="loading" id="loading" role="status">Surveying terrain…</div>
       </div>
+      <section class="trail-desk" id="trail-desk" hidden aria-labelledby="trail-desk-title">
+        <div class="trail-desk-head"><h2 id="trail-desk-title">東壩定位 <i lang="en">Pin the Trail</i></h2><button class="film-exit" id="trail-exit" type="button">退出 · Exit</button></div>
+        <div class="trail-task"><strong id="trail-task"></strong><span id="trail-score"></span></div>
+        <div class="trail-chart-wrap">
+          <svg id="trail-map" viewBox="-280 -230 560 460" role="img" aria-label="北向上嘅萬宜地質步道，圖釘沿官方路線移動。亦可以用下面嘅里程滑桿落釘。">
+            <use href="#trail-paper"/>
+            <path id="trail-sector" fill="#e8a138" fill-opacity=".35" stroke="#916a2b" stroke-width="1.5" stroke-dasharray="5 5"/>
+            <use href="#trail-ink"/>
+            <path id="trail-gap" fill="none" stroke="#167b70" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+            <g id="trail-pin" visibility="hidden"><path d="M0 0C-3-5-12-13-12-20a12 12 0 0 1 24 0C12-13 3-5 0 0Z" fill="#b64429" stroke="#fff7df" stroke-width="2.5"/><circle cy="-20" r="3.8" fill="#fff7df"/></g>
+            <g id="trail-answer" visibility="hidden"><circle r="8" fill="#166558" stroke="#fffae5" stroke-width="3"/><path d="M-15 0h8m7-15v8m15 7H7M0 15V7" stroke="#164f45" stroke-width="2.8"/></g>
+          </svg>
+        </div>
+        <div class="trail-legend"><span><b>A</b> 起點 Start</span><span><b>B</b> 岩柱 Columns</span><span><b>C</b> 棧道盡頭 Trail end</span></div>
+        <div class="trail-pin-control"><label for="trail-distance">我嘅圖釘 · My pin</label><output id="trail-readout" for="trail-distance">—</output></div>
+        <input type="range" id="trail-distance" min="0" max="1402" step="1" value="701" aria-label="圖釘距離起點嘅米數，方向鍵微調" disabled>
+        <p id="trail-help" class="trail-help">拖曳或方向鍵環視。點地圖落釘，或用里程尺微調。<br>Look around, then tap the trail or move the slider.</p>
+        <p id="trail-bearing" class="trail-bearing"></p>
+        <div class="trail-buttons">
+          <button id="trail-lock" class="shutter-button" type="button" disabled>落實位置 · Lock pin</button>
+          <button id="trail-hint" class="film-exit" type="button" hidden>攞方位 · −15 分</button>
+        </div>
+        <div id="trail-feedback" class="trail-feedback" role="status" hidden><strong id="trail-verdict"></strong><p id="trail-detail"></p><p id="trail-note"></p></div>
+        <ol id="trail-log" class="trail-log" aria-label="各站誤差"><li id="trail-log-0">—</li><li id="trail-log-1">—</li><li id="trail-log-2">—</li></ol>
+      </section>
+      </div>
+      <div class="map-credits">
+        <div class="site-credit" id="site-credit" hidden>路線 © 香港特別行政區政府（漁護署） · CSDI <span>1:1 平面 · 高程及建築示意</span></div>
+        <small class="map-credit">OSM layer not supplied · (c) OpenStreetMap contributors</small>
+      </div>
+      <section class="photo-desk" id="photo-desk" hidden aria-label="攝影操作及相簿">
+        <div class="photo-controls">
+          <div class="lens-control"><label for="photo-lens">焦距 <span>ZOOM</span></label><output id="lens-reading" for="photo-lens">24 mm</output>
+            <input type="range" id="photo-lens" min="24" max="105" step="1" value="24" aria-label="鏡頭焦距（毫米）"></div>
+          <button class="shutter-button" id="photo-action" type="button"><svg class="icon"><use href="#i-camera"/></svg><span id="photo-action-label">影相</span></button>
+          <button class="film-exit" id="photo-exit" type="button">收起相機</button>
+        </div>
+        <p class="photo-keys">拖曳或方向鍵轉鏡 · 滾輪、＋／− 或滑桿變焦 · 空白鍵快門</p>
+        <div class="sheet-heading"><h3>接觸印相 <span lang="en">Contact sheet</span></h3><output id="photo-roll"></output></div>
+        <p id="photo-feedback" role="status" aria-live="polite"></p>
+        <div class="contact-sheet">
+          <figure id="print-0"><div><canvas id="negative-0" width="360" height="240" role="img" aria-label="藍錨紀念碑相片"></canvas></div><figcaption>藍錨紀念碑<small id="exposure-0">待拍攝</small></figcaption></figure>
+          <figure id="print-1"><div><canvas id="negative-1" width="360" height="240" role="img" aria-label="S 形六角岩柱相片"></canvas></div><figcaption>S 形六角岩柱<small id="exposure-1">待拍攝</small></figcaption></figure>
+          <figure id="print-2"><div><canvas id="negative-2" width="360" height="240" role="img" aria-label="木棧道海蝕洞相片"></canvas></div><figcaption>木棧道海蝕洞<small id="exposure-2">待拍攝</small></figcaption></figure>
+        </div>
+      </section>
       <div class="camera-bar">
-        <span class="camera-label">Camera</span>
+        <span class="camera-label">視角</span>
         <div class="mode-group" role="group" aria-label="Camera mode">
           <button id="orbit" aria-pressed="true"><svg class="icon"><use href="#i-orbit"/></svg>Orbit</button>
           <button id="fly" aria-pressed="false"><svg class="icon"><use href="#i-fly"/></svg>Fly</button>
@@ -123,12 +276,24 @@
         </div>
         <button class="minor-button" id="tour-play" type="button" hidden>Pause</button>
         <span class="camera-hint"><svg class="icon"><use href="#i-mouse"/></svg><span id="camera-hint">Drag to orbit · Scroll to zoom</span></span>
+        <div class="flight-utilities"><button class="minor-button" id="quick-pause" type="button" aria-pressed="false" disabled title="暫停探索同計時">暫停</button><button class="minor-button" id="quick-reset" type="button" disabled title="返回起點（R）">回起點</button></div>
         <button class="minor-button probe-button" id="probe" type="button" aria-pressed="false" aria-label="Surface probe" title="Toggle the surface probe" disabled><svg class="icon"><use href="#i-probe"/></svg><span>Probe</span></button>
         <button class="icon-button expand" id="fullscreen" title="Enter fullscreen" aria-label="Enter fullscreen"><svg class="icon"><use href="#i-expand"/></svg></button>
       </div>
+      <div class="adventure-bar">
+        <div class="atlas-destinations"><strong>自由探索</strong>
+          <button class="minor-button" id="quick-eastdam" type="button" disabled>萬宜東壩 · 真實路線 ↗</button>
+          <button class="minor-button" id="quick-harbour" type="button" disabled>獅嶺水塘 ↗</button>
+        </div>
+        <div class="adventure-actions" role="group" aria-label="揀玩法">
+          <button type="button" class="adventure-primary" id="quick-expedition" disabled><svg class="icon"><use href="#i-pin"/></svg><span>山海集章<small>3 個地點 · 停定蓋印</small></span></button>
+          <button type="button" id="quick-relay" disabled><svg class="icon"><use href="#i-gate"/></svg><span>穿圈計時<small>挑戰自己最快紀錄</small></span></button>
+          <button type="button" id="tutorial-start" disabled><svg class="icon"><use href="#i-fly"/></svg><span>3 步起飛<small>邊玩邊學 · 隨時退出</small></span></button>
+        </div>
+      </div>
     </section>
     <aside class="settings-card panel" aria-labelledby="settings-title">
-      <div class="settings-heading"><h2 id="settings-title">World settings</h2><svg class="icon"><use href="#i-sliders"/></svg></div>
+      <div class="settings-heading"><h2 id="settings-title">地形設定</h2><svg class="icon"><use href="#i-sliders"/></svg></div>
       <form class="seed-section" id="seed-form">
         <label for="seed">Terrain seed</label>
         <div class="seed-row"><div class="seed-input"><svg class="icon"><use href="#i-hash"/></svg><input id="seed" value="KT-0427" maxlength="96" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
@@ -139,6 +304,7 @@
       <div class="time-section">
         <div class="line"><label for="hour">Time of day</label><span class="clock-readout"><svg class="icon"><use id="light-icon" href="#i-sun"/></svg><output id="clock" for="hour">16:30</output></span></div>
         <input type="range" id="hour" min="0" max="1439" value="990" step="1" aria-valuetext="16:30">
+        <p class="site-time" id="site-time" hidden>2026-11-26 · 香港時間 HKT / UTC+8<br><span id="site-sun-times"></span></p>
         <div class="range-labels" aria-hidden="true"><span>00h</span><span>12h</span><span>24h</span></div>
         <div class="line cycle-line"><span id="cycle-label">Day/night cycle</span><button class="switch" id="cycle" type="button" role="switch" aria-labelledby="cycle-label" aria-checked="true"></button></div>
         <button type="button" class="study-open" id="study-open" aria-haspopup="dialog" aria-controls="observatory" disabled><svg class="icon"><use href="#i-ridge"/></svg>Ridge observatory<span aria-hidden="true">↗</span></button>
@@ -151,6 +317,7 @@
             <button type="button" data-weather="mist" aria-pressed="false"><svg class="icon"><use href="#i-mist"/></svg>Sea mist</button>
             <button type="button" data-weather="squall" aria-pressed="false"><svg class="icon"><use href="#i-rain"/></svg>Squall</button>
           </div>
+          <p class="site-weather" id="site-weather" hidden>11 月 26 日常態：20.9°C · 濕度 73% · 雲量 59%。晴／霧／雨係視覺情境，唔係即時天氣。</p>
         </div>
         <h3 class="micro-heading">Scene layers</h3>
         <div class="line layer-line"><span class="layer-name" id="water-label"><svg class="icon"><use href="#i-water"/></svg>Water</span><button class="switch" id="water" role="switch" aria-labelledby="water-label" aria-checked="true"></button></div>
@@ -159,9 +326,9 @@
         <div class="line layer-line"><span class="layer-name" id="shadows-label"><svg class="icon"><use href="#i-ridge"/></svg>Ridge shadows<small id="shadows-unavailable" hidden>Unavailable</small></span><button class="switch" id="shadows" role="switch" aria-labelledby="shadows-label" aria-checked="true"></button></div>
       </div>
     </aside>
-    <section class="basin-card panel" aria-labelledby="basin-title">
+    <section class="basin-card panel" id="basin-card" aria-labelledby="basin-title">
       <div class="bed-control">
-        <h2 id="basin-title">Basin study</h2>
+        <h2 id="basin-title">水塘實驗</h2>
         <h3 class="micro-heading" id="weathering-label">Terrain weathering</h3>
         <div class="bed-options" role="group" aria-labelledby="weathering-label">
           <button type="button" data-wear="fresh" aria-pressed="true" disabled>Fresh</button>
@@ -182,8 +349,13 @@
           <span id="flood-share">—</span></div>
       </div>
     </section>
+    <section class="real-context panel" id="real-context" hidden aria-labelledby="real-title">
+      <div class="real-place"><span class="micro-heading">SAI KUNG / EAST DAM</span><h2 id="real-title">腳下每個轉彎，都有出處。</h2><p id="eastdam-coordinates"></p><p>核心區 528 × 528 米 · 官方步道單程約 1.402 公里</p></div>
+      <div class="real-fact"><div class="real-fact-heading"><strong id="site-fact-title"></strong><button type="button" id="site-fact-next" aria-label="睇下一則東壩知識">下一則 →</button></div><p id="site-fact-text"></p><span id="site-fact-number"></span></div>
+      <details class="real-sources"><summary>資料、比例同重建範圍</summary><p>路線資料及相關知識產權：香港特別行政區政府（漁農自然護理署）；來源：空間數據共享平台（CSDI）／DATA.GOV.HK。71 個原始平面座標隨 project 附帶。</p><p>水庫用水務署滿庫參考 +60.96 mHKPD；海灣用 0 mHKPD 示意，兩者都唔係即時水位。高程、山體、岩柱群、建築同招牌係原創示意造型。</p><p>太陽：NOAA 公式＋東壩座標；日期 2026-11-26、UTC+8。氣候：天文台 1991–2020 日常態（以當日為中心嘅 5 日平均）。夜空同天氣轉變屬藝術呈現。</p><p>資料核對：2026-11-26。官方來源、使用條款同誤差說明：<a href="SOURCES_REAL_HK.md">SOURCES_REAL_HK.md</a>。</p></details>
+    </section>
     <section class="presets" aria-labelledby="presets-title">
-      <div class="section-heading"><h2 id="presets-title">Terrain presets</h2><span class="section-line"></span></div>
+      <div class="section-heading"><h2 id="presets-title">揀一片山海</h2><span class="section-line"></span></div>
       <div class="preset-grid" role="group" aria-label="Terrain preset">
         <button class="preset" data-preset="alpine" aria-pressed="true">
           <span class="artwork"><canvas width="480" height="140" aria-hidden="true"></canvas><span class="selected-mark"><svg class="icon"><use href="#i-check"/></svg></span></span>
@@ -201,10 +373,18 @@
           <span class="artwork"><canvas width="480" height="140" aria-hidden="true"></canvas><span class="selected-mark"><svg class="icon"><use href="#i-check"/></svg></span></span>
           <span class="preset-info"><strong>Lantern Caldera</strong><small>Flooded crater</small></span>
         </button>
+        <button class="preset preset-harbour" data-preset="harbour" aria-pressed="false">
+          <span class="artwork"><canvas width="480" height="140" aria-hidden="true"></canvas><span class="preset-local">HK</span><span class="selected-mark"><svg class="icon"><use href="#i-check"/></svg></span></span>
+          <span class="preset-info"><strong>獅嶺水塘</strong><small>香港山海靈感</small></span>
+        </button>
+        <button class="preset preset-eastdam" data-preset="eastdam" aria-pressed="false">
+          <span class="artwork"><canvas width="480" height="140" aria-hidden="true"></canvas><span class="preset-local">實景</span><span class="selected-mark"><svg class="icon"><use href="#i-check"/></svg></span></span>
+          <span class="preset-info"><strong>萬宜水庫東壩</strong><small>西貢 · 官方路線</small></span>
+        </button>
       </div>
     </section>
     <section class="map-card" aria-labelledby="map-title">
-      <div class="map-bar"><h2 id="map-title"><svg class="icon"><use href="#i-map"/></svg>Survey map</h2>
+      <div class="map-bar"><h2 id="map-title"><svg class="icon"><use href="#i-map"/></svg>山野地圖</h2>
         <div class="map-tools"><button class="minor-button" id="plot-route" aria-pressed="false" disabled>Plot route</button>
           <button class="minor-button" id="chart-passage" aria-pressed="false" disabled>Chart passage</button>
           <button class="minor-button" id="trace-runoff" aria-pressed="false" disabled>Trace runoff</button></div>
@@ -221,7 +401,7 @@
     </section>
     <section class="profile-card panel" aria-labelledby="profile-title">
       <div class="profile-heading">
-        <div><h2 id="profile-title">Elevation profile</h2><p id="route-name">Inlet traverse</p></div>
+        <div><h2 id="profile-title">沿途高低</h2><p id="route-name">Inlet traverse</p></div>
         <div class="profile-actions"><button id="restore-route" class="minor-button" hidden>Restore inlet route</button>
           <button id="cast-off" class="minor-button" hidden disabled><svg class="icon"><use href="#i-skiff"/></svg>Cast off</button>
           <button id="fly-route" class="minor-button" disabled><svg class="icon"><use href="#i-fly"/></svg>Fly route</button></div>
@@ -248,12 +428,22 @@
       </div>
     </section>
   </main>
-  <footer><span><svg class="icon"><use href="#i-pin"/></svg>Kowloon Tong field station</span><span id="render-status"><i class="status-dot"></i>WebGL<span class="footer-slash">/</span><span id="fps">— fps</span></span></footer>
+  <footer><span><svg class="icon"><use href="#i-pin"/></svg><span id="footer-place">九龍塘山野站 · 虛構地形</span></span><span id="render-status"><i class="status-dot"></i>WebGL<span class="footer-slash">/</span><span id="fps">— fps</span></span></footer>
   <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
   <dialog id="guide" aria-labelledby="guide-title">
     <div class="guide-head"><span class="guide-emblem"><svg class="icon"><use href="#i-guide"/></svg></span><button class="icon-button" id="guide-close" aria-label="Close field guide"><svg class="icon"><use href="#i-close"/></svg></button></div>
-    <h2 id="guide-title">Field guide</h2>
-    <p class="guide-intro">Explore a world from above, or fly down to its shoreline.</p>
+    <h2 id="guide-title">山野指南</h2>
+    <h3>東壩定位 · Pin the Trail</h3>
+    <p class="guide-intro">環視四周，用指南針、水岸同路形判斷身處邊一段。點紅色步道放低圖釘，或用里程尺微調，再按「落實位置」。每局三站，揭曉後綠線顯示沿路相差幾遠。導賞級每站有方位扇形，35 米內命中。測繪級要喺 15 米內，可以用 15 分換一個方位。</p>
+    <p class="guide-intro" lang="en">Drag or use the arrow keys to look. Tap the map or move the distance slider, then lock your pin. The amber wedge is a bearing from its lettered landmark. The green cross marks the answer. Scoring uses distance along the walking route. Within 5 m earns 100 points before any hint cost.</p>
+    <h3>東壩攝影手記 · East Dam on Film</h3>
+    <p class="guide-intro">按「開始取景」去第一個機位。拖曳或用方向鍵，將地標上嘅圓點放入角框中央。滾輪、＋／− 或焦距滑桿可以較大細。見到「可以影相」就按空白鍵或快門。每景最高 100 分，每張相都會留喺今卷嘅接觸印相。</p>
+    <p class="guide-intro">練習卷可以無限重拍。委託卷有五格底片，構圖要求更準，每按一次快門用一格。完成三景就可以睇總分同個人最高分。</p>
+    <p class="guide-intro">第一次玩？揀上面嘅「3 步起飛」，邊操作邊學。想有目標就玩「山海集章」，自由飛到 3 個地標，每站停定 1 秒蓋印。</p>
+    <div class="guide-quickstart"><strong>記住 4 件事就玩得</strong><p>拖曳轉頭 · WASD 飛行 · E/Q 升降 · X 煞停。按住 Shift 可以加速；唔見路就放慢，跟返地標同距離提示。</p><p>手機用畫面右下角按鈕，另一隻手拖曳望四周。「暫停」可以抖一抖，「回起點」重新出發。</p></div>
+    <h3>東壩實景新章</h3>
+    <p class="guide-intro">按「萬宜東壩」進入，再玩山海集章，依次探訪藍錨紀念碑、S 形岩柱同海蝕洞觀景處。Tour 會沿官方步道飛過每個轉彎；地圖北向固定，平面一米等於遊戲一米。時間滑桿控制 2026-11-26 香港時間，同一套太陽位置會驅動光線、倒影同觀測站。</p>
+    <p class="guide-intro">東壩場景保留固定道路同水庫／海灣分區；水塘實驗、深度圖、排水追蹤同自動航道只適用其他虛構地形。東壩高程同洞口係示意重建，唔係測量模型；飛行同小艇係遊戲玩法。完整來源同授權見 project 嘅 SOURCES_REAL_HK.md。</p>
     <h3>Camera controls</h3>
     <dl class="guide-keys">
       <div><dt>Look around</dt><dd>Drag or <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></dd></div>
@@ -261,6 +451,7 @@
       <div><dt>Fly forward, left, back, right</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd></div>
       <div><dt>Climb / descend</dt><dd><kbd>E</kbd> / <kbd>Q</kbd></dd></div>
       <div><dt>Fly faster</dt><dd>Hold <kbd>Shift</kbd></dd></div>
+      <div><dt>煞停 / Brake</dt><dd>Hold <kbd>X</kbd></dd></div>
       <div><dt>Skiff ahead / astern</dt><dd><kbd>W</kbd> / <kbd>S</kbd></dd></div>
       <div><dt>Steer the skiff</dt><dd><kbd>A</kbd> / <kbd>D</kbd> or drag</dd></div>
       <div><dt>Switch orbit / fly</dt><dd><kbd>F</kbd></dd></div>

@@ -2,6 +2,8 @@
    shared between the full-size illustration and its little index thumbnail. */
 (function () {
   'use strict';
+  const tea = typeof module === 'object' && module.exports ? require('./tea.js') : PocketPlaces.tea;
+  const climate = typeof module === 'object' && module.exports ? require('./hk-climate.js') : PocketPlaces.hkClimate;
   const ink = '#334c40', cream = '#fff2d7', jade = '#79a98f', dark = '#41745f';
   const red = '#b94d35', warm = '#c18b56';
   function path(c, d, fill, stroke = ink, weight = 2) {
@@ -34,7 +36,17 @@
     path(c,'M49 108 C58 116 86 122 115 121 C148 120 172 115 179 107',null,dark,2);
     path(c,'M55 104 Q69 98 88 99 M150 99 Q162 100 168 103',null,'#b5ac8d',1.2);
   }
-  function cup(c) {
+  function cup(c,room) {
+    const drink=room?.drink;
+    const fullHeight=tea.levels[tea.capacity][0], emptyHeight=tea.levels[0][0];
+    const height=drink ? fullHeight+drink.drop : fullHeight;
+    const fullness=Math.max(0,Math.min(1,(height-emptyHeight)/(fullHeight-emptyHeight)));
+    const measures=tea.levels.reduce((nearest,level,i)=>
+      Math.abs(level[0]-height)<Math.abs(tea.levels[nearest][0]-height) ? i : nearest,0);
+    const tint=drink?.tint || [1,1,1];
+    const color=(base,light=0)=>'rgb('+base.map((v,i)=>
+      Math.round(Math.max(0,Math.min(255,v*tint[i]+light)))).join(',')+')';
+    const liquidColor=color([189,128,78]);
     shadow(c,125,123,72,10);
     saucer(c);
     path(c,'M147 65 C169 49 181 60 177 76 C174 92 159 102 142 102 L143 94 C156 93 168 81 169 72 C170 64 164 62 150 73Z',cream);
@@ -44,16 +56,39 @@
     path(c,'M73 68 C88 79 137 82 151 66 L150 71 C135 85 91 85 74 74Z',jade,dark,1.1);
     path(c,'M76 78 C92 88 135 87 148 75',null,dark,1.4);
     ellipse(c,112.4,60,41.9,12.7,cream,ink,2.2);
-    ellipse(c,112.6,60.4,36.9,8.9,'#bd804e',ink,1.5);
-    path(c,'M79 62 Q88 50 120 54 Q139 55 147 60 C136 52 96 54 85 63Z','#935c3b',null);
-    path(c,'M89 62 C97 58 114 58 127 61 M124 65 Q137 65 140 61',null,'#ebbe83',1.6);
+    if (!drink) {
+      ellipse(c,112.6,60.4,36.9,8.9,'#bd804e',ink,1.5);
+      path(c,'M79 62 Q88 50 120 54 Q139 55 147 60 C136 52 96 54 85 63Z','#935c3b',null);
+      path(c,'M89 62 C97 58 114 58 127 61 M124 65 Q137 65 140 61',null,'#ebbe83',1.6);
+    } else {
+      // The same room appearance drives both WebGL and the illustrated fallback.
+      // A recessed surface and four measures make an empty or partial cup clear.
+      ellipse(c,112.6,60.4,36.9,8.9,'#ded5b6',ink,1.5);
+      if (measures) {
+        c.save(); c.beginPath(); c.ellipse(112.6,60.4,36.9,8.9,0,0,Math.PI*2); c.clip();
+        const radius=36.9*(.46+.54*fullness), level=64.5-4.1*fullness;
+        ellipse(c,112.6,level,radius,8.9*(.55+.45*fullness),liquidColor);
+        path(c,'M89 62 C97 58 114 58 127 61 M124 65 Q137 65 140 61',null,color([189,128,78],25),1.2);
+        c.restore();
+      }
+      c.fillStyle=ink; c.font='bold 10px Arial, sans-serif'; c.textAlign='center';
+      c.textBaseline='middle'; c.fillText(measures+' / '+tea.capacity,202,55);
+      for (let i=0;i<tea.capacity;i++) {
+        c.fillStyle=i<measures ? liquidColor : '#ddd5bb';
+        c.fillRect(196,98-i*11,12,7);
+      }
+    }
     path(c,'M84 85 Q86 95 91 100 M138 86 L135 94 M140 88 L137 96 M135 95 L131 102',null,'#aaac8c',1);
     // The café's four-petal porcelain mark.
     for (let i=0;i<4;i++) {
       const a=i*Math.PI/2; ellipse(c,111+3.4*Math.cos(a),96+3.4*Math.sin(a),2.7,2.7,dark);
     }
     ellipse(c,111,96,2,2,'#e0ac63');
-    path(c,'M95 46 C103 39 87 35 96 24 M110 44 C122 35 103 32 111 21 C116 14 116 11 114 7 M127 44 C134 39 122 34 130 27',null,'#a87b50',1.8);
+    if (!drink || drink.heat>.02) {
+      c.save(); c.globalAlpha=drink ? .35+.65*drink.heat : 1;
+      path(c,'M95 46 C103 39 87 35 96 24 M110 44 C122 35 103 32 111 21 C116 14 116 11 114 7 M127 44 C134 39 122 34 130 27',null,'#a87b50',1.8);
+      c.restore();
+    }
     glimmer(c,62,48,6); glimmer(c,169,40,4);
   }
   function booth(c) {
@@ -82,7 +117,7 @@
     path(c,'M72 100 Q89 110 105 110 M136 107 L146 104 M147 101 L154 98',null,'#855f3e',1.4);
     glimmer(c,52,53,6); glimmer(c,168,44,4);
   }
-  function clock(c) {
+  function clock(c,room) {
     shadow(c,120,127,50,7);
     ellipse(c,123,75,49,53,'#985b40',ink,2.4);
     ellipse(c,118,72,50,54,'#c76748',ink,2.5);
@@ -95,8 +130,12 @@
     }
     c.font='bold 12px Georgia, serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle=ink;
     for (const [n,x,y] of [['12',0,-26],['3',28,0],['6',0,27],['9',-28,0]]) c.fillText(n,x,y);
-    path(c,'M0 0 L20 5 M0 0 L0 28',null,ink,3.2);
-    path(c,'M4 2 L-24 -11',null,red,1.3); ellipse(c,0,0,3.5,3.5,red);
+    const angles=climate.wallClockAngles(room?.clockMinutes ?? 930) || climate.wallClockAngles(930);
+    for (const [angle,length,width] of [[angles.hour,23,3.2],[angles.minute,32,2.4]]) {
+      c.save(); c.rotate(angle*Math.PI/180); c.strokeStyle=ink; c.lineWidth=width;
+      c.beginPath(); c.moveTo(0,3); c.lineTo(0,-length); c.stroke(); c.restore();
+    }
+    ellipse(c,0,0,3.5,3.5,red);
     c.restore(); glimmer(c,54,42,5);
   }
   function urn(c) {
@@ -215,7 +254,7 @@
   function cashRegister(c,room) {
     const till=typeof module==='object' && module.exports ? require('./till.js') : PocketPlaces.till;
     const state=room?.bill || till.fresh(), open=room?.atTill && !state.settled;
-    const value=room?.atTill || state.settled ? till.counted(state) : till.subtotal(till.bills[state.bill]);
+    const value=room?.atTill || state.settled ? till.counted(state) : till.subtotal(till.billFor(state));
     shadow(c,119,124,76,8);
     path(c,'M45 94 L153 99 L184 86 L183 101 L150 118 L46 111Z',dark);
     if (open) {

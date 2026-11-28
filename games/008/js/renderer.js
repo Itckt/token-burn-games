@@ -1,11 +1,11 @@
 (function (root, factory) {
   if (typeof module === "object" && module.exports) {
-    module.exports = factory(require("./math"), require("./terrain"), require("./meshes"), require("./simulation"), require("./shaders"), require("./observatory"));
+    module.exports = factory(require("./math"), require("./terrain"), require("./meshes"), require("./simulation"), require("./shaders"), require("./observatory"), require("./eastdam-meshes"), require("./photo"));
   } else {
     const a = root.FieldAtlas;
-    a.createRenderer = factory(a.math, a.terrain, a.meshes, a.sim, a.shaders, a.observatory);
+    a.createRenderer = factory(a.math, a.terrain, a.meshes, a.sim, a.shaders, a.observatory, a.eastdamMeshes, a.photo);
   }
-})(globalThis, function (M, T, G, S, shaders, O) {
+})(globalThis, function (M, T, G, S, shaders, O, E, P) {
   "use strict";
   const SHADOW_SIZE = 512;
   function createRenderer(canvas) {
@@ -120,8 +120,12 @@
     let scene = null, mirrorStamp = -100, mirrorPose = [], mirrorTrees = false, mirrorLevel, mirrorProbe, mirrorGate, disposed = false;
     function releaseScene(batch) {
       if (!batch) return;
-      for (const mesh of [batch.ground, batch.trees, batch.rocks, batch.ranges, batch.runoff, batch.gates, batch.buoys]) {
+      for (const mesh of [batch.ground, batch.trees, batch.rocks, batch.ranges, batch.landmarks, batch.runoff, batch.gates, batch.buoys]) {
         if (mesh) gl.deleteBuffer(mesh.id);
+      }
+      for (const patch of batch.waterPatches || []) {
+        if (patch.mesh) gl.deleteBuffer(patch.mesh.id);
+        releaseTarget(patch.mirror);
       }
       if (batch.tex) gl.deleteTexture(batch.tex);
     }
@@ -137,12 +141,39 @@
     }
     function loadWorld(world, grid, items) {
       const baked = G.landscapeTexture(grid, items.trees);
-      const next = { style: world.style, heightRange: T.heightRange(grid) };
+      const next = { style: world.style, site: world.site, heightRange: T.heightRange(grid) };
       try {
         next.ground = buffer(G.land(world, grid), G.STRIDE);
         next.trees = buffer(G.forest(world, items.trees), G.STRIDE);
         next.rocks = buffer(G.stones(world, items.rocks), G.STRIDE);
-        next.ranges = buffer(G.horizon(world), G.STRIDE);
+        // The real coastal crop opens onto the sea; invented enclosing ranges
+        // would give the wrong coastline and compass cues.
+        next.ranges = buffer(world.site?.real ? new Float32Array(0) : G.horizon(world), G.STRIDE);
+        if (world.site?.real) next.landmarks = buffer(E.build(world, grid), G.STRIDE);
+        if (world.waterRegions) {
+          next.waterPatches = [];
+          const levels = new Map();
+          for (const region of world.waterRegions) {
+            let patch = levels.get(region.level);
+            if (!patch) {
+              patch = { level: region.level, kind: region.kind, deep: region.deep,
+                shallow: region.shallow, stamp: -100, pose: [], vertices: [] };
+              levels.set(region.level, patch); next.waterPatches.push(patch);
+            }
+            // Every region is a convex footprint, never an unbounded water plane.
+            for (let i = 1; i < region.polygon.length - 1; i++) {
+              for (const point of [region.polygon[0], region.polygon[i], region.polygon[i + 1]]) {
+                patch.vertices.push(point[0], region.level, point[1]);
+              }
+            }
+          }
+          for (const patch of next.waterPatches) {
+            // All triangles of the same plane share one reflected scene and draw.
+            patch.mesh = buffer(new Float32Array(patch.vertices), 3);
+            delete patch.vertices;
+            patch.mirror = renderTarget();
+          }
+        }
         next.tex = texture(baked.size, baked.size, baked.data);
       } catch (error) {
         releaseScene(next);
@@ -193,6 +224,7 @@
     function atmosphere(u, light, eye, weather) {
       gl.uniform3fv(u.uSun, light.sun); gl.uniform1f(u.uDay, light.day);
       gl.uniform2f(u.uWeather, weather[0], weather[1]);
+      if (u.uCloud) gl.uniform1f(u.uCloud, scene?.site?.real ? 0.59 : 0);
       if (u.uWarm) gl.uniform1f(u.uWarm, light.warmth);
       if (u.uHigh) gl.uniform3fv(u.uHigh, light.high);
       gl.uniform3fv(u.uLow, light.low);
@@ -222,9 +254,12 @@
       gl.disable(gl.CULL_FACE); gl.disable(gl.DITHER);
       use(caster);
       gl.uniformMatrix4fv(caster.u.uLightVP, false, shadow.vp);
-      gl.bindBuffer(gl.ARRAY_BUFFER, scene.ground.id);
-      gl.vertexAttribPointer(caster.a.aPosition, 3, gl.FLOAT, false, G.STRIDE * 4, 0);
-      gl.drawArrays(gl.TRIANGLES, 0, scene.ground.count);
+      for (const mesh of [scene.ground, scene.landmarks]) {
+        if (!mesh) continue;
+        gl.bindBuffer(gl.ARRAY_BUFFER, mesh.id);
+        gl.vertexAttribPointer(caster.a.aPosition, 3, gl.FLOAT, false, G.STRIDE * 4, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+      }
       gl.enable(gl.DITHER);
       gl.clearColor(0.66, 0.72, 0.69, 1);
       return true;
@@ -260,6 +295,7 @@
         gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
       }
       draw(scene.ground, 0); draw(scene.rocks, 1);
+      if (scene.landmarks) draw(scene.landmarks, 1);
       if (trees) draw(scene.trees, 1);
       if (scene.buoys && frame.water) draw(scene.buoys, 3);
       draw(scene.ranges, 2);
@@ -269,7 +305,7 @@
       const flip = v => reflected ? [v[0], -v[1], v[2]] : v;
       gl.uniform3fv(sky.u.uForward, flip(axes.forward)); gl.uniform3fv(sky.u.uRight, flip(axes.right));
       gl.uniform3fv(sky.u.uUp, flip(axes.up)); gl.uniform1f(sky.u.uTime, elapsed);
-      const tangent = Math.tan(S.FOV / 2);
+      const tangent = Math.tan(frame.fov / 2);
       gl.uniform2f(sky.u.uFrustum, aspect * tangent, tangent);
       gl.bindBuffer(gl.ARRAY_BUFFER, screen.id);
       gl.vertexAttribPointer(sky.a.aPosition, 2, gl.FLOAT, false, 0, 0);
@@ -335,19 +371,20 @@
     function render(camera, hour, elapsed, layers, weather = clearWeather) {
       if (!scene) return;
       const aspect = canvas.width / canvas.height, eye = camera.position;
-      const axes = M.basis(M.direction(camera.yaw, camera.pitch)), light = S.lighting(hour);
+      const axes = M.basis(M.direction(camera.yaw, camera.pitch)), light = S.lighting(hour, scene.site);
       const level = layers.level ?? T.WATER;
       const probe = !!layers.probe, nextGate = layers.nextGate ?? 0;
       const shadows = !!layers.shadows && light.sun[1] > 0.00001 && prepareShadow(light.sun);
       const shadeStrength = shadows ? M.smoothstep(0, 0.065, light.sun[1]) * (1 - 0.82 * Math.max(...weather)) : 0;
-      const frame = { axes, aspect, light, elapsed, trees: layers.trees, water: layers.water, weather, level, probe, nextGate,
+      const fov = camera.mode === "photo" ? P.filmFrame(canvas.width, canvas.height, camera.lens).fov : S.FOV;
+      const frame = { axes, aspect, fov, light, elapsed, trees: layers.trees, water: layers.water, weather, level, probe, nextGate,
         shadows, shadeStrength };
-      const vp = M.multiply(M.perspective(S.FOV, aspect, 0.35, 1200), M.view(eye, axes));
-      const pose = [...eye, camera.yaw * 45, camera.pitch * 45, hour * 12, weather[0] * 4, weather[1] * 4];
+      const vp = M.multiply(M.perspective(fov, aspect, 0.35, 1200), M.view(eye, axes));
+      const pose = [...eye, camera.yaw * 45, camera.pitch * 45, hour * 12, weather[0] * 4, weather[1] * 4, fov * 45];
       const moved = pose.some((v, i) => Math.abs(v - mirrorPose[i]) > 0.08);
       const age = elapsed - mirrorStamp;
       const currentShadowVP = shadows ? shadow.vp : null;
-      if (layers.water && mirror.ok && (age > 0.55 || (moved && age >= 1 / 30) ||
+      if (!scene.waterPatches && layers.water && mirror.ok && (age > 0.55 || (moved && age >= 1 / 30) ||
           mirrorTrees !== layers.trees || mirrorLevel !== level || mirrorProbe !== probe || mirrorGate !== nextGate ||
           reflectedShadowVP !== currentShadowVP)) {
         // Reflect y to 2 * level - y in world space before view/projection.
@@ -364,6 +401,36 @@
         mirrorStamp = elapsed; mirrorPose = pose; mirrorTrees = layers.trees; mirrorLevel = level;
         mirrorProbe = probe; mirrorGate = nextGate; reflectedShadowVP = currentShadowVP;
       }
+      if (layers.water && scene.waterPatches) {
+        for (const patch of scene.waterPatches) {
+          // From the lower seaward path the reservoir surface is above the eye.
+          // Its upper face and reflected landscape need no draw pass there.
+          if (eye[1] <= patch.level) continue;
+          const target = patch.mirror;
+          if (target.w !== mirror.w || target.h !== mirror.h) {
+            sizeTarget(target, mirror.w, mirror.h, gl.LINEAR);
+            patch.stamp = -100;
+          }
+          if (!target.ok) continue;
+          const changed = pose.some((value, i) => Math.abs(value - patch.pose[i]) > 0.08);
+          const interval = elapsed - patch.stamp;
+          if (interval < 0.55 && !(changed && interval >= 1 / 30) && patch.trees === layers.trees &&
+              patch.probe === probe && patch.gate === nextGate && patch.shadow === currentShadowVP) continue;
+          const reflectedVP = vp.slice();
+          for (let i = 0; i < 4; i++) {
+            reflectedVP[12 + i] += 2 * patch.level * vp[4 + i];
+            reflectedVP[4 + i] = -vp[4 + i];
+          }
+          const reflectedEye = [eye[0], 2 * patch.level - eye[1], eye[2]];
+          const reflectedFrame = { ...frame, level: patch.level };
+          gl.bindFramebuffer(gl.FRAMEBUFFER, target.fb); gl.viewport(0, 0, target.w, target.h);
+          opaque(reflectedVP, reflectedEye, true, reflectedFrame);
+          annotations(reflectedVP, reflectedEye, true, reflectedFrame);
+          target.vp = reflectedVP;
+          patch.stamp = elapsed; patch.pose = pose; patch.trees = layers.trees;
+          patch.probe = probe; patch.gate = nextGate; patch.shadow = currentShadowVP;
+        }
+      }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
       opaque(vp, eye, false, frame);
       if (layers.water) {
@@ -371,22 +438,26 @@
         const u = water.u;
         atmosphere(u, light, eye, weather);
         ridgeLighting(u, frame, vp);
-        gl.uniform1f(u.uLevel, level);
-        gl.uniform1f(u.uChart, Number(!!layers.chart));
-        gl.uniformMatrix4fv(u.uMirrorVP, false, mirror.vp || vp);
         gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniform1f(u.uTime, elapsed); gl.uniform1f(u.uHalf, T.HALF);
-        gl.uniform3fv(u.uDeep, scene.style.deep); gl.uniform3fv(u.uShallow, scene.style.shallow);
         gl.uniform1i(u.uLandscape, 0);
-        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mirror.ok ? mirror.tex : scene.tex);
-        gl.uniform1i(u.uMirror, 1); gl.uniform1f(u.uHasMirror, +mirror.ok);
-        // Flatten the actual bed triangles for exact chart depths. Ordinary water is one quad.
-        const mesh = layers.chart ? scene.ground : lake;
-        gl.bindBuffer(gl.ARRAY_BUFFER, mesh.id);
-        gl.vertexAttribPointer(water.a.aPosition, 3, gl.FLOAT, false, layers.chart ? G.STRIDE * 4 : 0, 0);
-        // A terrace exactly at lake level has zero depth in the flood survey.
-        gl.depthFunc(gl.LESS);
-        gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
-        gl.depthFunc(gl.LEQUAL);
+        const patches = scene.waterPatches || [{ level, mirror, mesh: layers.chart ? scene.ground : lake }];
+        for (const patch of patches) {
+          if (scene.waterPatches && eye[1] <= patch.level) continue;
+          const target = patch.mirror, chart = !scene.waterPatches && !!layers.chart;
+          gl.uniform1f(u.uLevel, patch.level);
+          gl.uniform1f(u.uChart, Number(chart));
+          gl.uniformMatrix4fv(u.uMirrorVP, false, target.vp || vp);
+          gl.uniform3fv(u.uDeep, patch.deep || scene.style.deep);
+          gl.uniform3fv(u.uShallow, patch.shallow || scene.style.shallow);
+          gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, target.ok ? target.tex : scene.tex);
+          gl.uniform1i(u.uMirror, 1); gl.uniform1f(u.uHasMirror, +target.ok);
+          gl.bindBuffer(gl.ARRAY_BUFFER, patch.mesh.id);
+          gl.vertexAttribPointer(water.a.aPosition, 3, gl.FLOAT, false, chart ? G.STRIDE * 4 : 0, 0);
+          // A terrace exactly at water level has zero depth in the flood survey.
+          gl.depthFunc(gl.LESS);
+          gl.drawArrays(gl.TRIANGLES, 0, patch.mesh.count);
+          gl.depthFunc(gl.LEQUAL);
+        }
         gl.activeTexture(gl.TEXTURE0);
       }
       // Transparent features test against the finished water depth. Drawing the

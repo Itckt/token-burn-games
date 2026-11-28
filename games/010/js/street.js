@@ -13,11 +13,19 @@
   function setLight(light, mode, instant = false) {
     if (!modes.includes(mode)) return;
     light.mode = mode;
+    delete light.target;
     if (instant) Object.assign(light,skies[mode]);
+  }
+  function setEnvironment(light,rain,night,instant=false) {
+    if (![rain,night].every(n=>Number.isFinite(n) && n>=0 && n<=1)) return false;
+    light.mode=rain>0 ? 'shower' : night>=.5 ? 'evening' : 'afternoon';
+    light.target={rain,night};
+    if (instant) Object.assign(light,light.target);
+    return true;
   }
   function stepLight(light, dt) {
     if (!Number.isFinite(dt) || dt<=0) return;
-    const target = skies[light.mode], ease = 1-Math.exp(-6*dt);
+    const target = light.target || skies[light.mode], ease = 1-Math.exp(-6*dt);
     for (const channel of ['rain','night']) {
       const gap = target[channel]-light[channel];
       light[channel] += gap*ease;
@@ -31,7 +39,7 @@
     const phase = ((time+8)%bus.period+bus.period)%bus.period;
     return -.20 + phase*.045;
   }
-  const api = {modes, createLight, setLight, stepLight, bus, busLeft};
+  const api = {modes, createLight, setLight, setEnvironment, stepLight, bus, busLeft};
   if (typeof module==='object' && module.exports) module.exports=api;
   else PocketPlaces.street=api;
 })();

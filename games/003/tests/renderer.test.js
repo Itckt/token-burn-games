@@ -15,7 +15,7 @@ function fixture(gl, options = {}) {
     getContext(type) { assert.equal(type,'webgl'); return gl; },
     toDataURL(type) { pictures.push(type); return 'data:image/png;base64,AA=='; }
   };
-  const window = {devicePixelRatio:options.ratio ?? 1.5, matchMedia:() => ({matches:Boolean(options.reduced)})};
+  const window = {devicePixelRatio:options.ratio ?? 1.5, matchMedia:() => options.mediaQuery || ({matches:Boolean(options.reduced)})};
   vm.runInNewContext(source,{Rift,window},{filename:'renderer.js'});
   return {create: () => new Rift.Renderer(canvas), canvas, pictures};
 }
@@ -239,4 +239,107 @@ test('projectile heads and trails sample the same sub-tick flight between simula
   assert.ok(head[0] < head[1] && head[1] < head[2]);
   for (let i=0; i<3; i++) assert.ok(Math.abs(head[i] - beam[i]) < 1e-6);
   assert.equal(shot.age,.25);
+});
+
+test('resolution recovers on a stable 60 Hz display without upgrading after one brief fast window', () => {
+  const renderer=fixture(recordingGL().gl).create(), cap=renderer.pixelRatio;
+  for (let i=0;i<900;i++) renderer.sampleFrame(1/30);
+  const low=renderer.pixelRatio;
+  assert.ok(low<cap);
+  for (let i=0;i<120;i++) renderer.sampleFrame(1/60);
+  assert.equal(renderer.pixelRatio,low,'a short recovery should not cause resolution flutter');
+  for (let i=0;i<600;i++) renderer.sampleFrame(1/60);
+  assert.ok(renderer.pixelRatio>low && renderer.pixelRatio<=cap,'60 Hz must restore lost detail');
+  for (let i=0;i<900;i++) renderer.sampleFrame(1/30);
+  const settled=renderer.pixelRatio;
+  for (let i=0;i<1200;i++) renderer.sampleFrame(i%2?1/50:1/60);
+  assert.equal(renderer.pixelRatio,settled,'borderline performance must not repeatedly upgrade');
+});
+
+test('reduced motion freezes crystals, cache, fuses and idle machines while preserving simulation positions', () => {
+  const renderer=fixture(recordingGL().gl,{reduced:true}).create(), B=deps.battle;
+  let poses=[];
+  const draw=renderer.draw.bind(renderer);
+  renderer.draw=(name,matrix,...rest)=>{
+    if (matrix && /^(crystal|cache|fuse|wasp|strider)/.test(name)) poses.push([name,Array.from(matrix)]);
+    draw(name,matrix,...rest);
+  };
+  for (const mode of ['relay','salvage']) {
+    const s=B.create({mode,ai:false,opening:false});
+    const unit=B.deploy(s,0,0,'wasp').unit;
+    const original=JSON.stringify(s);
+    poses=[]; renderer.render(s,0,1,1/60);
+    const first=poses;
+    poses=[]; renderer.render(s,10,1,1/60);
+    assert.deepEqual(poses,first,'wall clock must not move reduced-motion decoration in '+mode);
+    assert.equal(JSON.stringify(s),original);
+    unit.x+=1;unit.prevX=unit.x;
+    poses=[];renderer.render(s,10,1,1/60);
+    const machine=poses.find(([name])=>name==='wasp0');
+    assert.ok(Math.abs(machine[1][12]-unit.x)<1e-6,'real unit movement remains visible');
+  }
+});
+
+test('changing the system motion preference updates an open game and disposing removes its listener', () => {
+  let listener=null,removed=false;
+  const mediaQuery={matches:false,
+    addEventListener(type,fn){assert.equal(type,'change');listener=fn;},
+    removeEventListener(type,fn){assert.equal(type,'change');assert.equal(fn,listener);removed=true;}};
+  const renderer=fixture(recordingGL().gl,{mediaQuery}).create();
+  assert.equal(renderer.reduced,false);
+  listener({matches:true});assert.equal(renderer.reduced,true);
+  renderer.pointer=1;renderer.targetView=1;
+  renderer.render(deps.battle.create(),5,1,1/60);
+  assert.equal(renderer.drift,0);assert.equal(renderer.view,1);
+  renderer.dispose();assert.equal(removed,true);
+});
+
+test('greenlight traffic signals and route arrows follow the active lane in both cameras without leaking into relay mode', () => {
+  const renderer=fixture(recordingGL().gl,{reduced:true}).create(), B=deps.battle;
+  const s=B.create({mode:'rush',ai:false,opening:false});
+  B.deploy(s,0,0,'strider');
+  let poses=[];
+  const draw=renderer.draw.bind(renderer);
+  renderer.draw=(name,matrix,...rest)=>{
+    if (matrix) poses.push({name,x:matrix[12],z:matrix[14]});
+    draw(name,matrix,...rest);
+  };
+  renderer.render(s,0,1,1/60);
+  assert.equal(poses.filter(p=>p.name==='traffic-lamp').length,6);
+  assert.equal(poses.filter(p=>p.name==='route-arrow').length,0,'warning is not yet a green route');
+  for (const lane of [0,1]) for (const view of [0,1]) {
+    Object.assign(s.objective,{lane,phase:'open',opensAt:3,closesAt:14,holder:null,held:0});
+    s.age=4;s.time=s.duration-s.age;
+    const before=JSON.stringify(s);
+    poses=[];renderer.targetView=view;renderer.render(s,4,1,1/60);
+    assert.equal(poses.filter(p=>p.name==='traffic-signal').length,2);
+    assert.equal(poses.filter(p=>p.name==='traffic-lamp').length,6);
+    const arrows=poses.filter(p=>p.name==='route-arrow');
+    assert.equal(arrows.length,12);
+    assert.ok(arrows.every(p=>Math.abs(p.z-B.LANES[lane])<.71),'only the green lane receives arrows');
+    assert.ok(!poses.some(p=>p.name==='cache'));
+    assert.equal(JSON.stringify(s),before);
+  }
+  poses=[];renderer.render(B.create(),0,1,1/60);
+  assert.ok(!poses.some(p=>/^traffic-|^route-arrow$/.test(p.name)));
+});
+
+test('a footbridge transfer draws one connecting beam and a ring at each endpoint', () => {
+  const renderer=fixture(recordingGL().gl,{reduced:true}).create(), B=deps.battle;
+  const s=B.create({ai:false,opening:false}), unit=B.deploy(s,0,0,'strider').unit;
+  unit.x=unit.prevX=.3;
+  assert.equal(B.transfer(s,0,0).ok,true);
+  s.effects=s.effects.filter(e=>e.kind==='transfer');
+  for (const e of s.effects) e.age=.2;
+  const beams=[],rings=[],draw=renderer.draw.bind(renderer),spot=renderer.spot.bind(renderer);
+  renderer.draw=(name,matrix,...rest)=>{if(name==='beam')beams.push(matrix);draw(name,matrix,...rest);};
+  renderer.spot=(point,rx,ry,tint,opacity,kind,ground)=>{
+    if(kind===1 && ground && Math.abs(rx-ry)<1e-8)rings.push(point);
+    spot(point,rx,ry,tint,opacity,kind,ground);
+  };
+  const before=JSON.stringify(s);
+  renderer.render(s,1,1,1/60);
+  assert.equal(beams.length,1,'the reverse endpoint must not draw the beam twice');
+  for (const z of B.LANES) assert.ok(rings.some(p=>Math.abs(p[2]-z)<1e-7));
+  assert.equal(JSON.stringify(s),before);
 });

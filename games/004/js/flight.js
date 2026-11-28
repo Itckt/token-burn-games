@@ -26,8 +26,20 @@
     return [aspect * height, height];
   }
   function cycleGlass(state) {
-    state.glass = glassPowers[(glassPowers.indexOf(state.glass) + 1) % glassPowers.length];
+    return setGlass(state, glassPowers[(glassPowers.indexOf(state.glass) + 1) % glassPowers.length]);
+  }
+  function setGlass(state, power) {
+    if (!glassPowers.includes(power) || power === state.glass) return false;
+    state.glass = power;
     if (state.reduced || !state.playing) state.magnification = state.glass;
+    return true;
+  }
+  // A wheel moves towards the nearest optical stop and stays at either end.
+  // Unlike the B shortcut it never wraps from 4× back to 1×.
+  function stepGlass(state, direction) {
+    if (!Number.isFinite(direction) || direction === 0) return false;
+    const index = M.clamp(glassPowers.indexOf(state.glass) + Math.sign(direction), 0, glassPowers.length - 1);
+    return setGlass(state, glassPowers[index]);
   }
   const lookouts = Lookouts.ids, lookoutPoint = Lookouts.point;
   function nextEvent(state) {
@@ -73,8 +85,8 @@
     }
     return shot;
   }
-  function blendView(to, {from, elapsed, midDirection}) {
-    const ease = M.ease(elapsed / 1.8);
+  function blendView(to, {from, elapsed, midDirection, duration = 1.8}) {
+    const ease = M.ease(elapsed / duration);
     const blend = (a, b) => a.map((value, i) => M.mix(value, b[i], ease));
     const shot = {eye: blend(from.eye, to.eye), aim: blend(from.aim, to.aim), fov: M.mix(from.fov, to.fov, ease)};
     if (from.up || (to.up && ease > 0)) shot.up = blend(from.up || [0, 1, 0], to.up || [0, 1, 0]);
@@ -112,12 +124,20 @@
     if (state.yaw || state.pitch) steer(shot, state.yaw, state.pitch);
     return shot;
   }
-  function transitionFrom(state, from, turnToSubject) {
+  function transitionFrom(state, from, turnToSubject, duration = 1.8) {
     state.yaw = state.pitch = state.targetYaw = state.targetPitch = 0;
-    state.transition = state.reduced ? null : {from, elapsed: 0};
+    state.transition = state.reduced ? null : {from, elapsed: 0, duration};
     if (state.transition && turnToSubject) {
       const to = routeView(state);
       const a = bearing(from.eye, from.aim), b = bearing(to.eye, to.aim);
+      // Nearby subjects respond quickly. Keep a little more time for a wide
+      // turn, especially when looking underneath the rooftop camera.
+      if (duration < 1.8) {
+        const start = M.normalize(M.subtract(from.aim, from.eye));
+        const end = M.normalize(M.subtract(to.aim, to.eye));
+        const angle = Math.acos(M.clamp(M.dot(start, end), -1, 1));
+        state.transition.duration = duration + (1.8 - duration) * M.clamp((angle - Math.PI / 3) / (Math.PI / 3), 0, 1);
+      }
       const turn = M.wrap(b.yaw - a.yaw + Math.PI, M.TAU) - Math.PI;
       state.transition.midDirection = aimFrom([0, 0, 0], a.yaw + turn / 2, (a.pitch + b.pitch) / 2, 1);
     }
@@ -134,12 +154,25 @@
     if (!lookouts.includes(subject) || subject === state.lookout) return false;
     const from = camera(state);
     state.lookout = subject;
-    transitionFrom(state, from, true);
+    transitionFrom(state, from, true, 0.9);
     return true;
   }
   function look(state, yaw, pitch) {
+    if (!Number.isFinite(yaw) || !Number.isFinite(pitch)) return false;
+    const beforeYaw = state.targetYaw, beforePitch = state.targetPitch;
     state.targetYaw = M.clamp(state.targetYaw + yaw / state.magnification, -0.73, 0.73);
     state.targetPitch = M.clamp(state.targetPitch + pitch / state.magnification, -0.39, 0.39);
+    return state.targetYaw !== beforeYaw || state.targetPitch !== beforePitch;
+  }
+  function dragLook(state, deltaX, deltaY, viewportWidth, viewportHeight) {
+    if (![deltaX, deltaY, viewportWidth, viewportHeight].every(Number.isFinite) ||
+        viewportWidth <= 0 || viewportHeight <= 0) return false;
+    // Convert CSS-pixel movement into the current lens plane. The same small
+    // fraction of the view travels consistently on a phone, monitor or lookout.
+    // look() applies magnification once, keeping 4× inspection precise.
+    const shot = camera(state), lens = lensFor(shot.fov, viewportWidth / viewportHeight);
+    const yawScale = shot.up ? 1 : 1 / Math.max(0.25, Math.cos(bearing(shot.eye, shot.aim).pitch));
+    return look(state, 2 * lens[0] * deltaX / viewportWidth * yawScale, 2 * lens[1] * deltaY / viewportHeight);
   }
   function seek(state, fraction, crossingStart = state.worldTime - state.time) {
     if (Number.isFinite(fraction)) {
@@ -162,7 +195,7 @@
     }
     if (state.transition) {
       state.transition.elapsed += dt;
-      if (state.transition.elapsed >= 1.8) state.transition = null;
+      if (state.transition.elapsed >= (state.transition.duration || 1.8)) state.transition = null;
     }
     const blend = state.reduced ? 1 : 1 - Math.exp(-12 * dt);
     if (state.magnification !== state.glass) {
@@ -185,5 +218,5 @@
     return [Math.max(1, Math.round(w * ratio)), Math.max(1, Math.round(h * ratio))];
   }
   return {routes, speeds, lookouts, lookoutPoint, nextEvent, jumpToEvent, sampleRoute, createFlight, camera, chooseRoute, chooseLookout,
-    look, seek, advance, cycleSpeed, cycleGlass, lensFor, formatTime, renderSize};
+    look, dragLook, seek, advance, cycleSpeed, cycleGlass, setGlass, stepGlass, lensFor, formatTime, renderSize};
 });

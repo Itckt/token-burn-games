@@ -34,6 +34,32 @@ test("mouse clicks pick the visible geometric face, accept small hand jitter, an
   assert.deepEqual(page.moves(), ["F", "U′", "R"]);
 });
 
+test("rapid 3D taps share the ordered four-turn buffer even while the first face is animating", () => {
+  const page = boot();
+  page.click("reset-cube");
+  page.settle();
+  const expected = ["F", "U", "R", "F"];
+  for (const [index, face] of [...expected, "U"].entries()) {
+    const [x, y] = faceCenter(page, face);
+    pointer(page, "pointerdown", index + 1, x, y);
+    pointer(page, "pointerup", index + 1, x, y);
+    if (index === 0) {
+      page.frame(0);
+      page.frame(50); // Subsequent taps arrive during a partly drawn layer turn.
+    }
+  }
+  assert.equal(page.text("turn-count"), "00");
+  assert.equal(page.text("pending-turns"), "轉緊 F · 排隊 3 步");
+  assert.match(page.text("status-toast"), /排隊已滿/);
+  page.settle();
+  assert.deepEqual(page.moves(), expected);
+  assert.equal(page.text("pending-turns"), "準備好");
+  const net = cube.facelets(cube.apply(cube.create(), expected));
+  for (const face of page.get("cube-net").children) {
+    assert.deepEqual(face.children.map(tile => tile.textContent), net[face.style.gridArea]);
+  }
+});
+
 test("a drag orbits smoothly without twisting, even when ending at the press point", () => {
   const page = boot();
   page.settle();
@@ -70,7 +96,7 @@ test("Alt-click selects and clears the actual corner without turning the cube or
   altClick([1, 1, 1.503]);
   page.settle();
   assert.equal(page.get("tracked-piece").value, "DFR");
-  assert.equal(page.text("view-name"), "DFR at URF");
+  assert.equal(page.text("view-name"), "DFR 喺 URF");
   assert.equal(page.getGL().draws.filter(d => d.focus === 1).length, 1);
   altClick([0, 0, 1.503]); // A center has no trackable edge or corner.
   assert.equal(page.get("tracked-piece").value, "DFR");
@@ -94,13 +120,13 @@ test("Half applies to picked faces, keys and the net, and switches cleanly betwe
   page.key("2", page.canvas);
   assert.equal(page.get("half").getAttribute("aria-pressed"), "true");
   assert.equal(page.get("prime").getAttribute("aria-pressed"), "false");
-  assert.deepEqual(page.get("face-grid").children.map(b => b.textContent), cube.FACES.map(f => f + "2"));
+  assert.deepEqual(page.get("face-grid").children.map(b => b.lastElementChild.textContent), cube.FACES.map(f => f + "2"));
   const [x, y] = faceCenter(page, "F");
   pointer(page, "pointerdown", 1, x, y);
   pointer(page, "pointerup", 1, x, y, { shiftKey: true });
   page.key("l");
   const down = page.get("cube-net").children.find(b => b.style.gridArea === "D");
-  assert.match(down.getAttribute("aria-label"), /half turn/);
+  assert.match(down.getAttribute("aria-label"), /半轉/);
   down.click();
   page.click("prime");
   assert.equal(page.get("half").getAttribute("aria-pressed"), "false");

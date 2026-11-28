@@ -20,7 +20,7 @@
       miniature.setAttribute('aria-hidden','true');
       prints.paint(miniature,note.id,true);
       const name = element('span','index-label');
-      name.append(element('span','index-number',number(note.id)),element('span','index-name',note.short));
+      name.append(element('span','index-number',number(note.id)),element('span','index-name',note.chinese),element('span','index-english',note.short));
       if (note.action) name.append(element('span','index-action',note.action));
       card.append(miniature,name);
       card.addEventListener('click',()=>inspect(i));

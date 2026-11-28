@@ -6,12 +6,13 @@
   const { MIN_DAYS, MAX_DAYS, formatDate } = dep("time");
   const { sites, targets, degrees, observerAt, observe, chartPoint, localDate, dayWindow, dayPlan } = dep("sky");
   const { bindDialog, fillSelect } = dep("controls"), { Renderer } = dep("renderer");
+  const { mountFieldwork, openingScene } = dep("fieldwork");
   const pad = n => String(n).padStart(2, "0");
   const clockText = date => pad(date.getUTCHours()) + ":" + pad(date.getUTCMinutes());
   const angleText = angle => Number(degrees(angle).toFixed(1)) + "°";
   const bearings = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 
-  function mountObservatory(doc, win, snapshot, applyTime) {
+  function mountObservatory(doc, win, snapshot, applyTime, onPreview = () => {}) {
     const get = id => doc.getElementById(id);
     const dialog = get("observatory-dialog"), station = get("sky-site"), target = get("sky-target");
     const slider = get("sky-minute"), disk = get("sky-map"), canvas = get("eyepiece"), well = get("eyepiece-well");
@@ -31,6 +32,8 @@
       disk.append(button);
       markers.set(body.id, button);
     }
+    const fieldwork = mountFieldwork(doc, win, options => configure({ siteId: site.id,
+      target: target.value, day, ...options }));
 
     function paintEyepiece() {
       if (!dialog.open || !observation) return;
@@ -135,6 +138,8 @@
       get("sky-next").disabled = span.end >= MAX_DAYS;
       for (const e of eventButtons) e.button.setAttribute("aria-pressed", String(e.day === day));
       updateChart();
+      fieldwork.update({ site, day, target: target.value, observation });
+      onPreview();
     }
     station.addEventListener("change", () => { site = sites.find(place => place.id === station.value); refresh(); });
     target.addEventListener("change", refresh);
@@ -146,12 +151,19 @@
     get("sky-prev").addEventListener("click", () => step(-1));
     get("sky-next").addEventListener("click", () => step(1));
     get("sky-apply").addEventListener("click", () => { dialog.close(); applyTime(day); });
-    const open = bindDialog(doc, dialog, get("sky-open"), get("sky-close"), target, preferred => {
+    function configure(preferred) {
       const current = snapshot();
-      day = current.days;
-      target.value = preferred || (current.selected === "earth" ? "moon" : current.selected);
+      const options = preferred && typeof preferred === "object" ? preferred : { target: preferred };
+      day = Number.isFinite(options.day) && options.day >= MIN_DAYS && options.day <= MAX_DAYS
+        ? options.day : current.days;
+      const requestedSite = sites.find(place => place.id === options.siteId);
+      if (requestedSite) { site = requestedSite; station.value = site.id; }
+      const desired = options.target || (current.selected === "earth" ? "moon" : current.selected);
+      target.value = targets.some(body => body.id === desired) ? desired : "moon";
       refresh();
-    });
+    }
+    const open = bindDialog(doc, dialog, get("sky-open"), get("sky-close"), target, configure);
+    get("field-open").addEventListener("click", () => { fieldwork.resetOpening(); open(openingScene()); });
     canvas.addEventListener("webglcontextlost", event => {
       event.preventDefault();
       graphicsTried = true;
@@ -161,7 +173,13 @@
     canvas.addEventListener("webglcontextrestored", () => { graphicsTried = false; paintEyepiece(); });
     if (win.ResizeObserver) new win.ResizeObserver(paintEyepiece).observe(well);
     else win.addEventListener("resize", paintEyepiece);
-    return { dialog, open };
+    return { dialog, open,
+      openAt(options) {
+        if (dialog.open) { configure(options); target.focus(); }
+        else open(options);
+      },
+      get snapshot() { return Number.isFinite(day) ? { siteId: site.id, target: target.value, day } : null; }
+    };
   }
 
   const api = { mountObservatory };

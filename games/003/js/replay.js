@@ -7,12 +7,14 @@
   'use strict';
 
   const CHECKPOINT_STEPS = Math.round(15 / B.STEP);
+  const RULES_VERSION = 2;
 
   function snapshot(match) {
     return {state:JSON.stringify(match), random:match.random.state()};
   }
   function restore(point) {
     const match = JSON.parse(point.state);
+    if (match.difficulty === undefined) match.difficulty = 'standard';
     match.random = M.seeded(point.random);
     return match;
   }
@@ -20,13 +22,15 @@
     if (order.kind === 'deploy') return B.deploy(match, 0, order.lane, order.card);
     if (order.kind === 'guard') return B.guard(match, 0, order.lane);
     if (order.kind === 'coil') return B.placeCoil(match, 0, order.lane, order.socket);
+    if (order.kind === 'transfer') return B.transfer(match, 0, order.lane);
     return {ok:false, error:'Unknown order'};
   }
 
   class Recording {
     constructor(options, start) {
+      this.version = RULES_VERSION;
       this.match = start ? restore(start) : B.create(options);
-      this.setup = start ? null : {mode:this.match.mode, deck:[...this.match.deck], seed:this.match.random.state(),
+      this.setup = start ? null : {mode:this.match.mode, difficulty:this.match.difficulty, deck:[...this.match.deck], seed:this.match.random.state(),
         ai:this.match.ai, opening:options?.opening !== false};
       this.length = 0;
       this.orders = [];
@@ -113,5 +117,13 @@
     }
   }
 
-  return {Recording, Playback};
+  function practicePoint(tape) {
+    const objective = {standard:'relay', bridge:'handoff', rush:'greenlight', freight:'delivery',
+      salvage:'uplink', watch:'wave', escort:'result'}[tape.match.mode];
+    let index = tape.moments.findLastIndex(moment => moment.kind === objective);
+    if (index < 0) index = tape.moments.length-1;
+    const moment = tape.moments[index];
+    return {index, step:Math.max(0, moment.step-Math.round(6/B.STEP)), message:moment.message};
+  }
+  return {RULES_VERSION, Recording, Playback, practicePoint};
 });

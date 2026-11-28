@@ -240,18 +240,29 @@
     b.box(.822,.81,0,.023,.096,.56,lamp,.01,0,.9);
   }
   const machines={strider,ram,wasp,mortar,tender,splitpin,skiff,carrier};
+  // A small roof beacon keeps a machine's card colour readable under faction paint.
+  // The same geometry is present in portraits, so its silhouette stays consistent.
+  const beacons={strider:[.04,2.432,.14],ram:[.10,1.735,.14],wasp:[.15,1.414,.105],
+    mortar:[-.266,1.925,.085],tender:[-.18,1.706,.085],splitpin:[-.18,.871,.12],
+    skiff:[.43,.937,.10],carrier:[-.14,1.402,.13]};
+  function roleBeacon(b,id,p) {
+    const [x,y,r]=beacons[id];
+    b.cylinder(x,y,0,r*1.28,r*1.17,.028,8,'#202b39');
+    b.cylinder(x,y+.019,0,r,r,.018,8,p[2],.78);
+  }
   function unit(id,team=null) {
     const b=new Builder(), base=PAINT[id];
     if (!Object.hasOwn(machines,id)) throw new RangeError('Unknown unit '+id);
     const p=team===null?base:team===0?['#193449','#276477','#55a8ae','#afe6d7',TEAM[0]]:['#412642','#803f64','#d4759c','#f6bad3',TEAM[1]];
     machines[id](b,p,team===null?base[4]:TEAM[team]);
+    roleBeacon(b,id,base);
     return b.finish();
   }
   function portrait(id) {
     if (id !== 'splitpin') return unit(id);
     const b = new Builder(), p = PAINT.splitpin;
-    b.group(.48, 0, -.61, -.08, 0, 0, g => splitpin(g, p, p[4]));
-    b.group(-.38, 0, .59, .13, 0, 0, g => splitpin(g, p, p[4]));
+    b.group(.48, 0, -.61, -.08, 0, 0, g => {splitpin(g,p,p[4]);roleBeacon(g,'splitpin',p);});
+    b.group(-.38, 0, .59, .13, 0, 0, g => {splitpin(g,p,p[4]);roleBeacon(g,'splitpin',p);});
     return b.finish();
   }
   function deliveryGate() {
@@ -382,5 +393,56 @@
     b.cylinder(0,1.14,0,.11,.06,.26,6,'#fff2bc',1);
     return b.finish();
   }
-  return {unit,portrait,deliveryGate,tower,crystal,signalCache,snareCoil,freightCart,freightTrack,fuse,uplink,TEAM};
+  function trafficSignal() {
+    const b=new Builder();
+    // Flat, three-light traffic strips stay visible in both arena cameras.
+    b.box(0,.15,0,1.20,.24,.47,'#263c3f',.08,.04);
+    b.box(0,.28,0,1.12,.055,.40,'#536963',.05,.015);
+    for (const x of [-.35,0,.35]) b.cylinder(x,.322,0,.145,.133,.03,10,'#172628');
+    for (const x of [-.51,.51]) b.box(x,.338,.13,.035,.012,.035,'#e1c28d');
+    return b.finish();
+  }
+  function trafficLamp() {
+    return new Builder().cylinder(0,0,0,.105,.105,.020,10,'#ffffff',.85).finish();
+  }
+  function routeArrow() {
+    const b=new Builder();
+    b.box(-.14,0,0,.42,.018,.10,'#ffffff',0,0,.42);
+    b.poly([[.02,-.19],[.02,.19],[.36,0]],-.009,.009,'#ffffff',.42);
+    return b.finish();
+  }
+  // Illustrative double-decker in metres, with the front at +Z and doors on the left.
+  function doubleDecker() {
+    const b = new Builder(), red = '#c74c43', cream = '#f0dbac', glass = '#364d5b';
+    b.box(0, .94, 0, 2.48, 1.28, 11.5, red, .19, .07);
+    b.box(0, 2.42, 0, 2.46, 1.86, 11.44, glass, .16);
+    b.box(0, 2.30, 0, 2.50, .30, 11.48, cream, .16);
+    b.box(0, 3.62, 0, 2.46, .65, 11.40, '#536e79', .16);
+    b.box(0, 4.10, 0, 2.49, .36, 11.45, cream, .19, .07);
+    b.box(0, 4.32, -2.94, 1.67, .20, 2.18, '#889493', .11);
+    for (const side of [-1,1]) {
+      for (const z of [-4.3,-2.7,-1.1,.5,2.1,3.7,5.1]) {
+        b.box(side*1.233, 3.32, z, .03, 1.14, .09, cream);
+        b.box(side*1.236, 2.68, z-.65, .03, .08, 1.16, '#ffcb80', 0, 0, .68);
+      }
+      for (const z of [-3.70,-2.20,3.85]) {
+        b.tube([side*1.20,.53,z],[side*1.29,.53,z],.52,.52,10,'#28323a');
+      }
+      b.box(side*.84, .94, 5.76, .43, .21, .04, '#fff0bb', 0, 0, 1);
+      b.box(side*.88, 1.02, -5.75, .28, .32, .05, '#ff5846', 0, 0, .87);
+    }
+    for (const z of [-.4,4.8]) b.box(1.248,1.44,z,.04,1.97,.98,glass,.02);
+    b.box(0, 2.65, 5.73, 1.84, .31, .045, '#ffbd57', .035, 0, .85);
+    return b.finish();
+  }
+  // Bay mesh has unit length. The renderer stretches it to the active duty's tolerance.
+  function busBay() {
+    const b = new Builder();
+    for (const side of [-1,1]) {
+      b.box(side*.101,0,0,.018,.005,1,'#ffffff',0,0,.85);
+      b.box(0,0,side*.492,.22,.005,.016,'#ffffff',0,0,.85);
+    }
+    return b.finish();
+  }
+  return {unit,portrait,deliveryGate,tower,crystal,signalCache,snareCoil,freightCart,freightTrack,fuse,uplink,trafficSignal,trafficLamp,routeArrow,doubleDecker,busBay,TEAM};
 });

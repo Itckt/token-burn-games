@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-HK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'none'">
   <meta name="theme-color" content="#f9f7ed">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23254236'/%3E%3Cpath d='M6 29l10-15 5 8 4-6 9 13z' fill='none' stroke='%23f6edd4' stroke-width='2'/%3E%3Ccircle cx='27' cy='10' r='3' fill='%23e5ac72'/%3E%3C/svg%3E">
-  <title>Campus Atlas · Kowloon Tong</title>
+  <title>九龍慢遊 · Campus Atlas</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="src/math.js"></script>
   <script defer src="src/mesh.js"></script>
@@ -30,6 +30,13 @@
   <script defer src="src/field-camera.js"></script>
   <script defer src="src/soundscape.js"></script>
   <script defer src="src/renderer.js"></script>
+  <script defer src="src/challenges.js"></script>
+  <script defer src="src/experience.js"></script>
+  <script defer src="src/harbour-data.js"></script>
+  <script defer src="src/harbour-places.js"></script>
+  <script defer src="src/harbour-world.js"></script>
+  <script defer src="src/hk-environment.js"></script>
+  <script defer src="src/reality-ui.js"></script>
   <script defer src="src/app.js"></script>
 </head>
 <body>
@@ -62,15 +69,19 @@
         <g fill="none" stroke="#f4ecd5" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6.5 27.8 16 13.3l5.4 8.5 4.4-6.3 8 12.3H6.5Z"/><path d="m11 27.8 5.3-8 5.2 8m1.1 0 3.2-5 3.2 5M7 31.8h26"/></g>
         <circle cx="26.4" cy="9.6" r="2.6" fill="#e6b475"/>
       </svg>
-      <h1>Campus Atlas</h1>
-      <span class="header-place"><svg class="icon"><use href="#pin"/></svg>Kowloon Tong, Hong Kong</span>
+      <h1>Campus Atlas <small>九龍慢遊</small></h1>
+      <span class="header-place"><svg class="icon"><use href="#pin"/></svg><span id="header-place-name">九龍塘 · Hong Kong</span></span>
     </div>
     <div class="header-tools">
+      <div class="scene-switch" role="group" aria-label="選擇場景"><button id="scene-campus" type="button" aria-pressed="true">原創校園</button><button id="scene-harbour" type="button" aria-pressed="false">尖沙咀實景</button><a id="scene-minibus" href="minibus.html">九龍塘小巴</a></div>
+      <button id="reality-open" class="weather-switch" type="button" aria-haspopup="dialog" hidden>香港時間</button>
+      <button id="activities" class="activity-button" type="button" aria-haspopup="dialog" title="街坊任務 (J)"><svg class="icon"><use href="#stamp-icon"/></svg><span>街坊任務</span><kbd>J</kbd></button>
       <div class="light-switch" role="group" aria-label="Time of day">
         <button id="day" type="button" aria-pressed="true" title="Daylight (N to toggle)"><svg class="icon"><use href="#sun"/></svg>Day</button>
         <button id="night" type="button" aria-pressed="false" title="Nightfall (N to toggle)"><svg class="icon"><use href="#moon"/></svg>Night</button>
       </div>
       <button id="weather" class="weather-switch" type="button" aria-label="Rain shower" aria-pressed="false" title="Toggle rain shower (R)"><svg class="icon"><use href="#rain-icon"/></svg><span>Shower</span></button>
+      <button id="settings" class="help-button settings-button" type="button" aria-label="操作設定" title="操作設定">⚙</button>
       <button id="help" class="help-button" type="button" aria-label="Walking controls" title="Walking controls (?)">?</button>
     </div>
   </header>
@@ -81,9 +92,16 @@
       <span id="direction">N</span><span id="bearing">002°</span>
     </div>
     <div class="trail-tools">
+      <section id="experience-card" aria-label="目前任務" hidden>
+        <div class="experience-meta"><span id="experience-tag"></span><button id="experience-close" type="button" aria-label="結束目前任務">×</button></div>
+        <h3 id="experience-title"></h3><p id="experience-copy"></p>
+        <div id="experience-stats" hidden><span id="experience-time"></span><span id="experience-quality"></span></div>
+        <div id="quality-track" hidden><span id="quality-fill"></span></div>
+        <div class="experience-actions"><button id="experience-action" type="button" hidden></button><button id="experience-hint" type="button" title="提示 (H)" hidden>俾個提示 H</button><span id="experience-paused" hidden>已暫停</span></div>
+      </section>
       <div id="route-card" hidden>
         <span class="route-dial"><svg id="route-arrow" class="icon" aria-hidden="true"><use href="#turn-icon"/></svg></span>
-        <span class="route-copy"><small id="walk-progress" hidden></small><strong id="route-name"></strong><span id="route-cue"></span></span>
+        <span class="route-copy"><small id="walk-progress" hidden></small><strong id="route-name"></strong><span id="route-cue"></span><small id="route-turn" hidden></small></span>
         <button id="end-route" type="button" aria-label="End walking route" title="End route (X)"><svg class="icon"><use href="#close"/></svg></button>
         <div id="stop-detail" hidden><p id="stop-note"></p><button id="next-stop" type="button"><span id="next-label">Next stop</span> <kbd>F</kbd></button></div>
       </div>
@@ -92,18 +110,21 @@
       <span id="cover" hidden><svg class="icon"><use href="#rain-icon"/></svg>Under cover</span>
     </div>
     <button id="mini-map-button" type="button" aria-label="Expand campus map and choose a place" aria-haspopup="dialog">
-      <span class="map-heading"><span><svg class="icon"><use href="#map-icon"/></svg>Campus map</span><svg class="icon expand-icon"><use href="#expand"/></svg></span>
+      <span class="map-heading"><span><svg class="icon"><use href="#map-icon"/></svg><span id="map-label">Campus map</span></span><svg class="icon expand-icon"><use href="#expand"/></svg></span>
       <canvas id="mini-map" width="400" height="280" aria-hidden="true"></canvas>
     </button>
     <div id="reticle" aria-hidden="true"></div>
+    <section id="reality-bar" class="reality-bar" aria-label="香港實景資料" hidden><span class="reality-kicker">TSIM SHA TSUI · 實景</span><strong id="reality-time"></strong><span id="reality-season"></span><small id="reality-position"></small></section>
     <article class="location-card" aria-label="Current location">
       <div class="card-meta"><span><i></i>Current location</span><span id="place-index">01 / 07</span></div>
+      <p id="place-local" class="local-place">榕樹庭</p>
       <h2 id="place-title">Banyan Court</h2>
       <p id="place-note">A sunlit promenade of spreading banyans, pale stone and brick.</p>
+      <span id="collection-progress" class="collection-progress">集章 0 / 7 · 攝影 0 / 3</span>
       <button id="guide" class="guide-link" type="button" aria-haspopup="dialog"><span><svg class="icon"><use href="#book"/></svg>Field guide</span><svg class="icon"><use href="#arrow"/></svg></button>
     </article>
     <div id="touch-pad" aria-label="Walk directions">
-      <button data-key="KeyW" aria-label="Walk forward">↑</button><button data-key="KeyA" aria-label="Step left">←</button><button data-key="KeyS" aria-label="Walk backward">↓</button><button data-key="KeyD" aria-label="Step right">→</button>
+      <button data-key="KeyW" aria-label="Walk forward">↑</button><button data-key="KeyA" aria-label="Step left">←</button><button data-key="KeyS" aria-label="Walk backward">↓</button><button data-key="KeyD" aria-label="Step right">→</button><button class="touch-sprint" data-key="ShiftLeft" aria-label="按住快步">快步</button>
     </div>
     <button id="walk" class="primary walk-button" type="button">
       <svg class="icon"><use href="#walk-icon"/></svg><span id="walk-label">Start walking</span><kbd id="walk-key" aria-hidden="true"><svg class="icon"><use href="#enter"/></svg><span>Esc</span></kbd>
@@ -122,6 +143,17 @@
         <button id="shutter" type="button" title="Take a postcard (Space)"><i aria-hidden="true"></i>Take postcard</button>
       </div>
     </section>
+    <section id="welcome" class="welcome-card" aria-labelledby="welcome-title">
+      <div id="welcome-kicker" class="welcome-kicker"><span class="edition-dot"></span> KOWLOON TONG · 九龍塘</div>
+      <p id="welcome-eyebrow" class="welcome-eyebrow">「司機，前面有落！」</p><h2 id="welcome-title">九龍塘，開車喇。</h2>
+      <p id="welcome-description" class="welcome-description">揸綠頂小巴由九龍塘站去廣播大廈，沿途停四個站。想落車行吓？榕樹庭同尖沙咀海旁都等緊你。</p>
+      <a id="welcome-minibus" class="bus-ticket-link" href="minibus.html"><b>小巴</b><span><strong>揸九龍塘小巴</strong><small>Kowloon Tong Station → Broadcasting House</small></span><i aria-hidden="true">→</i></a>
+      <div class="welcome-stats"><span><b>07</b> <span id="welcome-stamp-label">校園印記</span></span><span><b>03</b> 攝影小題</span><span><b>02</b> 街坊任務</span></div>
+      <button id="welcome-harbour" class="welcome-real" type="button">去尖沙咀海濱行一轉 →</button>
+      <button id="tutorial-start" class="primary" type="button">帶我行一轉 <span>→</span></button>
+      <button id="tutorial-skip" class="welcome-skip" type="button">我識玩，直接行</button>
+      <p class="welcome-footnote">離線都行得 · <span>地圖資料 (c) OpenStreetMap contributors</span></p>
+    </section>
     <div id="toast" role="status"></div>
     <section id="unavailable" class="error-panel" role="alert" hidden>
       <svg class="icon"><use href="#compass-icon"/></svg><h2 id="error-title">WebGL is unavailable</h2>
@@ -130,6 +162,7 @@
     </section>
     <noscript><div class="no-js">Enable JavaScript to explore the 3D campus.</div></noscript>
   </main>
+    <button id="source-credit" class="source-credit" type="button" aria-label="地圖資料來源及使用限制" hidden>© OpenStreetMap contributors</button>
   <footer class="control-strip">
     <div class="desktop-hints" aria-label="Controls">
       <span class="hint"><span class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>Move</span>
@@ -145,6 +178,36 @@
       <button id="reset" class="reset-button" type="button"><svg class="icon"><use href="#reset-icon"/></svg>Reset view</button>
     </div>
   </footer>
+  <dialog id="activity-dialog" aria-labelledby="activity-title">
+    <div class="dialog-head"><div><p id="activity-kicker" class="dialog-kicker">落堂之後 / AFTER CLASS</p><h2 id="activity-title">街坊任務</h2></div><button class="close-button" aria-label="關閉任務"><svg class="icon"><use href="#close"/></svg></button></div>
+    <p id="activity-intro" class="activity-intro">想慢慢睇風景，定係幫同學跑個腿？揀一個小目標，行出自己條路。</p>
+    <div class="activity-grid">
+      <article class="activity-card tea-card"><div class="activity-art" aria-hidden="true"><span class="tea-cup"><i></i></span><span class="tea-ticket">少甜<br>唔該</span></div><div class="activity-content"><span class="activity-number">01 / 速度 × 穩陣</span><h3 id="delivery-title">奶茶跑腿</h3><p id="delivery-description">去燈籠長廊拎奶茶，送去圖書館同花園。快步可以慳時間，但杯奶茶會瀉；試吓 150 秒內穩穩陣陣送到。</p><p id="delivery-best" class="personal-best">未有紀錄，第一杯等你送。</p><button id="start-delivery" class="primary" type="button">接張外賣單 <span>→</span></button></div></article>
+      <article class="activity-card trail-card"><div class="activity-art" aria-hidden="true"><span class="riddle-ring"></span><span class="riddle-tile">尋</span><span class="riddle-mark">景</span></div><div class="activity-content"><span class="activity-number">02 / 線索 × 觀察</span><h3 id="trail-title">九龍尋景</h3><p id="trail-description">讀三條廣東話線索，親自搵出對應地標。去到印章位置按 E 揭盅；有需要按 H 或提示掣開導航。</p><p id="trail-best" class="personal-best">三條線索，等你逐個解開。</p><button id="start-trail" class="primary" type="button">打開第一條線索 <span>→</span></button></div></article>
+    </div>
+    <div id="activity-result" class="activity-result" role="status" hidden><span id="result-stars"></span><h3 id="result-title"></h3><p id="result-detail"></p></div>
+    <div class="activity-foot"><span>開選單、影相、離開視窗或停止行走時，任務會暫停。</span><button id="activity-resume" class="secondary" type="button" hidden>繼續任務 →</button></div>
+  </dialog>
+  <dialog id="reality-dialog" aria-labelledby="reality-title">
+    <div class="dialog-head"><div><p class="dialog-kicker">22°17′ N / 114°10′ E</p><h2 id="reality-title">香港時間，海旁天色。</h2></div><button class="close-button" aria-label="關閉實景資料"><svg class="icon"><use href="#close"/></svg></button></div>
+    <div class="reality-body">
+      <p class="reality-intro">同一段海濱，換個季節再行。日期同時間會改變太陽方位、天空同建築投影；驟雨由你揀。</p>
+      <div class="reality-time-controls"><label for="hk-date">日期<input id="hk-date" type="date" min="1900-01-01" max="2100-12-31" value="2026-11-26"></label><button id="hk-now" class="secondary" type="button">套用裝置嘅香港時間</button></div>
+      <div class="reality-time-label"><label for="hk-time">時刻 · UTC+8</label><output id="hk-time-value">16:30 HKT</output></div>
+      <input id="hk-time" type="range" min="0" max="1439" step="1" value="990" aria-label="香港時間，零時至晚上十一時五十九分">
+      <p id="hk-daylight" class="reality-meta"></p><p id="hk-solar" class="reality-meta"></p><div id="hk-presets" class="hk-presets"></div>
+      <section class="climate-panel" aria-labelledby="climate-month"><h3 id="climate-month"></h3><div class="climate-grid"><div><strong id="climate-temp"></strong><span>月平均氣溫</span></div><div><strong id="climate-rain"></strong><span>整月雨量平均</span></div><div><strong id="climate-humidity"></strong><span>相對濕度平均</span></div><div><strong id="climate-days"></strong><span>雨日 ≥0.1 mm</span></div></div><p id="climate-range"></p><p class="climate-disclaimer">天文台 1991–2020 長期平均，唔係當日預報或即時讀數。遊戲唔會連線攞天氣；所選時間會停留，唔會自動快轉。</p></section>
+      <details class="source-details"><summary>真實資料同簡化範圍</summary><p>地標座標來自 OpenStreetMap／GeoNames 公開索引；道路、海岸同建築輪廓按康文署場地圖手工重建。1 遊戲單位 = 1 米。鐘樓 44 米塔身加 7 米避雷針有官方尺寸；其他外形、道路闊度、地坪高度同遠岸天際線係簡化估算，唔係測量模型。</p><p>太陽按 NOAA 公式估算，以天星碼頭一帶經緯度同香港時間計算。氣候平均係天文台總部數據，唔係海旁每一點嘅實測。遊戲任務、印章台、背景星點同船隻位置係原創演繹；冇使用 Google Maps 或 Street View 圖片。</p><nav id="reality-sources" aria-label="參考資料，需連線開啟"></nav><p>座標資料：© OpenStreetMap contributors · ODbL 1.0。完整來源、座標快照同精度說明見 project 嘅 SOURCES.md 同 DATA_LICENSE.md。</p></details>
+    </div>
+  </dialog>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-head"><h2 id="settings-title">行得舒服啲</h2><button class="close-button" aria-label="關閉設定"><svg class="icon"><use href="#close"/></svg></button></div>
+    <div class="settings-body"><label class="setting-line" for="look-speed"><span>轉頭靈敏度</span><output id="look-speed-value">1.0×</output></label><input id="look-speed" type="range" min="0.5" max="1.8" step="0.1" value="1" aria-label="轉頭靈敏度"/>
+      <label class="setting-toggle"><input id="steady-camera" type="checkbox"/><span>定鏡行走<small>關閉行路時嘅上下晃動。系統減少動態設定亦會生效。</small></span></label>
+      <p id="settings-storage" class="settings-note"></p>
+      <button id="tutorial-replay" class="secondary" type="button">重新睇新手教學 →</button>
+    </div>
+  </dialog>
   <dialog id="guide-dialog" aria-labelledby="guide-title">
     <div class="dialog-head"><div><h2 id="guide-title">Field guide</h2><p id="stamp-count">0 of 7 stamps</p><p id="study-count" hidden></p></div><button class="close-button" aria-label="Close field guide"><svg class="icon"><use href="#close"/></svg></button></div>
     <div class="guide-tabs" role="tablist" aria-label="Field guide sections">
@@ -184,8 +247,9 @@
   </dialog>
   <dialog id="help-dialog" aria-labelledby="help-title">
     <div class="dialog-head"><h2 id="help-title">Walking controls</h2><button class="close-button" aria-label="Close controls"><svg class="icon"><use href="#close"/></svg></button></div>
-    <p class="help-intro">Select Start walking to capture your mouse. You can also drag the scene to look around.</p>
+    <p class="help-intro">先按 Start walking 開始行；Esc 會停止移動。拖動畫面或用箭嘴轉頭。按 J 開街坊任務，右上角 ⚙ 可調整靈敏度同定鏡。</p>
     <dl class="control-list">
+      <div><dt>街坊任務 / 互動 / 提示</dt><dd><kbd>J</kbd> / <kbd>E</kbd> / <kbd>H</kbd></dd></div>
       <div><dt>Walk</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd></div>
       <div><dt>Look around</dt><dd>Mouse or arrow keys</dd></div>
       <div><dt>Walk faster</dt><dd><kbd>Shift</kbd> + movement</dd></div>

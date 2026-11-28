@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "retrievedOn": "2026-11-26",
+  "attribution": "氣候及天文數據：香港天文台、香港特別行政區政府。2026 太陽數據經 DATA.GOV.HK 提供。資料知識產權由香港特別行政區政府擁有；氣候平均值摘自香港天文台網站。",
+  "climate": {
+    "provider": "Hong Kong Observatory, Hong Kong Special Administrative Region Government",
+    "station": "Hong Kong Observatory",
+    "period": {
+      "startYear": 1991,
+      "endYear": 2020
+    },
+    "source": "https://www.hko.gov.hk/en/cis/normal/1991_2020/normals.htm",
+    "columns": [
+      "month",
+      "meanTemperatureC",
+      "meanRelativeHumidityPercent",
+      "meanMonthlyTotalRainfallMm",
+      "meanCloudAmountPercent"
+    ],
+    "rows": [
+      [
+        1,
+        16.5,
+        74,
+        33.2,
+        62
+      ],
+      [
+        2,
+        17.1,
+        79,
+        38.9,
+        72
+      ],
+      [
+        3,
+        19.5,
+        82,
+        75.3,
+        77
+      ],
+      [
+        4,
+        23.0,
+        83,
+        153.0,
+        77
+      ],
+      [
+        5,
+        26.3,
+        83,
+        290.6,
+        76
+      ],
+      [
+        6,
+        28.3,
+        82,
+        491.5,
+        77
+      ],
+      [
+        7,
+        28.9,
+        81,
+        385.8,
+        72
+      ],
+      [
+        8,
+        28.7,
+        81,
+        453.2,
+        70
+      ],
+      [
+        9,
+        27.9,
+        78,
+        321.4,
+        66
+      ],
+      [
+        10,
+        25.7,
+        73,
+        120.3,
+        58
+      ],
+      [
+        11,
+        22.2,
+        72,
+        39.3,
+        58
+      ],
+      [
+        12,
+        18.2,
+        70,
+        28.8,
+        57
+      ]
+    ],
+    "sourceTables": {
+      "meanTemperatureC": 4,
+      "meanRelativeHumidityPercent": 5,
+      "meanMonthlyTotalRainfallMm": 2,
+      "meanCloudAmountPercent": 6
+    },
+    "notes": [
+      "These values are historical 30-year monthly climate normals at the Observatory, not live weather or a forecast.",
+      "Rainfall is a normal monthly total in millimetres. It is not rain intensity, rain likelihood, or a district-specific observation.",
+      "The published annual normal rainfall is 2431.2 mm. Rounded monthly values total 2431.3 mm; the source monthly values have been preserved.",
+      "Table 6 mixes Observatory cloud amount with King’s Park sunshine and radiation. Only Observatory cloud amount is used here."
+    ]
+  },
+  "clock": {
+    "utcOffsetMinutes": 480,
+    "source": "https://www.hko.gov.hk/en/gts/time/DetermineUTC.htm",
+    "implementation": "Device clock shifted by UTC+8; all date fields read with UTC getters.",
+    "label": "香港時間（按裝置時鐘）",
+    "notes": [
+      "This offline application does not synchronize the device clock with HKO or an NTP service."
+    ]
+  },
+  "solar": {
+    "provider": "Hong Kong Observatory",
+    "year": 2026,
+    "dateRange": [
+      "2026-01-01",
+      "2026-12-31"
+    ],
+    "recordCount": 365,
+    "source": "https://data.weather.gov.hk/weatherAPI/opendata/opendata.php?dataType=SRS&year=2026&rformat=csv",
+    "catalog": "https://data.gov.hk/en-data/dataset/hk-hko-rss-times-of-sunrise-suntransit-sunset/resource/65e96ebd-956c-492e-9152-080422764487",
+    "csvFile": "data/hko-solar-2026.csv",
+    "csvBytes": 10614,
+    "csvSha256": "04eee41ff5d8e0eb249539735233e2619ee767b70d82ff60ed323aa0d024f4bb",
+    "csvFields": [
+      "YYYY-MM-DD",
+      "RISE",
+      "TRAN.",
+      "SET"
+    ],
+    "embeddedFormat": "SOLAR2026 contains twelve frozen monthly arrays, with one flattened [rise, transit, set] triple per day; values are minutes after Hong Kong midnight.",
+    "timeZone": "Asia/Hong_Kong",
+    "utcOffsetMinutes": 480,
+    "referencePosition": {
+      "name": "Hong Kong Observatory old Trig Zero reference point",
+      "datum": "WGS84",
+      "latitudeDMS": "22°18′7.3″N",
+      "longitudeDMS": "114°10′27.6″E",
+      "latitude": 22.302027777777777,
+      "longitude": 114.17433333333334,
+      "calculationAltitude": "mean sea level"
+    },
+    "scopeSource": "https://www.hko.gov.hk/en/gts/astron2026/files/HKO_almanac_2026.pdf",
+    "scopeSourceSection": "Introduction",
+    "additionalScopeSource": "https://www.hko.gov.hk/en/gts/astronomy/astro_portal.html",
+    "almanacReleasedOn": "2025-12-15",
+    "almanacReleaseSource": "https://www.hko.gov.hk/en/Whats-New/110223/Electronic-version-of-Hong-Kong-Observatory-Almanac-2026-now-available",
+    "notes": [
+      "Published rise and set refer to the Sun’s upper edge crossing a regular unobstructed horizon under normal atmospheric conditions at the Observatory reference position and mean sea level.",
+      "The values do not predict when the Sun becomes visible behind buildings or hills in an individual street.",
+      "Only valid 2026 dates return solar records. Other valid years return null rather than repeating the 2026 table.",
+      "The source table supplies event times. Round 2 estimates a lighting direction from the reference latitude, published transit and an annual solar-declination approximation."
+    ],
+    "terms": "https://data.gov.hk/en/terms-and-conditions",
+    "attribution": "Hong Kong Observatory; Government of the Hong Kong Special Administrative Region; DATA.GOV.HK."
+  },
+  "sceneLighting": {
+    "anchor": "Published sunrise and sunset when a supported solar record exists.",
+    "blendMinutesBeforeAndAfterEvent": 30,
+    "notes": [
+      "The dawn and dusk colour blends are art direction, not official civil, nautical or astronomical twilight predictions or measured illumination.",
+      "The isDaylight flag changes exactly at the published rise and set minutes. The continuous daylight and glow values are visual effect strengths.",
+      "Unsupported years use a clearly labelled illustrative fallback with dawn 06:00–08:00 and dusk 17:00–19:00; isDaylight is null and solarAvailable is false.",
+      "User-selected rain, moisture and haze are scene simulations, not weather observations. Monthly rainfall is not converted to event intensity or probability."
+    ]
+  },
+  "architecture": [
+    {
+      "id": "tst-clock-tower",
+      "name": "Former Kowloon–Canton Railway Clock Tower",
+      "source": "https://www.amo.gov.hk/en/historic-buildings/monuments/kowloon/monuments_43/index.html",
+      "facts": {
+        "towerHeightM": 44,
+        "lightningRodHeightM": 7,
+        "builtYear": 1915,
+        "materials": [
+          "red brick",
+          "granite"
+        ],
+        "style": "Edwardian Classical Revival",
+        "features": [
+          "octagonal domed belfry",
+          "white painted columns, cornices and scroll buttresses"
+        ]
+      },
+      "notes": [
+        "The 44 m tower and 7 m lightning rod are distinct dimensions. Any displayed 51 m total is their arithmetic sum."
+      ]
+    },
+    {
+      "id": "ymt-theatre",
+      "name": "Yau Ma Tei Theatre",
+      "source": "https://www.lcsd.gov.hk/en/ymtt/aboutus/introduction/history.html",
+      "facts": {
+        "builtYear": 1930,
+        "features": [
+          "two entrance pillars bearing laughing and crying masks",
+          "Chinese pitched roof",
+          "Art Deco front",
+          "Dutch gable walls",
+          "steel roof trusses and timber purlins"
+        ]
+      },
+      "notes": [
+        "Exterior numeric height was not verified. Scene heights must be described as approximate, not surveyed."
+      ]
+    },
+    {
+      "id": "ymt-red-brick",
+      "name": "Red Brick Building / Former Pumping Station Engineer’s Office",
+      "source": "https://www.aab.gov.hk/filemanager/aab/common/historicbuilding/en/185_Appraisal_En.pdf",
+      "additionalSource": "https://www.lcsd.gov.hk/en/ymtt/aboutus/introduction/history.html",
+      "facts": {
+        "builtYear": 1895,
+        "address": "344 Shanghai Street, Yau Ma Tei",
+        "storeys": 2,
+        "materials": [
+          "red brick",
+          "granite window cills and lintels",
+          "Chinese roof tiles",
+          "wooden casement windows",
+          "cast iron rainwater pipes"
+        ],
+        "features": [
+          "pitched roof",
+          "ridge chimney",
+          "arched verandah facing Shanghai Street",
+          "ironwork balustrade"
+        ]
+      },
+      "notes": [
+        "The surviving roof ridge chimney is distinct from the demolished original pumping-station chimney stack. Numeric exterior height was not verified."
+      ]
+    }
+  ],
+  "streetSigns": {
+    "publisher": "Highways Department, Hong Kong Special Administrative Region Government",
+    "drawing": "H2206D",
+    "revision": "D, November 2022",
+    "source": "https://www.hyd.gov.hk/en/technical_references/standard_drawings/hyd_standard_drawings/doc/section_2/pdf/h2206d.pdf",
+    "facts": {
+      "background": "white",
+      "textAndBorder": "black",
+      "heightMm": 324,
+      "lengthRangeMm": [
+        750,
+        2000
+      ],
+      "lengthIncrementMm": 50,
+      "cornerRadiusMm": 25,
+      "plateThicknessMm": 3,
+      "material": "aluminium",
+      "englishTypeface": "Transport Medium",
+      "chineseTypeface": "Avector Chinese TrueType Fonts Hong Kong Black Bold",
+      "englishCapHeightMm": 70,
+      "englishLowercaseHeightMm": 50,
+      "chineseHeightMm": 98,
+      "buildingNumberHeightMm": 50,
+      "alignment": "English and Chinese names centrally aligned relative to each other and the plate"
+    },
+    "notes": [
+      "Use original code-drawn bilingual artwork with available system fonts; no proprietary font file is bundled.",
+      "Do not invent a real street’s building-number range."
+    ]
+  },
+  "reuse": {
+    "rightsOwner": "The Government of the Hong Kong Special Administrative Region",
+    "publisher": "Hong Kong Observatory",
+    "rightsNotice": "https://www.hko.gov.hk/en/readme/readme.htm",
+    "nonCommercialConditions": "https://www.hko.gov.hk/en/appweb/applink.htm",
+    "notes": [
+      "HKO data remains attributed to its source and rights owner; it is not original game artwork or relicensed as game code.",
+      "The source conditions address accurate reproduction, attribution, rights notices, non-affiliation disclaimer and commercial use separately. Refer to the source notices included with the project."
+    ],
+    "localNotices": [
+      "data/HKO-TERMS.txt",
+      "data/HKO-DISCLAIMER.txt",
+      "data/hko-notice.html",
+      "data/HKO-DISCLAIMER-ZH.txt"
+    ],
+    "dataGovTerms": "https://data.gov.hk/en/terms-and-conditions",
+    "scope": "Climate normals use the HKO website non-commercial conditions; solar CSV is the DATA.GOV.HK-listed open dataset. These notices do not relicense original game code or artwork.",
+    "disclaimerChineseSource": "https://www.hko.gov.hk/tc/appweb/applink.htm"
+  }
+}

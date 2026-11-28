@@ -33,9 +33,15 @@ test("both active pieces work through cards and shortcuts and the relay can be t
 });
 
 test("timing tabs support keyboard navigation and the board catches up when reopened", () => {
-  const w = workshop(), build = w.id("build-tab"), trials = w.id("trials-tab");
+  const w = workshop(), build = w.id("build-tab"), trials = w.id("trials-tab"), play = w.id("play-tab");
   build.focus();
   assert.ok(w.key("End").defaultPrevented);
+  assert.equal(w.doc.activeElement,play);
+  assert.equal(play.getAttribute("aria-selected"),"true");
+  assert.equal(w.id("play-panel").hidden,false);
+  w.key("ArrowRight");
+  assert.equal(w.doc.activeElement,build);
+  w.key("ArrowRight");
   assert.equal(w.doc.activeElement,trials);
   assert.equal(trials.getAttribute("aria-selected"),"true");
   assert.equal(w.id("build-panel").hidden,true);

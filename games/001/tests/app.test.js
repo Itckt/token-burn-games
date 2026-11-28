@@ -420,7 +420,9 @@ test('weather animates independently of the maps, freezes behind a guide or hidd
 });
 
 test('holding only Shift or opposing movement keys lets the scene sleep and releasing one wakes walking', () => {
-  const h=running({reduced:true}), draws=h.gl.draws.length;
+  const h=running({reduced:true});
+  h.id('walk').emit('click'); h.settle();
+  const draws=h.gl.draws.length;
   h.key('ShiftLeft'); h.settle();
   h.key('ShiftLeft',{repeat:true});
   assert.equal(h.frames.size,0);
@@ -433,6 +435,7 @@ test('holding only Shift or opposing movement keys lets the scene sleep and rele
 
 test('a repeated animation timestamp does not strand held movement or a running shower', () => {
   const h=running();
+  h.id('walk').emit('click');
   h.key('KeyW'); h.key('KeyR'); h.tick();
   const here=groundPosition(h), time=h.uniform('uTime')[0];
   h.tick(0);

@@ -123,13 +123,13 @@ test("profile controls read the visible instant, place the probe, handle keys an
     const local = field.sample(cycle.at(28.5), point);
     for (const [metric, format] of Object.entries(field.METRICS)) {
       p.data("metric", metric).click();
-      const label = "22 km SW · " + format.label + " " + local[metric].toFixed(format.digits) + " " + format.unit;
+      const label = "22 km 西南 · " + ({ wind: "風速", rain: "雨量", pressure: "氣壓" })[metric] + " " + local[metric].toFixed(format.digits) + " " + format.unit;
       assert.equal(p.get("section-reading").textContent, label);
       assert.equal(p.get("section-distance").getAttribute("aria-valuetext"), label);
-      assert.equal(p.get("profile-unit").textContent, "Surface " + format.label.toLowerCase() + " (" + format.unit + ")");
+      assert.equal(p.get("profile-unit").textContent, "表面" + ({ wind: "風速", rain: "雨量", pressure: "氣壓" })[metric] + " (" + format.unit + ")");
       assert.equal(p.data("metric", metric).getAttribute("aria-pressed"), "true");
     }
-    assert.equal(p.get("section-end").textContent, "120 km NE");
+    assert.equal(p.get("section-end").textContent, "120 km 東北");
     assert.ok(p.get("profile-curve").getContext("2d").calls > section.COUNT);
     p.get("section-probe").click();
     assert.equal(p.get("probe-tray").hidden, false);

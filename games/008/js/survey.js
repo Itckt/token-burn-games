@@ -6,6 +6,7 @@
 
   const CLEARANCE = 16, MAX_GRADE = 0.52, FLIGHT_SPEED = 17, MIN_LEG = 5;
   function inletPath(world) {
+    if (world.routePoints) return world.routePoints.map(point => point.slice());
     const points = [];
     for (let i = 0; i <= 40; i++) {
       const t = i / 40, z = 152 - 328 * t;
@@ -29,17 +30,24 @@
       // A sub-ulp leg at the end of a long course can round to the same station.
       if (prev && distance <= prev.distance) return;
       const height = grid.surfaceAt(x, z);
+      const localLevel = grid.waterAt ? grid.waterAt(x, z) : waterLevel;
       if (prev) {
         const delta = height - prev.height, span = distance - prev.distance;
         ascent += Math.max(0, delta);
-        if (height < waterLevel && prev.height < waterLevel) submerged += span;
+        if (grid.waterAt) {
+          // Regional planes can jump at the dam. Integrate only a wet local sample;
+          // do not interpolate a fictitious 61 m water slope across the crest.
+          const middleLevel = grid.waterAt((x + prev.x) / 2, (z + prev.z) / 2);
+          const middleBed = grid.surfaceAt((x + prev.x) / 2, (z + prev.z) / 2);
+          if (middleBed < middleLevel) submerged += span;
+        } else if (height < waterLevel && prev.height < waterLevel) submerged += span;
         else if (Math.min(height, prev.height) < waterLevel) {
           submerged += span * (waterLevel - Math.min(height, prev.height)) / Math.abs(delta);
         }
       }
       low = Math.min(low, height);
       high = Math.max(high, height);
-      samples.push({ x, z, height, distance, altitude: Math.max(waterLevel, height) + CLEARANCE });
+      samples.push({ x, z, height, distance, altitude: Math.max(localLevel, height) + CLEARANCE });
     }
     record(points[0][0], points[0][1], 0);
     for (let i = 1; i < points.length; i++) {

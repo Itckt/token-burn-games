@@ -15,8 +15,21 @@
 
   const sun = M.unit([-3.3, 9.7, 6.2]);
   const lightTarget = [0, 1.1, 0];
-  const lightView = M.lookAt(M.add(lightTarget, M.scale(sun,15)), lightTarget);
-  const lightMatrix = M.multiply(M.ortho(-7,7,-7,7,3,27), lightView);
+  function matrixForSun(direction) {
+    const lightView=M.lookAt(M.add(lightTarget,M.scale(direction,15)),lightTarget);
+    return M.multiply(M.ortho(-7,7,-7,7,3,27),lightView);
+  }
+  const lightMatrix = matrixForSun(sun);
+  function normalizedSun(direction) {
+    if (!direction || direction.length!==3) return null;
+    const values=Array.from(direction);
+    if (!values.every(Number.isFinite)) return null;
+    const largest=Math.max(...values.map(Math.abs));
+    if (!largest) return null;
+    // Scaling first also keeps finite, very large/small caller vectors valid.
+    const scaled=values.map(value=>value/largest), length=Math.hypot(...scaled);
+    return scaled.map(value=>value/length);
+  }
 
   function bufferSize(width, height, pixelRatio, limit) {
     if (width <= 0 || height <= 0) return [1,1];
@@ -25,14 +38,17 @@
     return [Math.max(1,Math.floor(width*ratio)),Math.max(1,Math.floor(height*ratio))];
   }
 
-  function createRenderer(gl, scene, atlas) {
+  function graphicsResources(gl) {
     const cleanups = [];
+    let disposed=false;
     function own(resource, deleteMethod) {
       if (!resource) throw new Error('The graphics device could not allocate a resource.');
       cleanups.push(() => gl[deleteMethod](resource));
       return resource;
     }
     function dispose() {
+      if (disposed) return;
+      disposed=true;
       while (cleanups.length) cleanups.pop()();
     }
 
@@ -81,6 +97,15 @@
       return {color,framebuffer,size};
     }
 
+    return {own,program,buffer,target,dispose,get disposed() { return disposed; }};
+  }
+
+  function createRenderer(gl, scene, atlas, options = {}) {
+    const resources=graphicsResources(gl);
+    const {own,program,buffer,target,dispose}=resources;
+    let sunDirection=normalizedSun(options?.sun) || sun;
+    let shadowDirection=sunDirection;
+    let sunMatrix=matrixForSun(shadowDirection);
     try {
       const attrs = {a_position:0,a_normal:1,a_color:2,a_uv:3,a_material:4};
       const poseUniforms=['rotor','liquid','catPose','walk','tuning','blind','slice','till'];
@@ -95,24 +120,46 @@
       const shadow = target(Math.min(1536,maxTexture,viewportLimit));
       const selection = target(1);
 
-      if (atlas.width > maxTexture) {
-        const smaller = atlas.ownerDocument.createElement('canvas');
-        smaller.width = smaller.height = 2 ** Math.floor(Math.log2(maxTexture));
-        smaller.getContext('2d').drawImage(atlas,0,0,smaller.width,smaller.height);
-        atlas = smaller;
-      }
+      const atlasDocument=atlas.ownerDocument;
+      let atlasScratch=null;
       const print = own(gl.createTexture(),'deleteTexture');
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D,print);
-      // The atlas uses top-left coordinates, so a panel's top edge has v = 0.
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-      gl.generateMipmap(gl.TEXTURE_2D);
+      function validAtlas(source) {
+        return Boolean(source && Number.isInteger(source.width) && source.width>0 &&
+          Number.isInteger(source.height) && source.height>0 && typeof source.getContext==='function');
+      }
+      function atlasImage(source) {
+        const powerOfTwo=value=>(value & (value-1))===0;
+        if (source.width<=maxTexture && source.height<=maxTexture &&
+          powerOfTwo(source.width) && powerOfTwo(source.height)) return source;
+        const scale=Math.min(1,maxTexture/source.width,maxTexture/source.height);
+        const width=Math.max(1,2**Math.floor(Math.log2(source.width*scale)));
+        const height=Math.max(1,2**Math.floor(Math.log2(source.height*scale)));
+        atlasScratch ||= (source.ownerDocument || atlasDocument).createElement('canvas');
+        if (atlasScratch.width!==width) atlasScratch.width=width;
+        if (atlasScratch.height!==height) atlasScratch.height=height;
+        const paper=atlasScratch.getContext('2d');
+        paper.clearRect(0,0,width,height); paper.drawImage(source,0,0,width,height);
+        return atlasScratch;
+      }
+      function bindSceneTextures() {
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,shadow.color);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,print);
+      }
+      function uploadPrint(source) {
+        const image=atlasImage(source);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,print);
+        // Panels use top-left atlas coordinates, including subsequent clock redraws.
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+        gl.generateMipmap(gl.TEXTURE_2D);
+      }
+      if (!validAtlas(atlas)) throw new TypeError('A non-empty atlas canvas is required.');
+      uploadPrint(atlas);
 
       const batches = scene.batches.map(b => ({
         vertex:buffer(gl.ARRAY_BUFFER,b.vertices),
@@ -142,30 +189,67 @@
           gl.drawElements(gl.TRIANGLES,b.count,gl.UNSIGNED_SHORT,0);
         }
       }
-      gl.enable(gl.DEPTH_TEST);
-      gl.depthFunc(gl.LEQUAL);
-      gl.disable(gl.DITHER);
-      gl.disable(gl.CULL_FACE);
-      gl.disable(gl.BLEND);
-      gl.depthMask(true);
-      gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-
-      // The architecture and the sun are stationary. Bake shadows just once.
-      gl.bindFramebuffer(gl.FRAMEBUFFER,shadow.framebuffer);
-      gl.viewport(0,0,shadow.size,shadow.size);
-      gl.clearColor(1,1,1,1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.useProgram(cast.handle);
-      gl.uniformMatrix4fv(cast.camera,false,lightMatrix);
-      gl.uniform1i(cast.atlas,0);
-      drawWorld();
-      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,shadow.color);
-      gl.activeTexture(gl.TEXTURE0);
+      function opaqueState() {
+        gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true);
+        gl.disable(gl.DITHER); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
+        gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+      }
+      function restoreDrawState() {
+        gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+        gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
+        gl.clearColor(0,0,0,0); opaqueState(); bindSceneTextures();
+      }
+      function bakeShadow() {
+        try {
+          opaqueState();
+          // Never sample the attached shadow target, even after a previous pick/draw.
+          gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,null);
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,print);
+          gl.bindFramebuffer(gl.FRAMEBUFFER,shadow.framebuffer);
+          gl.viewport(0,0,shadow.size,shadow.size);
+          gl.clearColor(1,1,1,1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          gl.useProgram(cast.handle);
+          gl.uniformMatrix4fv(cast.camera,false,sunMatrix);
+          gl.uniform1i(cast.atlas,0);
+          drawWorld();
+        } finally {
+          restoreDrawState();
+        }
+        gl.useProgram(surface.handle);
+        gl.uniformMatrix4fv(surface.light,false,sunMatrix);
+        gl.uniform3fv(surface.sun,sunDirection);
+      }
       gl.useProgram(surface.handle);
-      gl.uniformMatrix4fv(surface.light,false,lightMatrix);
-      gl.uniform3fv(surface.sun,sun);
       gl.uniform1i(surface.atlas,0); gl.uniform1i(surface.shadow,1);
       gl.uniform1f(surface.shadowStep,1/shadow.size);
+      // One initial bake. Twilight can update lighting without replacing this map.
+      bakeShadow();
+
+      function setSun(direction,castShadow=true) {
+        if (resources.disposed || gl.isContextLost()) return false;
+        const next=normalizedSun(direction);
+        if (!next) return false;
+        const changed=previous=>Math.hypot(...next.map((value,i)=>value-previous[i]))>=1e-7;
+        const sunChanged=changed(sunDirection), needsBake=castShadow && changed(shadowDirection);
+        if (!sunChanged && !needsBake) return false;
+        sunDirection=next;
+        if (needsBake) {
+          sunMatrix=matrixForSun(next);
+          bakeShadow();
+          shadowDirection=next;
+        } else {
+          // The shader still needs the actual below-horizon sun for twilight.
+          gl.useProgram(surface.handle);
+          gl.uniform3fv(surface.sun,sunDirection);
+        }
+        return true;
+      }
+      function updateAtlas(sourceCanvas) {
+        if (resources.disposed || gl.isContextLost() || !validAtlas(sourceCanvas)) return false;
+        try { uploadPrint(sourceCanvas); }
+        finally { restoreDrawState(); }
+        return true;
+      }
 
       let bladeCos=1, bladeSin=0, displayedDrink=defaultRoom.drink;
       const catPose=[...cat.home,1,0];
@@ -204,7 +288,7 @@
         drop=room.drop ?? 0; split=room.split ?? 0; drawer=room.drawer ?? 0;
         finish=toast.finishes.indexOf((room.plate || defaultRoom.plate).finish);
         const bill=room.bill || defaultRoom.bill;
-        amount=room.atTill || bill.settled ? till.counted(bill) : till.subtotal(till.bills[bill.bill]);
+        amount=room.atTill || bill.settled ? till.counted(bill) : till.subtotal(till.billFor(bill));
         applyPose(surface);
         gl.uniform3fv(surface.teaTint,displayedDrink.tint);
         gl.uniform1f(surface.swirl,Math.max(0,1-(time-room.pouredAt)/2));
@@ -247,14 +331,14 @@
         gl.viewport(0,0,w,h);
         return pixel[0];
       }
-      return {draw,pick,dispose,viewportLimit};
+      return {draw,pick,setSun,updateAtlas,dispose,viewportLimit};
     } catch (error) {
       dispose();
       throw error;
     }
   }
 
-  const api = {bufferSize, lightMatrix, createRenderer};
+  const api = {bufferSize, graphicsResources, lightMatrix, createRenderer};
   if (local) module.exports = api;
   else PocketPlaces.renderer = api;
 })();

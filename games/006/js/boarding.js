@@ -61,7 +61,10 @@
 
   function advance(s, dt) {
     const guarded = s.guard.enabled;
-    passengers.exchange(s.car, dt, s.phase === 'dwell' ? (guarded ? Infinity : s.dwell) : 0);
+    // Five seconds is the minimum stop, not a deadline for people in the
+    // doorway. Finish the exchange before an automatic close; an explicit D
+    // request still finishes only the crossing already in progress.
+    passengers.exchange(s.car, dt, s.phase === 'dwell' ? Infinity : 0);
     if (s.phase === 'opening') {
       s.door = Math.min(1, s.door + dt / DOOR_TIME);
       if (s.door >= 1 - 1e-9) {
@@ -69,7 +72,10 @@
       }
     } else if (s.phase === 'dwell' && !guarded) {
       s.dwell = Math.max(0, s.dwell - dt);
-      if (s.dwell < 1e-9) { s.dwell = 0; s.phase = 'closing'; }
+      if (s.dwell < 1e-9) {
+        s.dwell = 0;
+        if (!pending(s.car)) s.phase = 'closing';
+      }
     } else if (s.phase === 'closing') {
       s.door = Math.max(0, s.door - dt / DOOR_TIME);
       if (s.door < 1e-9) { s.door = 0; s.phase = 'ready'; }

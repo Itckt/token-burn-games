@@ -139,7 +139,7 @@ function workshop(options = {}) {
   let serial = 0, now = 0;
   const window = new Events();
   Object.assign(window, {
-    document: doc, navigator: options.navigator || {}, devicePixelRatio: options.dpr || 1,
+    document: doc, navigator: options.navigator || {}, localStorage: options.localStorage, devicePixelRatio: options.dpr || 1,
     matchMedia: () => ({matches: Boolean(options.reducedMotion)}),
     getComputedStyle: () => ({color: "#19332d"}),
     Path2D: class { constructor(d) { assert.ok(/^M/.test(d)); } },

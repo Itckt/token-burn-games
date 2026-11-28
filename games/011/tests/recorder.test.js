@@ -113,23 +113,23 @@ test("the fixed station holds through probing, hidden tabs and context loss and 
   const point = field.preset("wall", p.last());
   const record = p.get("station-record"), link = p.get("station-export");
   record.click(); assert.equal(p.get("station-sheet").hidden, false); assert.ok(link.hidden);
-  assert.match(p.get("station-status").textContent, /Waiting for playback.*Eyewall/);
+  assert.match(p.get("station-status").textContent, /等候開始播放.*眼壁/);
   p.key("p"); p.data("probe", "eye").click();
   p.data("speed", "2").click(); p.key(" "); p.step(2000); p.run(13, 50);
   close(p.last().time, 1.3);
-  assert.equal(p.get("station-elapsed").textContent, "1.0 s · 2 samples");
+  assert.equal(p.get("station-elapsed").textContent, "1.0 s · 2 筆記錄");
   p.doc.hidden = true; p.doc.fire("visibilitychange"); p.step(8000);
   p.doc.hidden = false; p.doc.fire("visibilitychange"); p.step(8000);
   const canvas = p.get("storm-canvas");
   canvas.fire("webglcontextlost"); p.step(8000);
-  assert.match(p.get("station-status").textContent, /Waiting for graphics/);
+  assert.match(p.get("station-status").textContent, /等候畫面恢復/);
   assert.equal(record.disabled, false);
   canvas.fire("webglcontextrestored"); p.step(8000);
   close(p.last().time, 1.3);
   p.run(9, 50); p.key(" "); p.step(4000); record.click();
   const rows = csvRows(p);
   assert.deepEqual(rows.map(row => row.elapsed_s), [0, 1, 2, 2.2]);
-  assert.equal(p.get("station-elapsed").textContent, "2.2 s · 4 samples");
+  assert.equal(p.get("station-elapsed").textContent, "2.2 s · 4 筆記錄");
   let total = 0, lastRain = 0, lastTime = 0;
   for (const row of rows) {
     const pose = storm.makeState();
@@ -145,10 +145,10 @@ test("the fixed station holds through probing, hidden tabs and context loss and 
   }
   assert.equal(p.get("station-total").textContent, total.toFixed(3));
   assert.equal(p.get("station-rate").textContent, lastRain.toFixed(1));
-  assert.match(p.get("station-status").textContent, /^Stopped.*Eyewall/);
-  assert.equal(record.textContent, "New log at probe");
+  assert.match(p.get("station-status").textContent, /^已停止記錄.*眼壁/);
+  assert.equal(record.textContent, "喺測點開新記錄");
   record.click(); assert.equal(link.hidden, true); record.click();
-  assert.equal(csvRows(p).length, 1); assert.match(p.get("station-status").textContent, /Eye · 0.0 km/);
+  assert.equal(csvRows(p).length, 1); assert.match(p.get("station-status").textContent, /風眼 · 0.0 km/);
 });
 
 test("life-cycle completion includes the last partial second and a later seek leaves the completed download intact", () => {
@@ -158,7 +158,7 @@ test("life-cycle completion includes the last partial second and a later seek le
   const rows = csvRows(p);
   assert.deepEqual(rows.map(row => row.model_s), [58.35, 59.35, 60]);
   assert.equal(p.frames.size, 0);
-  assert.match(p.get("station-status").textContent, /Life cycle finished/);
+  assert.match(p.get("station-status").textContent, /生命週期已完成/);
   const before = p.get("station-export").getAttribute("href");
   changeTime(p, 0); p.step(); assert.equal(p.get("station-export").getAttribute("href"), before);
 });
@@ -171,7 +171,7 @@ test("scrubbing and notebook inspection finish recordings at the outgoing instan
     p.step(); p.run(5, 40); close(p.last().time, 35.8);
     action(); p.step();
     assert.deepEqual(csvRows(p).map(row => row.model_s), [35.6, 35.8]);
-    assert.match(p.get("station-status").textContent, /before time change/);
+    assert.match(p.get("station-status").textContent, /時間跳轉前已結束記錄/);
     assert.equal(p.frames.size, 0);
   }
 });
@@ -195,8 +195,8 @@ test("a full two-minute log becomes downloadable while the storm continues playi
   const rows = csvRows(p);
   assert.equal(rows.length, 121); assert.equal(rows.at(-1).elapsed_s, 120);
   assert.equal(rows.at(-1).accumulated_mm, 0);
-  assert.match(p.get("station-status").textContent, /Two-minute limit reached/);
-  assert.equal(p.get("status-text").textContent, "Simulation running");
+  assert.match(p.get("station-status").textContent, /已達兩分鐘上限/);
+  assert.equal(p.get("status-text").textContent, "模擬運行中");
   const finished = p.get("station-export").getAttribute("href");
   p.run(40); assert.equal(p.get("station-export").getAttribute("href"), finished);
 });

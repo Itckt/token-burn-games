@@ -10,7 +10,7 @@ function chooseFreight(p) {
   const menu = p.byId('setup-mode');
   menu.value = 'freight';
   menu.emit('change');
-  assert.match(p.byId('setup-brief').textContent,/two deliveries/);
+  assert.match(p.byId('setup-brief').textContent,/送到兩架車即勝/);
   p.click('dialog-done');
   p.frame();
 }

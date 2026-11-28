@@ -25,11 +25,13 @@ test('the complete café fits WebGL 1 batches with finite, unit-length shading n
       assert.equal(id(i),id(i+1)); assert.equal(id(i+1),id(i+2));
     }
   }
-  assert.deepEqual([...found].sort(),[0,...world.notes.map(n=>n.id)]);
+  assert.deepEqual([...found].sort((a,b)=>a-b),[0,...world.notes.map(n=>n.id)]);
 });
 test('each slip has distinct bilingual content and its own physical anchor',()=>{
   const notes=scene.notes;
-  assert.deepEqual(notes.map(n=>n.id),[1,2,3,4,5,6,7,8]);
+  assert.deepEqual(notes.map(n=>n.id),[1,2,3,4,5,6,7,8,9,10]);
+  assert.equal(notes.find(n=>n.id===9).title,'French toast');
+  assert.equal(notes.find(n=>n.id===10).title,'Counter till');
   for (const key of ['title','chinese','caption']) assert.equal(new Set(notes.map(n=>n[key])).size,notes.length);
   for (const n of notes) {
     assert.match(n.chinese,/\p{Script=Han}/u);
@@ -47,7 +49,7 @@ test('all geometry fits the static directional shadow volume and the home compos
     }
   }
 });
-test('CPU depth raster finds all eight actual objects at their home-view pins',()=>{
+test('CPU depth raster finds all ten actual objects at their home-view pins',()=>{
   const width=750,height=435,camera=sim.camera(sim.createView(),width,height);
   const image=rasterize(scene.batches,camera.matrix,width,height);
   const counts=new Map();

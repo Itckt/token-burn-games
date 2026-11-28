@@ -163,6 +163,49 @@ test("a zero-speed drop settles on the launch floor with no horizontal drift", (
   assert.equal(w.balls.length, 0);
 });
 
+test("a stationary marble clears the gate after six quiet seconds at every refresh and playback rate", () => {
+  let expected;
+  for (const [hz, rate] of [[30,1], [60,0.5], [144,0.25]]) {
+    const w = newWorld();
+    w.spawn(0);
+    const ball = w.followBall;
+    for (let i=0; i<hz*10/rate && w.hasWork; i++) w.advance(1/hz,rate);
+    assert.equal(ball.run.state, "stalled");
+    assert.ok(ball.age > 6 && ball.age < 7);
+    assert.equal(w.balls.length, 0);
+    assert.equal(w.timing.completed, 0);
+    assert.equal(w.timing.best, null);
+    assert.equal(w.timing.lastReplay.state, "stalled");
+    if (expected) assert.deepEqual(w.timing.lastReplay, expected);
+    expected = w.timing.lastReplay;
+    assert.ok(w.spawn(10), "the retired marble no longer blocks the next attempt");
+  }
+});
+
+test("a paused stop cannot time out, and a marble that starts moving gets a fresh stall window", () => {
+  const w = new P.World(T.build({height:4, pieces:Array(12).fill("straight")}));
+  w.spawn(0);
+  const ball = w.followBall;
+  for (let i=0; i<60*4; i++) w.advance(1/60);
+  w.paused = true;
+  for (let i=0; i<60*20; i++) w.advance(1/60);
+  near(ball.age,4);
+  assert.equal(ball.run.state,"rolling");
+  w.paused = false;
+  ball.v = [1,0,0];
+  for (let i=0; i<60*4; i++) w.advance(1/60);
+  assert.equal(ball.run.state,"rolling");
+  assert.ok(ball.p[0] > w.launchPosition[0]+2);
+  ball.v = [0,0,0];
+  ball.spin = [0,0,0];
+  const stoppedAt = ball.age;
+  for (let i=0; i<60*5; i++) w.advance(1/60);
+  assert.equal(ball.run.state,"rolling", "a previous pause at the gate must not shorten this later stop");
+  for (let i=0; i<60*2 && w.hasWork; i++) w.advance(1/60);
+  assert.equal(ball.run.state,"stalled");
+  assert.ok(ball.run.time-stoppedAt >= 6 && ball.run.time-stoppedAt < 6.1);
+});
+
 test("fixed stepping yields the same trajectory and spin at 30, 60 and 144 Hz", () => {
   const trajectories = [];
   for (const refresh of [30, 60, 144]) {

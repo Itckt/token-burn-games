@@ -1,133 +1,238 @@
-# Orbit Atlas
+# 港星夜航 · Orbit Atlas
 
-Explore the Sun and all eight planets in an interactive, offline 3D solar system. Watch planets accelerate through perihelion, change the rate of time, or follow a planet as it moves. The planet index opens a profile with a globe, diameter, orbital period, and current distance from the Sun.
+由九龍塘出發，探索八大行星，再落到維港同西貢，用真實位置學觀星。
 
-## Run the atlas
+呢個「**實地篇**」以第一輪改好嘅版本為基礎：保留離線 3D 太陽系、三步導賞、星際速遞、八星護照、九龍塘夜更、軌道研究、月相、會合計劃同觀測筆記，加入官方香港地理／天文資料、原創方位取景圖、日影實習同三張實地取景卡。
 
-Double-click **index.html** in this folder. Keep **styles.css** and the **js** directory beside it. A browser with JavaScript and WebGL 1 support can open the project directly from disk. All meshes, surface maps, stars, and shaders are included as local code.
+## 點開？同原版一樣
 
-The atlas opens on **1 January 2026 at 00:00 UTC**, with Earth selected and time running at **one simulated day per real second**. The time slider offers 0.1, 0.25, 1, 3, 10, 30, and 100 days per second. Pausing freezes orbital motion and planetary rotation while keeping the camera active. Time also pauses while the page is hidden.
+1. **先解壓成個 ZIP**；唔好喺壓縮檔預覽入面直接開 HTML。
+2. 雙擊 **index.html**，用支援 JavaScript、WebGL 同原生 dialog 嘅瀏覽器開啟。
+3. 保留 ZIP 入面嘅相對目錄：`index.html`、三個 CSS、`js/`、`data/` 同 `docs/`。
 
-## Controls
+**開遊戲唔需要安裝 Node、npm、套件或者開伺服器。** 所有程式、紋理、星空同插畫都喺 project 入面，冇 CDN、網絡請求、外部字型或者新 dependency。
 
-The **Controls** button in the header opens the in-app reference.
+開場沿用原版：2026 年 1 月 1 日 00:00 UTC，選取地球，時間每秒前進一個模擬日。呢個係固定遊戲開場，唔係目前真實時間。香港觀星站嘅預覽時間用 UTC+8；主星圖日期仍然係 UTC。
 
-| Action | Mouse or touch | Keyboard |
+## 第二輪：真實香港實地篇
+
+頁面新掣 **「出發去海旁」** 會帶你去 2026 年 1 月 1 日 **17:36 HKT** 嘅尖沙咀文化中心海旁。呢個時間係天文台當日日落 17:51 前 15 分鐘，方便睇夕陽方向；開始時已將三個對岸地標放入 90° 視框。
+
+### 1. 維港有真實方位同尺度
+
+虛擬視點採用香港天文台 2018 年研究簡報嘅文化中心觀景台 **T6**：22°17′35″N、114°10′10″E，該年站點高度 10.1 m。地標代表點座標來自政府電影取景庫連去 GeoInfo Map 嘅 WGS84 位置；高度採政府或旅發局公布值。
+
+| 對岸地標 | 採用建築高度 | 由 T6 推算方位 | 推算距離 | 頂部近似仰角 |
+| --- | ---: | ---: | ---: | ---: |
+| 國際金融中心二期 | 約 415 m | 230.6° | 1.35 km | 16.6° |
+| 中環廣場 | 約 374 m | 163.3° | 1.49 km | 13.7° |
+| 長江集團中心 | 約 290 m | 211.4° | 1.76 km | 9.0° |
+
+上表方向、距離同仰角係本 project 根據有出處數值計出嚟，唔係官方現場測量。高度資料係建築高度，塔底海拔統一假設 0 m，所以仰角只作近似學習用途。資料頁有 IFC2 415／420 m 不同口徑，本版明確採取景庫約 415 m。
+
+取景圖橫軸係真北起順時針方位，縱軸係仰角，每度使用相同圖表長度。面向南時，東喺左、西喺右。撳地標卡可直接轉向；用兩條滑桿同 **1° 微調掣** 校準，再用近旁嘅香港時間滑桿睇太陽移動。遠景、窗格、海面同色彩由本地 SVG/CSS 原創畫出；建築闊度同立面唔係測繪資料。
+
+### 2. 西貢天文公園與日影
+
+公園使用太空館公布座標 **22°22′34.7″N、114°20′9.6″E**，包括有來源嘅細節：
+
+- 公園面積約 **1,200 m²**，分三個區。
+- **10 個望遠鏡柱墩**，柱墩底板約 **1 m／1.3 m** 高。
+- **4 台 20 × 80 雙筒望遠鏡**，即 20 倍、80 mm 口徑。
+- 原大渾儀複製品高 **3.16 m**；圖中儀器以呢組高度比例呈現。
+
+綠底雙語牌、器材示意同日影盤都係本 project 原創；冇假稱已重建園區平面。額外嘅 **1 m 虛擬直杆** 用 `影長 = 杆高 / tan(太陽仰角)` 計影長，方向係太陽方位加 180°；太陽落到地平線以下就收起日影。圖中圓圈會顯示實際代表幾多米，長影唔會無聲無息被截斷。
+
+### 3. 三張實地取景卡
+
+| 實習卡 | 地點 | 指定香港時間 | 目標 |
+| --- | --- | --- | --- |
+| 維港冬日斜陽 | 文化中心海旁 | 2026-01-01 17:36 | 太陽 |
+| 西貢月夜 | 天文公園 | 2026-01-01 20:00 | 月球 |
+| 夏日短影 | 天文公園 | 2026-06-21 12:25 | 太陽 |
+
+**揀卡 → 調面向同仰角 → 將天體帶入準星 →「記低呢一刻」。** 任務容許指定時刻前後 5 分鐘、方位差 4°、仰角差 3°。為咗留返校準練習，任務進行時「對準目標」會停用，1° 微調仍然可用；「結束練習」即可返回自由觀測。
+
+夏日卡採夏至當日天文台官方上中天 **12:25 HKT** 作參考時刻，唔等於天文公園模型嘅精確上中天；公園當時影向同影長由遊戲模型另行計算。任務只記錄模擬觀測。三張全部收錄即完成，重複同一張唔加次數；取景冊用獨立儲存鍵 `orbit-atlas.fieldwork.v1`。
+
+首頁重新「出發」會重設自由視點同當前練習，已收錄卡片仍保留。普通「觀星站」入口則保留你之前嘅觀測設定。所有實地卡只改觀星站預覽，**主星圖時鐘保持原樣**，直到你主動按「套用到星圖」。
+
+### 4. 官方年曆同季節天氣
+
+本地收錄天文台 **2026 全年 365 日**，每日三個太陽事件同三個月亮事件。官方時間掣同原有模型事件並列，會顯示「**模型減官方**」嘅分鐘差。比較固定用同一天文台座標，唔會把文化中心／西貢嘅位置差混入去。
+
+- 所有官方表時間係 **HKT／UTC+8**，唔跟電腦時區走。
+- 38 個原始空白月事件保持缺值；月落早過月出唔會自動順延去翌日。
+- 日期超出 2026 就清走官方按鈕，明示無官方表，原有模擬日曆仍可操作。
+- 官方年曆定義用正常大氣、無遮擋地平線、日／月輪上邊緣；本模型用天體中心嘅幾何高度，所以時間會有差異。
+
+季節卡取自 **1991–2020 年天文台 12 個月平均**：氣溫、相對濕度、雲量及月雨量。雲圖會按月份做視覺示意，亦有「晴空練習」假設模式。呢啲係歷史氣候常態，**唔係當日天氣、預報或者觀星成功率**；雨量數字亦唔係嗰一晚實際落咗幾多雨。天空光色另外跟本模型太陽高度漸變。
+
+### 5. 地球畫面與香港晝夜對齊
+
+修正原本 3D 地球軸方向同觀星站計算方向唔一致嘅問題。地球而家使用同一條 J2000 北極軸、Greenwich 恆星時同東正經度；香港地表日照會同觀星站太陽高度一致到球面／站點視差範圍內。
+
+追蹤地球並拉近，可見九龍塘近似位置嘅青綠圈／暖黃色點；轉到背面就收起，唔會穿透地球。標記大小係方便辨認嘅符號。小型資料卡縮圖保持展示用姿勢同打燈，唔係指定時間嘅日照圖。
+
+## 資料來源、署名與模型界線
+
+資料核對日期：**2026-11-26**。遊戲畫面同文件都有來源標示；原始日月 JSON、氣候來源表、資料 manifest 同官方使用條件保存在 `data/hko/`。
+
+| 真實資料 | 官方來源 | 本地詳細說明 |
 | --- | --- | --- |
-| Inspect a planet | Select its globe, map label, or index card | **1–8**, in order from Mercury to Neptune |
-| Follow the selected body | Choose **Follow**, or double-click a globe, label, or card | **F** |
-| Inspect the Moon | Follow Earth, then select the Moon or its label | Open **Observatory** with **H** while Earth is selected |
-| Return to the saved overview | Choose **Return to overview** | **F** or **Esc** while following |
-| Reset the camera to its opening view | Use the target between the zoom buttons | **0** |
-| Orbit the camera | Drag the map | **Arrow keys** |
-| Zoom | Scroll, pinch, or use the **− / +** buttons | **− / +** |
-| Pause or resume | Use the playback button | **Space** |
-| Change time speed | Move the slider | **[ / ]** |
-| Reverse playback | Use the double-arrow beside the playback button | **R** |
-| Jump to a UTC minute | Click the simulation date, enter a time, then choose **Jump and pause** | **T** opens the navigator |
-| Step back or forward one day | Use **−1 day / +1 day** in the time navigator | **, / .** |
-| Frame the selected planet's entire orbit | Choose **Frame orbit** in Orbit study | **V** toggles, **Esc** exits |
-| Visit perihelion or aphelion | Choose an event in Orbit study | Tab to the event and press **Enter** |
-| Show equal-time sectors or the signal link | Use **Area sweeps** or **Map link** below the index | **S / M** |
-| Track both signal endpoints | Choose **Frame pair** in Signal range | **P** toggles, **Esc** exits |
-| Compare recent orbital motion | Set **Motion trails** in Signal range | Use the arrow keys on the focused menu |
-| Preview or save an encounter | Open **Encounter planner** in Signal range | **E** opens, arrow keys scrub the focused chart, **Esc** closes |
-| Show or hide orbit paths and labels | Use **Orbits** or **Labels** | **O / L** |
-| Expand the map | Use the corner button at the upper right | **Esc** exits |
-| Open or close help | Use **Controls** or the close button | **?** |
-| Preview a station's sky | Choose **Observatory**, then a station, target and time | **H** opens, arrow keys adjust the focused time slider, **Esc** closes |
+| 文化中心視點、地標代表點／高度 | [天文台 2018 研究簡報](https://www.hko.gov.hk/tc/research_forum/files/RF2018_pwlau.pdf)、[政府電影取景庫](https://fpf.ccidahk.gov.hk/en/location/detail.php?id=868)、[香港旅發局](https://www.discoverhongkong.com/eng/place-to-go/travel.guide-central-plaza.html) | [香港地理資料](docs/HK_GEOGRAPHY.md) |
+| 天文公園座標、設施、尺度 | [香港太空館 FAQ](https://hk.space.museum/tc/web/spm/visit-and-facilities/astropark/faq.html)、[設施介紹](https://hk.space.museum/tc/web/spm/visit-and-facilities/astropark/facilities.html) | [香港地理資料](docs/HK_GEOGRAPHY.md) |
+| 全年日月出沒 | [天文台 2026 年曆](https://www.hko.gov.hk/tc/gts/astron2026/almanac2026_index.htm)、[DATA.GOV.HK 日出資料集](https://data.gov.hk/tc-data/dataset/hk-hko-rss-times-of-sunrise-suntransit-sunset)、[月出資料集](https://data.gov.hk/tc-data/dataset/hk-hko-rss-times-of-moonrise-moontransit-moonset) | [年曆／氣候來源](docs/HK_REFERENCE.md) |
+| 12 個月氣候常態 | [香港天文台 1991–2020 月平均](https://www.hko.gov.hk/tc/cis/normal/1991_2020/normals.htm) | [年曆／氣候來源](docs/HK_REFERENCE.md) |
+| 地軸、恆星時及模型範圍 | [NASA/JPL 天文常數](https://ssd.jpl.nasa.gov/astro_par.html)、[JPL 近似位置](https://ssd.jpl.nasa.gov/planets/approx_pos.html)、[NASA WorldWind 公式參考](https://worldwind.arc.nasa.gov/autodocs/WebWorldWind/util_SunPosition.js.html) | [地球方向修正](docs/EARTH_REFERENCE.md) |
 
-While following, select another planet to transfer the camera to it. The Sun is selectable from the map as well. Sliders and buttons retain their usual keyboard behavior when focused.
+日月及氣候資料來源：**香港天文台／香港特別行政區政府**；日月開放數據經 **DATA.GOV.HK** 提供。政府／提供機構保留知識產權；氣候網站資料按其非商業使用條件引用。完整公告、使用條件同指定免責聲明見 [HKO-NOTICES.txt](data/hko/HKO-NOTICES.txt)。本遊戲唔代表上述機構認可、贊助或保證。
 
-For a quick three-planet relay between classes at HKBU in Kowloon Tong, follow Mercury at **10 d/s**. Its lap takes about nine seconds. Press **3**, then **8**, to pass the camera to Earth and Neptune and see how differently the same clock moves each world.
+今版**冇使用 OpenStreetMap 資料，亦冇複製 Google Maps／Street View 圖片**。資料網址只係文件出處，遊戲運行時唔載入佢哋。
 
-## Orbital model and scale
+天空仍然用原有簡化軌道；地形、完整樓群、樹木遮擋、實際大氣折射未重建。取景圖係方位／仰角圖表，日月符號只以視直徑作大小參考，唔係天空攝影投影，詳細月相可睇下面目鏡。主太陽系嘅星體大小同軌道間距繼續經調整，方便觀察。更多界線見 [來源總表](docs/SOURCES.md)。
 
-Each planet follows a separate two-body orbit around a fixed Sun. The simulation uses approximate J2000 mean orbital elements and advances mean anomaly with elapsed simulated time. With semimajor axis *a* in astronomical units, the orbital period in Earth days is `P = 365.2568983 × a^(3/2)`. A bracketed Newton solver finds the eccentric anomaly from **E − e sin(E) = M**. The resulting position and velocity preserve the ellipse's orientation, eccentricity, and changing orbital speed independently of the animation frame rate.
+## 第一次玩：三步起飛
 
-The **Sun distance** readout shows the current physical separation in AU. The **planet index** shows each orbit's semimajor axis. One AU is approximately 149.6 million kilometres.
+首屏導賞會跟住你嘅真實操作更新：
 
-Body radii are enlarged and orbit spacing is compressed for legibility. Each planet's display ellipse retains its physical shape and has the Sun at one focus. The planetary orbital elements stay fixed throughout a run. The surface maps, ring bands, axial orientations, and static asteroid belt are illustrations.
+1. **揀土星**：撳土星行星卡，或者按 `6`。
+2. **追蹤土星**：按資料卡嘅 Follow，或者按 `F`；拖動星圖換角度睇光環。
+3. **暫停觀察**：按播放／暫停掣，或者聚焦星圖後按空格。時間停低之後，鏡頭照樣可以轉。
 
-## Rendering
+三個步驟都有直接操作掣；可以略過，亦可以隨時喺頁首按「導賞」再睇。完成後打開「星球護照」蓋第一個章，或者開始速遞。離開教學指定目標時，提示會返回適合嘅步驟。
 
-Plain JavaScript builds the sphere and ring meshes, a seeded star field, and the procedural textures. Raw WebGL draws day and night lighting, Earth's atmospheric rim, Saturn's ring shadows, and the solar corona. The main view reuses GPU buffers and textures across frames, caps the drawing-buffer resolution on dense displays, and animates with the display's refresh cycle. The profile and index use the same planet materials as the map.
+## 新玩法一：星際速遞＋星球護照
 
-If WebGL is unavailable, the map displays recovery instructions. The planet profiles and controls reference remain accessible. If a graphics context is interrupted, the atlas can rebuild the view while retaining the simulation date and selected body.
+### 五站速遞
 
-## Run the tests
+撳「星際速遞」開始一條五站路線。每輪由七個地球以外嘅行星隨機抽五個，唔會重複。
 
-Run the suite from this folder using **Node.js 22.22.3**, the verified runtime.
+**讀線索 → 喺真實星圖或行星卡揀目標 → 跟隨 → 交件。**
+
+- 每站送啱得 100 分；第一次就送啱，再加 50 分。全程最高 750 分。
+- 揀錯會收到提示，可以繼續試；冇倒數壓力。
+- 未跟隨就交件，只會提示操作，唔會扣首試加分。
+- 每站成功都有一條行星小知識，並自動蓋今站印章。
+- 收件後按「下一站」；五站完成可開新路線。
+- 手機有底部任務快捷列，揀完星可以就地跟隨、交件同前往下一站。放大星圖時會收起，留返操作空間。
+
+### 八星護照
+
+自由探索都可以集章：**揀行星 → 跟隨 → 暫停 → 蓋今站印章**。
+
+每粒行星只計一次，共八粒。速遞唔會派地球單，所以記得返地球定格觀察、蓋埋出發站。護照同速遞最佳成績會儲低；重複交同一站唔會刷分。
+
+## 新玩法二：九龍塘夜更
+
+呢個玩法用返原有天文計算，要求你搵到真係符合遊戲條件嘅時段。
+
+| 任務 | 香港日期 | 目標 |
+| --- | --- | --- |
+| 第一晚：月亮開檔 | 2026-01-01 | Moon／月亮 |
+| 第二晚：木星夜班車 | 2026-01-15 | Jupiter／木星 |
+| 第三晚：金星早班車 | 2026-12-26 | Venus／金星 |
+
+撳「九龍塘夜更」→「去觀測台開始」。拖動時間線，或者選擇 Rise／Transit／Set 事件，再睇時間線下方兩個條件燈：
+
+- **天空夠暗**：太陽高度 ≤ −6°。
+- **目標夠高**：指定天體高度 ≥ 25°。
+
+觀測站、目標同香港日期亦要正確；兩盞燈同時達標後按「提交觀測」。每題可得 100–200 分，目標較高、夜色較深會加分，重試只保留最佳成績。過關後可去下一晚，三晚完成後可以重玩提升分數。
+
+三題都已用本模型逐分鐘驗算有可完成時段。金星要留意日出前；唔係每個目標都適合喺傍晚觀測。
+
+任務只會設定**觀星站預覽**；除非你另外按「套用到星圖」，否則唔會改主星圖時鐘。畫面判定係簡化模型，天氣、光害、地形遮擋同大氣折射冇計入，唔代表實地觀測保證。
+
+## 常用操作
+
+| 想做乜 | 操作 |
+| --- | --- |
+| 揀行星 | 星圖、行星卡、鍵盤 `1–8` |
+| 跟隨／返回全景 | Follow／`F`；亦可真正雙擊一粒星 |
+| 轉視角 | 拖動；聚焦星圖後用方向鍵 |
+| 縮放 | 滾輪、雙指、畫面 `− / +`、鍵盤 `− / +` |
+| 暫停／繼續 | 播放掣／空格 |
+| 時間速度 | 滑桿／`[ ]` |
+| 倒轉時間 | `R` |
+| 重設鏡頭 | `0` |
+| 設定 UTC 時間 | 撳日期／`T` |
+| 前後一日 | `,` / `.` |
+| 跟隨完整軌道 | `V` |
+| 雙星同框 | `P` |
+| 觀星站 | 頁首／`H` |
+| 會合計劃 | 訊號測距／`E` |
+| 軌道／標籤 | `O` / `L` |
+| 等時面積／訊號線 | `S` / `M` |
+| 離開彈窗／放大／跟隨 | `Esc` |
+| 完整操作說明 | 頁首「操作」／`?` |
+
+方向鍵喺普通頁面會保留捲動功能；聚焦星圖先會轉鏡頭。輸入框、選單、按鈕會保留正常鍵盤行為。放大星圖時，Tab 焦點留喺地圖控制範圍；收起之後返回之前焦點。
+
+## 進度、離線及恢復
+
+- 新玩法資料使用獨立儲存鍵 `orbit-atlas.expedition.v1`；教學偏好使用 `orbit-atlas.tutorial.v1`。原有觀測筆記儲存格式保持。
+- 第二輪實地取景冊使用 `orbit-atlas.fieldwork.v1`，同上述進度分開；拒絕／quota 儲存時會保留今次頁面嘅卡片並顯示狀態。
+- 有權限時，護照、速遞進度／最佳分數及夜更最佳紀錄儲喺目前瀏覽器。
+- 部分瀏覽器會限制本地檔案儲存。遇到此情況仍然可以玩；介面會講明資料只保留喺今次頁面。換瀏覽器或移動檔案後，未必讀到之前紀錄。
+- 分頁隱藏時暫停動畫累積；失去視窗焦點會清走未完成手勢。
+- WebGL 中斷會保留原本日期同選取目標，恢復後重建圖形。冇 3D 時仍可用資料、觀星站數值及夜更玩法；速遞同護照會提示等 3D 恢復。
+
+## 科學模型與原創素材
+
+保持原版 Kepler 二體軌道、J2000 近似元素、月球模型、訊號測距同會合預測。星體大小放大、軌道間距壓縮；畫面用嘅距離同實際 AU 數值分開處理。
+
+行星表面、星空、光環同程序紋理都沿用原創本地程式生成。第一輪頁頂山線係裝飾 SVG；第二輪實地圖改用有來源嘅地標代表點方向及高度，配原創 SVG 外形。圖章、器材示意同介面用 CSS。冇下載第三方美術資產。
+
+原有詳細模型、功能與使用說明完整保留喺 [原版 Atlas 指南](docs/ORIGINAL_ATLAS_GUIDE.md)。本輪問題分析同修復見 [CHANGELOG](CHANGELOG.md)，驗證範圍見 [驗證記錄](docs/VERIFICATION.md)。
+
+## 開發測試
+
+開遊戲唔需要 Node。要跑開發測試，喺呢個資料夾執行：
 
 ```sh
 node --test --experimental-test-isolation=none
 ```
 
-The built-in Node test runner executes the suite in a single process, including in sandboxes that restrict child processes. It checks the following behaviors.
+本輪使用 Node.js 24.22.3，測試只用內建 runner，冇新增測試 dependency。原版記錄嘅 runtime 為 Node 22.22.3。
 
-- Kepler solver residuals, orbital periods, conservation of energy and angular momentum, analytical velocities, and elapsed time at different frame rates.
-- Vector and matrix conventions, projection and clipping, mesh winding, UV seams, orbit paths, geographic masks, and reproducible textures.
-- Smooth camera transitions, following every planet at maximum speed, picking, label placement, and responsive overview framing.
-- The actual HTML script order and startup, pointer and keyboard controls, pause and speed changes, camera handoffs, hidden-page behavior, and graphics recovery.
-- Shader source structure and vertex/fragment interfaces. A recording WebGL test double checks uniforms, texture completeness, buffer bounds, and draw calls.
+## 檔案
 
-Verification runs entirely in Node. Actual GPU shader compilation, visual appearance, and device frame rates require a graphical runtime and are outside the command-line test measurements.
+- `index.html`：原有直接開啟入口。
+- `styles.css`：港星夜航介面、觸控及響應式排版。
+- `expedition.css`：速遞、護照、夜更及手機任務列。
+- `fieldwork.css`：第二輪實地觀星、取景卡、天文台表同手機微調。
+- `js/expedition.js`：新增遊戲規則、進度儲存、條件判定及 UI。
+- `js/fieldwork.js`：方位圖、季節情境、日影、實地取景冊同官方時間對照。
+- `js/hk-reference.js`：完整 2026 官方日月表、12 月氣候常態、本地查詢同嚴格日期轉換。
+- `js/hk-geography.js`：有來源座標／尺度、球面距離、真北方位同近似角高度。
+- `js/app.js`：原有應用整合、三步教學、鍵盤／焦點管理。
+- `js/` 其餘檔案：原有物理、相機、觀測與原創 WebGL 渲染。
+- `tests/`：完整原有測試及新增回歸／玩法測試。
+- `data/hko/`：原始資料、來源雜湊及使用條件；全部隨 ZIP 提供，運行時毋須 fetch。
+- `docs/`：原版指南、兩輪改動／驗證記錄及完整真實資料來源。
 
-## Files
+## Round 1 (Codex)
 
-| Path | Purpose |
-| --- | --- |
-| `index.html`, `styles.css` | Atlas, planet index, responsive layout, and controls reference |
-| `js/catalog.js`, `js/physics.js` | Planet data and physical and display coordinates for each orbit |
-| `js/time.js`, `js/observations.js` | UTC clock, apsis predictions, and signal measurements |
-| `js/encounters.js`, `js/fieldlog.js` | Pairwise separation forecasts, trail durations, and local observation storage |
-| `js/lunar.js`, `js/sky.js` | Geocentric lunar orbit, station coordinates, disk illumination, and daily horizon events |
-| `js/math.js`, `js/camera.js` | 3D transforms, camera, picking, and label placement |
-| `js/geometry.js`, `js/surfaces.js` | Mesh builders and original procedural artwork |
-| `js/shaders.js`, `js/renderer.js` | GLSL programs and WebGL rendering |
-| `js/controls.js`, `js/instruments.js` | Map gestures, dialogs, orbit study, and signal range controls |
-| `js/observatory.js` | Station and target selection, local-time previews, sky finder, and eyepiece |
-| `js/planner.js` | Encounter chart, exact event visits, and field note controls |
-| `js/app.js` | Playback, profiles, keyboard controls, and application lifecycle |
-| `tests/` | Node unit and integration tests |
+首頁新增 **維港追光 · Harbour Afterglow**。你喺尖沙咀文化中心 T6 觀景台接到三張拍攝委託，要用一卷菲林影齊港島三座大樓嘅樓頂。雙擊 `index.html` 就可以玩。想探索行星，撳頁頂「太陽系星圖」。
 
-The JavaScript files expose CommonJS exports for Node and an ordered set of classic scripts for local-file browser loading.
+揀 2026 年任何一日，按「裝菲林，開始」。遊戲讀取天文台當日嘅官方日落時間，定出三張相嘅拍攝時刻。例如 1 月 1 日日落係 17:51 HKT，6 月 21 日係 19:10 HKT，夏天第一張相就要遲啲先影。
 
-## Round 2
+| 相格 | 候光時刻 | 1 月 1 日示例（HKT） | 樓頂容許角距 | 時間容差 |
+| --- | --- | --- | ---: | ---: |
+| 國際金融中心二期 · 金色餘暉 | 日落前 15 分鐘 | 17:36 | 4° | ±3 分鐘 |
+| 長江集團中心 · 日落一刻 | 官方日落 | 17:51 | 2.5° | ±2 分鐘 |
+| 中環廣場 · 藍調華燈 | 日落後 20 分鐘 | 18:11 | 1.25° | ±1 分鐘 |
 
-- **Time navigation.** Click the date to jump to a UTC minute or step a day at a time. Jumps pause on arrival and keep the camera, speed, and playback direction. Reverse runs at any of the seven speeds. The calendar accepts years 0001–9999 and pauses at either end.
-- **Apsis forecasts.** Orbit study shows the selected planet's speed and the distance and UTC time of its next closest and farthest approaches to the Sun. Choose an event to land at the exact turning point. Reverse time to see earlier events. Forecasts use the atlas's fixed J2000 orbital elements.
-- **Equal-time orbit study.** Select Mercury and press **V** to fit its ellipse in the map. The amber sector at perihelion and the blue sector at aphelion each cover one twelfth of Mercury's orbital period, about 7.33 days. Mercury travels through a wider angle near the Sun and sweeps the same area. Select another planet to transfer this view, or press **V** again to restore your overview.
-- **Signal ranging.** Choose a destination in Signal range. The atlas measures center-to-center separation in AU, one-way light time at the current positions, and the rate at which the distance changes in km/s. **Map link** draws a dashed line between the two globes. Selecting the destination exchanges the endpoints.
+- **構圖**　點樓頂就會將嗰點放喺畫面中心，亦可以拖動取景。方向掣每下轉 1°，喺取景器按住 Shift 加方向鍵可微調 ¼°。
+- **候光**　香港時間會喺每張相嘅 17 分鐘範圍內循環。淺綠色時段係可拍窗口，按「定格」或拖時間尺可以慢慢構圖。系統開咗減少動態效果時，會由定格開始。
+- **按快門**　構圖同光線都啱，準星會轉綠，屏幕亦會顯示兩個剔號。按快門或喺取景器按空格拍攝。成功有 50 分，構圖精度佔額外 35 分，時間精度佔額外 15 分。錯過可以即場再試。
+- **睇相**　每張拍好後可以撳已沖印嘅底片重睇。三張合共最高 300 分，每個日期獨立保留全卷最佳成績。相片保留到換卷或離開頁面，儲存被拒時仍可喺今次頁面計分。
 
-For an HKBU three-player squad with a teammate on Mars, the opening call from Earth would arrive **20m 03s** late on 1 January 2026 at 00:00 UTC in this model. Step the clock forward a few days to see how the delay changes.
+**取景位置與光色。** 三座主塔嘅代表點由經緯度轉成以 T6 為原點嘅東、北、上局部米制座標。觀測高度採用 10.1 m，三座主塔分別高約 415 m、290 m 同 374 m。窗格、後排樓群、山線同綠白雙層渡輪為原創示意。模型從相機位置計算該分鐘嘅太陽方向，帶動夕照、玻璃幕牆、亮窗同海面倒影。[地標座標與高度](docs/HK_GEOGRAPHY.md) · [天文台年曆來源](docs/HK_REFERENCE.md)
 
-The clock now carries fractional time across frames, so sixty equal updates reach the same midnight as one full step. Pausing refreshes the readouts immediately. Interrupted drags clear when the page hides or WebGL drops, and a fully hidden planet can no longer intercept taps near a visible globe.
+隨包嘅 `data/hko/` 保存香港天文台日月年曆同氣候資料。此包欠缺 OSM 街道、建築輪廓同車站圖層，街圖署名為 **(c) OpenStreetMap contributors**。維港場景採用上列政府地標資料。[天文台資料條款](data/hko/HKO-NOTICES.txt)
 
-The expanded Node suite checks UTC and leap-year limits, forward and reverse event visits, numerical sector areas, range rates against finite differences, camera handoffs, and the new controls through graphics loss and recovery. The recording WebGL tests also check that switching planets and drawing the overlays reuse the uploaded geometry.
+**繪圖與驗證。** 海旁場景共 2,990 個三角形。每幀只需三次 WebGL 繪圖，分別畫天空海面、倒影同實景，重用同一份樓群幾何。取景器最多繪製 100 萬像素。離開取景器所在畫面會停錶，圖形中斷時可用方位圖繼續拍攝。
 
-## Round 3
-
-- **Earth and Moon in 3D.** Follow Earth to see its Moon travel around an inclined ellipse. The same lunar hemisphere faces Earth as the lighting changes. **Orbits** switches the lunar track along with the planetary paths. Selecting the lunar globe or its label opens the eyepiece.
-- **Local sky finder.** Press **H** or choose **Observatory** for the sky above Kowloon Tong, Cape Town or Dome A in Antarctica. The center is overhead, the rim is the horizon, and east is on the left as you look up. Select a dot or use the target menu to inspect the Sun, Moon or any of the seven other planets. The menu also includes targets below the horizon.
-- **Rise, transit and set planner.** The altitude chart covers one local observing day. Drag across it, use the arrow keys on the slider, or select an event to preview the sky at that instant. The planner can show two meridian crossings in a day, a day without a moonrise, or continuous polar daylight. **Use time in atlas** applies the exact preview instant and pauses. Closing the observatory lets the atlas continue with its existing playback and camera settings.
-- **Phase eyepiece.** A textured WebGL globe shows the illuminated face from the station, with celestial north up. Read the lit fraction, angular diameter, angle from the Sun, altitude and bearing. Try Venus at two dates to see its crescent grow in apparent size. The Moon also has a waxing or waning phase label. The chart, numbers and event controls work when WebGL is unavailable.
-
-For an evening study break at HKBU, start on **1 January 2026**, press **H** and select the Moon's **22:42** transit. In this model it reaches **84.3°** above Kowloon Tong. Choose **Use time in atlas**, then follow Earth to see the same moment from space.
-
-The finder uses physical AU positions and a rotating spherical Earth. The Moon's mean orbit has a 384,400 km semimajor axis, a regressing line of nodes and an advancing perigee. Its separation is compressed in the follow view. Station clocks use fixed offsets of UTC+8, UTC+2 and UTC respectively. Events use the center of the disk crossing a level geometric horizon. Terrain, refraction, eclipses and short-period lunar perturbations are outside the model.
-
-The scene and eyepiece share globe lighting and orientation code. A single lunar path buffer follows Earth's position and the Moon's orbital plane. Resizing the map now clears stale hit positions, and focused inputs keep their native question-mark handling. New Node tests exercise lunar parallax, disk phases, grazing rises between chart samples, polar nights, calendar limits, preview isolation and graphics-context recovery.
-
-## Round 4
-
-- **Encounter planner.** Press **E** to plot the physical separation of any two planets, or a planet and the Sun. Drag the chart, use its arrow keys, or choose **Closest** or **Farthest** to inspect a local turning point. **Earlier** and **Later** move by one mean encounter cycle. Reverse playback starts the chart in the past. **Visit in atlas** selects the pair and pauses at the exact preview time. Closing the planner discards the preview.
-- **Two-body camera.** Press **P** to track the midpoint of the pair in Signal range. The camera opens broadside and adjusts its distance as the bodies move or the map resizes, with room for Saturn’s rings. Drag to orbit or zoom for a closer look. Changing either endpoint transfers the view. Press **P** again to recover your saved overview.
-- **Motion trails.** In Signal range, choose **7 days**, **30 days**, or **¼ inner orbit**. Amber traces the selected planet and mint traces its partner. Six dots mark equal intervals into the past, so wider gaps show where a planet covered more of its orbit in the same time. The adaptive option uses a quarter of the shorter orbital period. Trails shorten at the start of the calendar and follow time jumps and rewinds.
-- **Field notes.** Open **Field notes** in the planner to name and save a pair and its exact instant. Select a note to preview it again. Saving the same pair and instant updates its name. Notes stay in the browser’s local storage when the browser permits it for this file. The log works in memory for the session when storage is unavailable.
-
-For an HKBU observing group, start on **1 January 2026**, press **E** and choose the Earth–Mars **Closest** event. The atlas puts it at **0.678 AU on 19 February 2027 at 22:13 UTC**. Save it as *Kowloon Tong after class*, then choose **Visit in atlas** and press **P** to frame both worlds.
-
-The chart uses center-to-center distances in AU and locates turning points where the calculated range rate changes sign. A planet pair’s mean cycle is the reciprocal of the difference between its orbital frequencies in absolute value. A Sun–planet window spans one orbital period. Individual encounters can arrive earlier or later in the eccentric, inclined orbits. The planner and field notes also work when WebGL is unavailable.
-
-The expanded Node suite independently checks the extrema of all 36 pairs, narrow date windows, trail positions, camera framing and field notes across reloads. Recording WebGL tests check that motion trails reuse their buffers while the clock advances and keep their existing data while paused. Time jumps and resizes now clear stale map labels immediately, and closing a dialog after graphics loss restores focus to an available control.
+喺資料夾執行 `node --experimental-test-isolation=none --test`。新增 Node 測試核對全年 365 日拍攝時刻、樓頂位置、闊窄畫面點選、評分邊界、整卷拍攝與重播、儲存失敗及圖形恢復。原有跨時區測試會喺同一個 Node 程序內依次切換香港、紐約同檀香山時區，各自重新載入年曆並核對 UTC 結果。

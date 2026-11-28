@@ -8,7 +8,7 @@
   const weatherButtons = [...document.querySelectorAll("[data-weather]")];
   const modes = ["orbit", "fly", "skiff", "tour"];
   const graphicsControls = [seed, slider, ...presets, ...weatherButtons, ...["generate", "dice", "cycle", "water", "trees", "shadows",
-    ...modes, "tour-play"].map(byId)];
+    ...modes, "tour-play", "quick-harbour", "quick-eastdam"].map(byId)];
   const layers = { water: true, trees: true, shadows: true, level: T.WATER };
   const weather = W.create();
   let renderer = null, landscape = null, uploadedSurface = null, camera = null, pending = null, preset = "alpine";
@@ -16,24 +16,147 @@
   let frame = null, previousTime = null, elapsed = 0, lastHud = -Infinity;
   let frames = 0, sampleSeconds = 0, quality = 1, fastSamples = 0;
   let blurred = false, syncMotionClock = false;
-  let pendingLaunch = false;
+  let pendingLaunch = false, userPaused = false;
   const probe = A.flightPanel.bindProbe(byId);
   const relay = A.flightPanel.bindRelay(byId, flyToPose);
+  const expedition = A.expedition.bind(byId, { launch: flyToPose, stopMotion: () => navigation.clear() });
   const basin = A.basinPanel.bind(byId, changeWeathering);
   const panel = A.surveyPanel.bind(byId, {
-    pause: pauseTour, courseChanged: relay.configure, annotations: () => ({ hit: probe.hit, flight: relay.flight }),
+    pause: pauseTour, courseChanged: relay.configure,
+    annotations: () => ({ hit: probe.hit, flight: relay.flight, expedition: expedition.run }),
     travel(mode) { changeMode(mode); viewer.scrollIntoView({ block: "nearest" }); }
   });
   const study = A.observatoryPanel.bind(byId, {
     scene: () => ({ world: landscape.world, grid: landscape.grid, camera, hour, level: layers.water ? layers.level : null,
-      route: panel.route, distance: panel.distance }),
+      route: panel.route, distance: panel.distance, site: landscape.world.site }),
     holdMinute, visit: flyToPose, clearInput: pauseForDialog
   });
   const dialogOpen = () => guide.open || study.open;
-  const navigation = A.navigation.bindNavigation(canvas, byId("touch-flight"), {
-    getCamera: () => camera, enabled: () => renderer && !document.hidden && !dialogOpen() && !panel.plotting,
-    switchMode: changeMode, resetView, togglePlayback
+  const canPlay = () => !!renderer && !pending && !userPaused && !blurred && !document.hidden && !dialogOpen();
+  function startFieldGame(mode, level) {
+    relay.stop();
+    expedition.stop();
+    tutorial.close();
+    pendingLaunch = false;
+    setPaused(false);
+    generate("eastdam", { mode, level });
+  }
+  function visitStation(mode, position, station) {
+    changeMode(mode);
+    camera.position = position.slice();
+    camera.yaw = camera.targetYaw = station.yaw;
+    camera.pitch = camera.targetPitch = station.pitch;
+    holdMinute(station.minute);
+    byId("scene").scrollIntoView({ block: "nearest" });
+  }
+  const trail = A.trailPanel.bind(byId, {
+    canPlay, start: level => startFieldGame("locate", level), leave: () => changeMode("fly"),
+    visit: station => visitStation("locate", station.eye, station)
   });
+  const photo = A.photoPanel.bind(byId, {
+    camera: () => camera,
+    canPlay,
+    clearInput: () => navigation.clear(), leave: () => changeMode("fly"),
+    start: level => startFieldGame("photo", level),
+    visit(station) {
+      visitStation("photo", station.eye, station);
+      camera.lens = station.startLens;
+      if (panel.onDefaultRoute) panel.seek(station.metres);
+    }
+  });
+  const navigation = A.navigation.bindNavigation(canvas, byId("touch-flight"), {
+    getCamera: () => camera, enabled: () => renderer && !document.hidden && !blurred && !userPaused && !dialogOpen() && !panel.plotting &&
+      (camera?.mode !== "photo" || photo.aiming),
+    switchMode: changeMode, resetView, togglePlayback, shutter: photo.press
+  });
+  const tutorial = A.onboarding.bind(byId, {
+    fly() { setPaused(false); changeMode("fly"); return camera; },
+    clearInput() { navigation.clear(); relay.stop(); expedition.stop(); }
+  });
+  byId("quick-relay").addEventListener("click", () => {
+    if (!renderer) return;
+    tutorial.close();
+    expedition.stop();
+    relay.requestStart();
+  });
+  byId("quick-reset").addEventListener("click", resetView);
+  byId("quick-harbour").addEventListener("click", () => {
+    if (!renderer) return;
+    tutorial.close();
+    setPaused(false);
+    generate("harbour");
+  });
+  byId("quick-eastdam").addEventListener("click", () => {
+    if (!renderer) return;
+    tutorial.close();
+    setPaused(false);
+    generate("eastdam");
+    viewer.scrollIntoView({ block: "nearest" });
+  });
+  let siteFact = 0;
+  function showSiteFact() {
+    const facts = A.eastdamData.facts, fact = facts[siteFact % facts.length];
+    byId("site-fact-title").textContent = fact.title;
+    byId("site-fact-text").textContent = fact.text;
+    byId("site-fact-number").textContent = String(siteFact % facts.length + 1).padStart(2, "0") + " / " + facts.length + " · 東壩地質筆記";
+  }
+  byId("site-fact-next").addEventListener("click", () => { siteFact++; showSiteFact(); });
+  function updateSiteContext() {
+    const site = landscape?.world.site, real = !!site?.real;
+    viewer.dataset.real = String(real);
+    for (const id of ["real-context", "site-credit", "site-time", "site-weather"]) byId(id).hidden = !real;
+    byId("basin-card").hidden = real;
+    basin.setEnabled(!!renderer && !real);
+    byId("footer-place").textContent = real ? "萬宜水庫東壩 · 香港特別行政區政府 / CSDI 路線資料" : "九龍塘山野站 · 虛構地形";
+    byId("seed").title = real ? "東壩地理位置固定；seed 只改變植被同碎石擺位" : "Terrain seed";
+    byId("site-pin").hidden = true;
+    if (real) {
+      const events = A.hkSun.solarEvents(site);
+      const time = value => S.formatHour(Math.round(value) / 60);
+      byId("site-sun-times").textContent = "東壩估算：日出 " + time(events.sunriseMinutes) + " · 日落 " + time(events.sunsetMinutes);
+      showSiteFact();
+    }
+    displayedMinute = -1;
+  }
+  function updateSitePosition() {
+    const site = landscape.world.site, pin = byId("site-pin");
+    if (!site?.real) { pin.hidden = true; return; }
+    const [x, , z] = camera.position, geographic = A.eastdamData.unproject(x, z);
+    byId("eastdam-coordinates").textContent = geographic.lat.toFixed(5) + "°N  " + geographic.lon.toFixed(5) + "°E";
+    if (camera.mode === "photo") { pin.hidden = true; return; }
+    const rect = canvas.getBoundingClientRect(), aspect = rect.width / Math.max(1, rect.height);
+    let selected = null;
+    for (const landmark of site.landmarks || []) {
+      if (!landmark.position) continue;
+      const point = landmark.position.slice(); point[1] += 8;
+      const delta = A.math.subtract(point, camera.position), distance = Math.hypot(...delta);
+      if (distance > 230 || (selected && distance >= selected.distance)) continue;
+      const screen = A.expedition.markerPosition(camera, point, aspect);
+      if (screen.behind || screen.edge || screen.y < 23 || screen.y > 69) continue;
+      const blocker = A.probe.cast(landscape.grid, camera.position, delta, null);
+      if (blocker && blocker.distance < distance - 5) continue;
+      selected = { landmark, screen, distance };
+    }
+    pin.hidden = !selected;
+    if (selected) {
+      pin.style.left = selected.screen.x + "%"; pin.style.top = selected.screen.y + "%";
+      byId("site-pin-name").textContent = selected.landmark.label || selected.landmark.name;
+      byId("site-pin-en").textContent = (selected.landmark.labelEn || "EAST DAM") + " · " + Math.round(selected.distance) + " m";
+    }
+  }
+  function setPaused(value) {
+    userPaused = value;
+    photo.cancel();
+    navigation.clear();
+    syncMotionClock = true;
+    previousTime = null;
+    byId("quick-pause").textContent = value ? "繼續遊玩" : "暫停";
+    byId("quick-pause").setAttribute("aria-pressed", String(value));
+    viewer.dataset.paused = String(value);
+    byId("announcement").textContent = value ? "已暫停。再按繼續遊玩返回。" : "繼續遊玩。";
+    lastHud = -Infinity;
+  }
+  byId("quick-pause").addEventListener("click", () => setPaused(!userPaused));
 
   function updateSkiffButton() {
     const skiff = byId("skiff");
@@ -44,6 +167,8 @@
     const mode = camera?.mode || "orbit", touring = mode === "tour";
     const touch = window.matchMedia("(any-pointer: coarse)").matches;
     viewer.dataset.mode = mode;
+    document.body.classList.toggle("on-trail", mode === "locate");
+    byId("field-launch").hidden = mode === "locate" || mode === "photo";
     for (const id of modes) byId(id).setAttribute("aria-pressed", String(mode === id));
     updateSkiffButton();
     const pad = byId("touch-flight");
@@ -59,6 +184,8 @@
     const action = playing ? "Pause" : finished ? "Replay" : "Resume";
     byId("tour-play").textContent = action;
     const hints = {
+      locate: "拖曳或方向鍵環視 · Drag or use arrows to look",
+      photo: "拖曳轉鏡 · 滾輪變焦 · 空白鍵快門",
       orbit: touch ? "Drag to orbit · Pinch to zoom" : "Drag to orbit · Scroll to zoom",
       fly: touch ? "Drag to look · Arrows to fly" : "Drag to look · WASD to fly",
       skiff: touch ? "Arrows to steer and power" : "W/S power · A/D steer",
@@ -71,14 +198,19 @@
     pendingLaunch = false;
     if (mode === "skiff") {
       if (!layers.water) return;
-      if (pending || basin.level !== layers.level) { pendingLaunch = true; return; }
+      if (pending || (!landscape.world.site?.real && basin.level !== layers.level)) { pendingLaunch = true; return; }
       if (!S.boardSkiff(camera, landscape.grid, layers.level, panel.passage?.points)) {
-        const message = "Skiff needs " + A.waterways.DRAFT + " m of water. Raise the lake level.";
+        const message = landscape.world.site?.real ? "小艇需要最少 " + A.waterways.DRAFT + " 米模型水深；可以繼續飛行再揀水域。" :
+          "Skiff needs " + A.waterways.DRAFT + " m of water. Raise the lake level.";
         byId("live-label").textContent = byId("announcement").textContent = message;
         return;
       }
     }
     relay.stop();
+    expedition.stop();
+    if (mode !== "photo") photo.stop();
+    if (mode !== "locate") trail.stop();
+    probe.setEnabled(mode !== "photo" && mode !== "locate");
     panel.cancelPlot();
     navigation.clear();
     S.setMode(camera, mode);
@@ -92,7 +224,9 @@
     canvas.focus({ preventScroll: true });
   }
   function pauseTour() {
+    if (camera?.mode === "photo" || camera?.mode === "locate") changeMode("fly");
     relay.stop();
+    expedition.stop();
     navigation.clear();
     playing = false;
     lastHud = -Infinity;
@@ -125,6 +259,11 @@
   function resetView() {
     if (!landscape) return;
     relay.stop();
+    expedition.stop();
+    photo.stop();
+    trail.stop();
+    probe.setEnabled(!!renderer);
+    tutorial.close();
     navigation.clear();
     playing = false;
     panel.cancelPlot();
@@ -152,7 +291,9 @@
     slider.style.setProperty("--progress", (minute / 1439 * 100) + "%");
     slider.setAttribute("aria-valuetext", formatted);
     byId("clock").textContent = formatted;
-    byId("light-icon").setAttribute("href", minute >= 360 && minute < 1080 ? "#i-sun" : "#i-moon");
+    const site = landscape?.world.site;
+    const daylight = site?.real ? S.sunDirection(hour, site)[1] > -0.01454 : minute >= 360 && minute < 1080;
+    byId("light-icon").setAttribute("href", daylight ? "#i-sun" : "#i-moon");
   }
   function setCycle(enabled) {
     cycling = enabled;
@@ -198,12 +339,16 @@
     if (time - lastHud < 90) return;
     lastHud = time;
     const [x, y, z] = camera.position, bearing = S.heading(camera.yaw);
+    byId("compass-needle").setAttribute("transform", "rotate(" + bearing.degrees + " 26 26)");
+    byId("compass").setAttribute("aria-label", "Camera heading " + bearing.degrees + "° " + bearing.cardinal);
+    if (camera.mode === "locate") {
+      trail.refresh(bearing, S.formatHour(hour));
+      return;
+    }
     const coord = value => (Math.round(value) < 0 ? "−" : "+") + String(Math.abs(Math.round(value))).padStart(3, "0");
     byId("map-x").textContent = coord(x);
     byId("map-z").textContent = coord(z);
     byId("map-alt").textContent = Math.round(y) + " m";
-    byId("compass-needle").setAttribute("transform", "rotate(" + bearing.degrees + " 26 26)");
-    byId("compass").setAttribute("aria-label", "Camera heading " + bearing.degrees + "° " + bearing.cardinal);
     if (camera.mode === "tour") {
       const covered = Math.round(panel.distance) + " / " + Math.round(panel.route.length) + " m";
       byId("live-label").textContent = (playing && !dialogOpen() ? "Tour · " : "Tour paused · ") + covered;
@@ -211,13 +356,23 @@
       progress.value = panel.distance / panel.route.length;
       progress.setAttribute("aria-valuetext", covered);
     } else if (camera.mode === "skiff") {
-      const depth = (layers.level - landscape.grid.surfaceAt(x, z)).toFixed(1);
+      const water = landscape.grid.waterAt ? landscape.grid.waterAt(x, z) : layers.level;
+      const depth = (water - landscape.grid.surfaceAt(x, z)).toFixed(1);
       const speed = Math.round(3.6 * camera.skiffSpeed) + " km/h";
-      byId("live-label").textContent = "Skiff · " + (camera.skiffLimit || speed) + " · " + depth + " m deep";
+      const limit = landscape.world.site?.real ? ({ "Water boundary": "水域邊界", "Draft limit": "水深不足", "Survey edge": "核心區邊界", "Braking": "煞停中" }[camera.skiffLimit] || camera.skiffLimit) : camera.skiffLimit;
+      byId("live-label").textContent = "Skiff · " + (limit || speed) + " · " + depth + " m deep";
+    } else if (camera.mode === "fly") {
+      const limits = { terrain: "山坡擋住咗 · 按 E 升高", brake: "煞停中 · 放開 X 繼續",
+        edge: "到咗地圖邊界 · 轉返入山海", ceiling: "到達飛行高度上限", floor: "已保持地面安全高度" };
+      byId("live-label").textContent = limits[camera.flightLimit] || "飛行 · " + Math.round(Math.hypot(...camera.velocity) * 3.6) + " km/h";
     }
+    if (userPaused) byId("live-label").textContent = "已暫停";
     probe.read(camera, landscape.grid, layers.water ? layers.level : null);
     relay.refresh(camera);
+    expedition.refresh(camera);
+    if (!userPaused && !dialogOpen() && !blurred) tutorial.update(camera);
     panel.refresh(camera, bearing.degrees);
+    updateSitePosition();
   }
   function updateFrameRate(dt) {
     if (dt <= 0) return;
@@ -244,19 +399,21 @@
     frame = previousTime = null;
     frames = sampleSeconds = fastSamples = 0;
     navigation.clear();
+    photo.cancel();
   }
   function queueWorld(request) {
     pending = request;
     study.setEnabled(false);
+    tutorial.setEnabled(false);
     byId("loading").hidden = false;
     byId("scene").setAttribute("aria-busy", "true");
     requestFrame();
   }
-  function generate(id) {
+  function generate(id, fieldGame = null) {
     if (!renderer) return;
     preset = id;
     seed.value = T.cleanSeed(seed.value);
-    queueWorld({ id, seed: seed.value, weathering: basin.weathering, reset: true });
+    queueWorld({ id, seed: seed.value, weathering: id === "eastdam" ? "fresh" : basin.weathering, reset: true, fieldGame });
   }
   function changeWeathering() {
     if (pending) pending.weathering = basin.weathering;
@@ -277,11 +434,12 @@
     uploadedSurface = surface;
   }
   function surveySurface(surface, keepCourse) {
-    layers.level = basin.level;
+    layers.level = surface.world.site?.real ? T.WATER : basin.level;
     const flood = art.floodMap(surface.contours, surface.grid, layers.level, surface.floodSheet);
     surface.floodSheet = flood.sheet;
-    basin.showFlood(flood);
+    if (!surface.world.site?.real) basin.showFlood(flood);
     panel.setSurface(surface.world, surface.grid, flood.sheet, layers.level, keepCourse);
+    expedition.configure(surface.world, surface.grid, layers.level, surface.weathering);
     updateMode();
     lastHud = -Infinity;
   }
@@ -301,6 +459,8 @@
     }
     if (next.reset) resetView();
     const style = landscape.world.style;
+    updateSiteContext();
+    if (next.reset && landscape.world.site?.real) holdMinute(990);
     byId("place-name").textContent = style.name;
     byId("region-name").textContent = style.region;
     for (const button of presets) button.setAttribute("aria-pressed", String(button.dataset.preset === next.id));
@@ -309,6 +469,11 @@
     if (next.reset) byId("announcement").textContent = style.name + " ready. Seed " + next.seed + ".";
     pending = null;
     study.setEnabled(true);
+    tutorial.setEnabled(true);
+    if (next.fieldGame) {
+      const game = next.fieldGame.mode === "locate" ? trail : photo;
+      game.begin(landscape.world.site, landscape.grid, next.fieldGame.level, next.seed);
+    }
     previousTime = null;
     frames = sampleSeconds = 0;
   }
@@ -317,22 +482,27 @@
     if (!renderer || document.hidden) return;
     try {
       const startRelay = relay.takeRequest();
+      const startExpedition = expedition.takeRequest();
       const board = pendingLaunch;
       if (pending) applyWorld();
       uploadSurface(landscape);
-      if (layers.level !== basin.level) surveySurface(landscape, true);
+      if (!landscape.world.site?.real && layers.level !== basin.level) surveySurface(landscape, true);
       if (board) changeMode("skiff");
-      if (startRelay) relay.begin();
+      if (startRelay) { tutorial.close(); expedition.stop(); setPaused(false); relay.begin(); }
+      if (startExpedition) { tutorial.close(); setPaused(false); expedition.begin(); }
       const dt = previousTime === null ? 0 : Math.max(0, (time - previousTime) / 1000);
       previousTime = time;
-      elapsed += dt;
-      hour = S.advanceClock(hour, dt, cycling);
-      W.advance(weather, dt);
-      if (camera.mode === "tour") followRoute(syncMotionClock ? 0 : dt);
+      const worldDt = userPaused ? 0 : dt;
+      elapsed += worldDt;
+      hour = S.advanceClock(hour, worldDt, cycling);
+      W.advance(weather, worldDt);
+      if (camera.mode === "tour") followRoute(syncMotionClock || blurred || userPaused ? 0 : dt);
       else {
         const run = relay.flight;
         const from = run && camera.position.slice(), passed = run?.splits.length;
-        const flightDt = dialogOpen() || (run && (blurred || syncMotionClock)) ? 0 : dt;
+        // Physics, checkpoint dwell and relay timing must consume the same time.
+        // Discard a stalled frame's excess rather than charge time with no movement.
+        const flightDt = dialogOpen() || blurred || syncMotionClock || userPaused ? 0 : Math.min(dt, S.MAX_FRAME_DT);
         const afloat = camera.mode === "skiff";
         S.stepCamera(camera, navigation.keys, flightDt, landscape.grid, layers.water, layers.level);
         if (afloat && camera.mode === "fly") {
@@ -344,15 +514,18 @@
           relay.advance(from, camera.position, flightDt);
           if (run.finished || run.splits.length !== passed) lastHud = -Infinity;
         }
+        expedition.step(camera, flightDt);
       }
       syncMotionClock = dialogOpen();
       layers.probe = probe.active;
       layers.chart = panel.chart;
-      layers.nextGate = relay.flight?.splits.length ?? 0;
+      layers.nextGate = expedition.active ? expedition.next : relay.flight?.splits.length ?? 0;
       renderer.setRunoff(landscape.grid, panel.runoffPoints);
-      renderer.setGates(relay.flight?.course.gates ?? null);
+      renderer.setGates(expedition.gates ?? relay.flight?.course.gates ?? null);
       renderer.setPassage(panel.passage);
       renderer.render(camera, hour, elapsed, layers, weather.weights);
+      if (camera.mode === "photo") photo.afterRender(camera, S.minuteOfDay(hour));
+      expedition.placeMarker(camera);
       if (!renderer.shadowsAvailable && !byId("shadows").disabled) {
         const toggle = byId("shadows");
         toggle.disabled = true;
@@ -378,7 +551,7 @@
   seed.addEventListener("input", limitInput);
   seed.addEventListener("compositionend", limitInput);
   byId("dice").addEventListener("click", () => {
-    const prefix = T.PRESETS[preset].seedPrefix + "-";
+    const prefix = (T.SITES[preset] || T.PRESETS[preset]).seedPrefix + "-";
     const roll = Math.floor(Math.random() * 1000000);
     const label = number => prefix + String(number).padStart(6, "0");
     seed.value = label(roll) === seed.value ? label((roll + 1) % 1000000) : label(roll);
@@ -392,6 +565,7 @@
 
   function pauseForDialog() {
     navigation.clear();
+    photo.cancel();
     syncMotionClock = true;
   }
   function showGuide() {
@@ -399,7 +573,7 @@
     guide.showModal();
     byId("guide-close").focus();
   }
-  window.addEventListener("blur", () => { blurred = true; });
+  window.addEventListener("blur", () => { blurred = true; photo.cancel(); });
   window.addEventListener("focus", () => { blurred = false; syncMotionClock = true; });
   byId("probe").addEventListener("click", () => { lastHud = -Infinity; });
   byId("guide-open").addEventListener("click", showGuide);
@@ -465,6 +639,11 @@
     study.setEnabled(false);
     probe.setEnabled(false);
     basin.setEnabled(false);
+    expedition.setEnabled(false);
+    photo.setEnabled(false);
+    trail.setEnabled(false);
+    tutorial.setEnabled(false);
+    byId("quick-relay").disabled = byId("quick-pause").disabled = byId("quick-reset").disabled = true;
     byId("scene-error").hidden = false;
     byId("error-title").textContent = title;
     byId("error-detail").textContent = detail;
@@ -487,8 +666,13 @@
       byId("shadows-unavailable").hidden = true;
       study.setEnabled(!!landscape && !pending);
       panel.setEnabled(true);
-      probe.setEnabled(true);
-      basin.setEnabled(true);
+      probe.setEnabled(camera?.mode !== "photo" && camera?.mode !== "locate");
+      basin.setEnabled(!landscape?.world.site?.real);
+      expedition.setEnabled(true);
+      photo.setEnabled(true);
+      trail.setEnabled(true);
+      tutorial.setEnabled(!!landscape && !pending);
+      byId("quick-relay").disabled = byId("quick-pause").disabled = byId("quick-reset").disabled = false;
       byId("scene-error").hidden = true;
       byId("live-label").textContent = "Live view";
       byId("fps").textContent = "— fps";

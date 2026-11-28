@@ -74,7 +74,7 @@ test('a booth guest can pick the radio at a real projected pixel and photograph 
   const p=openPage({reduced:true,rasterPick:true,compact:true});
   p.doc.rect.width=324; p.doc.rect.height=450; p.$('stage').resize();
   key(p,'v'); key(p,'w'); p.win.tick();
-  const {left,top,width,height}=p.doc.rect, note=world.notes.at(-1);
+  const {left,top,width,height}=p.doc.rect, note=world.notes.find(n=>n.id===8);
   const expected=seating.camera(seating.sit('booth'),width,height).matrix;
   const point=M.project(note.closeup.center,expected,width,height);
   tap(p,left+point.x,top+point.y);

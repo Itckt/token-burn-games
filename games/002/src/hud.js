@@ -2,6 +2,12 @@
   "use strict";
   const {game:{RULES,TEAMS,MODES}, deck:Deck, signal:Signal, supply:Supply, freight:Freight, hudArt:{paintIcon,Radar}} = Slipwake;
   const byId = id => document.getElementById(id);
+  const localModes = {
+    skirmish:{brief:"先攞 12 次擊倒就贏。新手可以先試呢個模式。",objective:"你係青綠隊。利用貨櫃掩護，擊倒對手攞分。"},
+    relay:{brief:"搶金色核心，送入場地右面閘口 3 次。Q 傳波，攞住核心時不能衝刺。",objective:"青綠隊向場地右面攻。搬運核心，或掩護持球隊友。"},
+    signal:{brief:"企入發光圓圈，清走對手。每秒攞 1 分，先攞 30 分就贏。",objective:"搶發光訊號圈；18 秒轉站，有敵人就唔計分。"},
+    freight:{brief:"企近飯盒車推去場地右面，先送到 2 車就贏。有對手喺圈內會停車。",objective:"幫手推飯盒車向場地右面行；清走圈內對手先郁得。"}
+  };
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -58,6 +64,9 @@
   class Hud {
     constructor() {
       const ids = ["game","score0","score1","clock","health","hp-fill","hp-current","dash-card","pulse-card",
+        "objective-hint","mode-description","practice-start","coach","coach-title","coach-text","coach-step","coach-bind",
+        "coach-fill","coach-progress","coach-next","coach-skip","coach-exit","practice-target","chain","chain-value",
+        "combat-feedback","damage-flash","health-warning","motion","round-pressure",
         "score-target","mode-name","round-brief","deployment","edit-deck","relay-status","rally-state","focus-state",
         "crew-sheet","supply-status","supply-site","supply-state","vane","vane-state","freight-status","freight-pin","freight-state",
         ...Object.keys(MODES).map(mode=>"pick-"+mode),"signal-status","signal-site","signal-clock","signal-state","signal-fill",
@@ -79,14 +88,20 @@
       this.rallyFeedback = null;
       this.lastSupply = null;
       this.hit = null;
+      this.incoming = null;
+      this.notice = null;
+      this.chainReward = null;
       this.radarTime = -Infinity;
       ui.feed.replaceChildren();
       ui["damage-numbers"].replaceChildren();
       ui.hitmark.hidden = true;
+      ui["damage-flash"].hidden = ui["combat-feedback"].hidden = ui["health-warning"].hidden = true;
       ui.announcer.textContent = "";
       label(ui["score-target"],"FIRST TO " + match.target);
       const mode = MODES[match.mode];
       label(ui["mode-name"],mode.name);
+      label(ui["objective-hint"],localModes[match.mode].objective);
+      label(ui["mode-description"],localModes[match.mode].brief);
       label(ui["round-brief"],"First to " + match.target + " " + mode.units[match.target===1 ? 0 : 1]);
       for (const key of Object.keys(MODES)) ui["pick-"+key].setAttribute("aria-pressed",String(key===match.mode));
       this.deck.update(match);
@@ -142,6 +157,16 @@
       switch (e.type) {
         case "hit":
           if (e.source === 0 || e.victim === 0) this.combatNumber(e);
+          if (e.victim===0) this.incoming=e;
+          break;
+        case "chainProgress": {
+          const action = {assist:"助攻",return:"回彈",pass:"傳球"}[e.action];
+          this.feedback(match,action + "成功 · 碼頭連攜 " + e.progress + " / " + e.goal);
+          break;
+        }
+        case "chainReward":
+          this.chainReward = e;
+          this.feedback(match,e.atCap ? "連攜完成！能量已滿，維持 6 點。" : "連攜完成！+1 戰術能量");
           break;
         case "repair":
           this.deck.feedback = null;
@@ -227,10 +252,43 @@
     sound(enabled) {
       this.buttonIcon(this.ui.audio, enabled ? "sound" : "muted", (enabled ? "Mute" : "Enable") + " sound (M)", enabled);
     }
+    feedback(match,text) {
+      this.notice = {text,time:match.elapsed};
+      this.ui.announcer.textContent = text;
+    }
+    motion(reduced) {
+      this.ui.motion.setAttribute("aria-pressed",String(reduced));
+      this.ui.motion.title = reduced ? "減少動態已開啟；點擊還原" : "減少水面、角色浮動及介面動態";
+      this.ui.game.classList.toggle("reduced-motion",reduced);
+    }
+    practice(coach,match,view) {
+      const ui = this.ui;
+      if (coach?.finished) coach=null;
+      ui.coach.hidden = !coach;
+      ui.game.classList.toggle("practising",Boolean(coach));
+      if (!coach) { ui["practice-target"].hidden=true; return; }
+      const step = coach.lesson;
+      label(ui["coach-step"],"碼頭熱身 " + (coach.index+1) + " / " + Slipwake.tutorial.steps.length);
+      label(ui["coach-title"],step.title);
+      label(ui["coach-text"],step.text);
+      label(ui["coach-bind"],step.bind);
+      label(ui["coach-progress"],coach.progressText(match));
+      ui["coach-fill"].style.transform = "scaleX(" + ((coach.index+(coach.done ? 1 : 0))/Slipwake.tutorial.steps.length) + ")";
+      ui["coach-next"].disabled = !coach.done;
+      label(ui["coach-next"],coach.index===Slipwake.tutorial.steps.length-1 ? "完成熱身 ✓" : "下一步 →");
+      ui.coach.classList.toggle("complete",coach.done);
+      const target = match.actors[3];
+      ui["practice-target"].hidden = !target.hp;
+      if (target.hp) {
+        const p = view.locate(target.x,2.7,target.z);
+        ui["practice-target"].style.transform = "translate(" + Math.round(p.x) + "px," + Math.round(p.y-8) + "px) translateX(-50%)";
+      }
+    }
     abilities(match,player) {
       const ui = this.ui, carrying = match.relay?.carrier === player.id;
       label(this.dashText,carrying ? "CORE" : cooldownText(player.dashCd));
       ui["dash-card"].classList.toggle("carrying",carrying);
+      ui["dash-card"].disabled = ui["pulse-card"].disabled = match.phase!=="playing" || !player.hp;
       label(this.pulseText,cooldownText(player.pulseCd));
       let vane = "Ready";
       if (!player.hp) vane = "Down";
@@ -244,8 +302,21 @@
     }
     update(match, view) {
       const ui = this.ui, player = match.actors[0], now = match.elapsed;
-      label(ui.clock, clockText(match.remaining));
+      label(ui.clock, match.practice ? "熱身" : clockText(match.remaining));
+      if (match.practice) label(ui["score-target"],"安全練習");
       for (let team=0; team<2; team++) label(ui["score"+team], String(match.scores[team]).padStart(2,"0"));
+      const live=match.phase==="playing" && !match.practice, lastSeconds=live && match.remaining<=15;
+      const [ours,theirs]=match.scores, matchPoint=Math.max(ours,theirs)===match.target-1 && match.target>1;
+      const pressure=ui["round-pressure"];
+      pressure.hidden=!live || (!matchPoint && !lastSeconds);
+      if (!pressure.hidden) {
+        let call;
+        if (matchPoint) call=ours===theirs ? "決勝分 / Next point wins" : ours>theirs ? "我隊決勝分 / Our match point" : "對手決勝分 / Rival match point";
+        else call=ours===theirs ? "平手 · Break the tie" : ours>theirs ? "領先 · Hold the lead" : "落後 · Chase the lead";
+        label(pressure,call);
+        pressure.dataset.team=ours===theirs ? "tie" : ours>theirs ? "ally" : "rival";
+      }
+      ui.clock.classList.toggle("last-seconds",lastSeconds);
       label(ui["hp-current"], String(player.hp));
       ui["hp-fill"].style.transform = "scaleX(" + player.hp/RULES.hp + ")";
       if (ui.health.getAttribute("aria-valuenow") !== String(player.hp)) ui.health.setAttribute("aria-valuenow", String(player.hp));
@@ -253,6 +324,16 @@
       ui.deploy.hidden = match.phase !== "ready";
       ui.deployment.hidden = ui.deploy.hidden;
       this.deck.update(match);
+      const chain = match.chain;
+      label(ui["chain-value"],chain.progress + " / " + chain.goal);
+      ui.chain.querySelectorAll("i").forEach((pip,index)=>pip.classList.toggle("filled",index<chain.progress));
+      ui.chain.setAttribute("aria-label","碼頭連攜 " + chain.progress + " / " + chain.goal + "；已完成 " + chain.rewards + " 次");
+      ui.chain.classList.toggle("rewarded",Boolean(this.chainReward && now-this.chainReward.time<1.5));
+      ui["combat-feedback"].hidden = !this.notice || now-this.notice.time>2.2;
+      if (!ui["combat-feedback"].hidden) label(ui["combat-feedback"],this.notice.text);
+      ui["damage-flash"].hidden = match.practice || !this.incoming || now-this.incoming.time>0.20 || !player.hp;
+      ui["health-warning"].hidden = match.practice || player.hp>30 || !player.hp || match.phase!=="playing";
+      ui.game.classList.toggle("low-health",!match.practice && player.hp>0 && player.hp<=30);
       const rallyText = match.rally ? "Rally · " + Math.ceil(match.rally.remaining-1e-8) + " s" : "Rally crew";
       label(ui["rally-state"],this.rallyFeedback && now-this.rallyFeedback.time < 1.8 ? this.rallyFeedback.reason : rallyText);
       label(ui["focus-state"],match.focus ? "Focus · " + Math.ceil(match.focus.until-now-1e-8) + " s" : "Focus fire");

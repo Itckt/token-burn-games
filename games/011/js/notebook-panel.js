@@ -21,7 +21,7 @@
         if (record) {
           const pose = notebook.pose(record);
           samples[slot] = field.sample(pose, record);
-          site = ui.stationLabel(samples[slot]) + "\nSignal " + pose.signal + " · T+ " + ui.clock(pose.time);
+          site = ui.stationLabel(samples[slot]) + "\n模擬強度 " + pose.signal + " · T+ " + ui.clock(pose.time);
         }
         get("site-" + slot).textContent = site;
       }
@@ -38,8 +38,8 @@
     function save(slot, record) {
       const persisted = book.write(slot, record);
       show();
-      const action = record ? " captured" : " cleared";
-      status.textContent = slot + action + (persisted ? " in this browser." : " for this page. Browser storage is unavailable.");
+      const action = record ? " 已保存" : " 已清除";
+      status.textContent = slot + action + (persisted ? "，已更新此瀏覽器嘅記錄。" : "，只限今次開啟。瀏覽器未能儲存記錄。");
     }
     for (const button of captures) listen(button, "click", () => save(button.dataset.capture, capture()));
     for (const button of all("[data-clear]")) listen(button, "click", () => {
@@ -51,11 +51,11 @@
       const slot = button.dataset.recall, record = book.entries[slot];
       if (!record) return;
       inspect(notebook.pose(record), { x: record.x, z: record.z });
-      status.textContent = "Inspecting observation " + slot + ".";
+      status.textContent = "正查看觀測記錄 " + slot + "。";
       get("probe-toggle").focus();
     });
     show();
-    if (book.entries.A || book.entries.B) status.textContent = "Saved observations loaded.";
+    if (book.entries.A || book.entries.B) status.textContent = "已載入之前保存嘅觀測記錄。";
   }
   if (common) module.exports = { mount };
   else (root.Isobar ||= {}).notebookPanel = { mount };

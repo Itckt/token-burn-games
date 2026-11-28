@@ -1,13 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hant-HK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#101412">
-  <title>Typhoon visualizer · Isobar Storm Lab</title>
+  <meta name="theme-color" content="#101c1e">
+  <title>等壓線・九龍風場｜Isobar Storm Lab</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="play.css">
+  <link rel="stylesheet" href="reality.css">
+  <link rel="stylesheet" href="harbour.css">
   <script defer src="js/math.js"></script>
   <script defer src="js/lighting.js"></script>
   <script defer src="js/storm.js"></script>
@@ -31,19 +34,32 @@
   <script defer src="js/station-panel.js"></script>
   <script defer src="js/section-panel.js"></script>
   <script defer src="js/notebook-panel.js"></script>
+  <script defer src="js/challenges.js"></script>
+  <script defer src="js/play-panel.js"></script>
+  <script defer src="js/geography.js"></script>
+  <script defer src="js/history.js"></script>
+  <script defer src="js/harbour-world.js"></script>
+  <script defer src="js/harbour-voyage.js"></script>
+  <script defer src="js/harbour-mesh.js"></script>
+  <script defer src="js/harbour-view.js"></script>
+  <script defer src="js/harbour-chart.js"></script>
+  <script defer src="js/harbour-panel.js"></script>
+  <script defer src="js/reality-map.js"></script>
+  <script defer src="js/reality-panel.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="shell masthead-inner">
-      <div class="brand" aria-label="Isobar Storm Lab">
+      <div class="brand" aria-label="等壓線 Isobar Storm Lab">
         <canvas class="brand-mark" data-icon="isobar" aria-hidden="true"></canvas>
-        <span class="brand-name">Isobar</span><span class="brand-divider"></span><span class="brand-lab">Storm lab</span>
+        <span class="brand-name">等壓線</span><span class="brand-divider"></span><span class="brand-lab">ISOBAR · HK</span>
       </div>
       <div class="header-actions">
-        <span class="system-state" id="system-state" role="status"><i class="status-dot"></i><span id="status-text">Initializing</span></span>
-        <button class="help-button" id="help-open" type="button" aria-label="Show controls" title="Show controls (?)">
-          <canvas data-icon="keyboard" aria-hidden="true"></canvas><span>Controls</span>
+        <span class="system-state" id="system-state" role="status"><i class="status-dot"></i><span id="status-text">啟動中</span></span>
+        <button class="tutorial-button" id="tutorial-open" type="button">新手教學</button>
+        <button class="help-button" id="help-open" type="button" aria-label="操作說明" title="操作說明 (?)">
+          <canvas data-icon="keyboard" aria-hidden="true"></canvas><span>操作說明</span>
         </button>
       </div>
     </div>
@@ -52,215 +68,326 @@
   <main class="shell">
     <div class="intro">
       <div>
-        <h1>Typhoon visualizer</h1>
-        <p>Raise the warning signal to see the cloud bands tighten and the rainfall build.</p>
+        <span class="intro-kicker">HONG KONG / STORM LAB 11</span>
+        <h1>九龍風場<span class="title-dot">。</span></h1>
+        <p>揸測候艇沿尖沙咀海旁收集讀數，再入天文台檔案重看山竹掠過香港嘅一日。</p>
+        <span class="model-badge"><i></i>真實地理・山竹檔案｜3D 風場為教學模型</span>
       </div>
       <div class="station">
-        <span class="station-name"><canvas data-icon="pin" aria-hidden="true"></canvas>Kowloon Tong, HK</span>
-        <span class="coordinates">22.34° N &nbsp; 114.18° E</span>
+        <svg class="district-skyline" viewBox="0 0 260 64" aria-hidden="true"><path class="ridge" d="M0 45 L28 36 L41 29 L59 35 L77 20 L91 25 L104 10 L113 14 L124 28 L142 31 L160 42 L176 36 L196 44 L219 34 L239 43 L260 47"></path><path class="city" d="M0 63 V52 H19 V40 H30 V63 H41 V46 H48 V33 H58 V46 H65 V63 H82 V43 H92 V28 H96 V22 H100 V28 H104 V43 H113 V63 H127 V49 H144 V63 H155 V37 H164 V32 H174 V37 H183 V63 H194 V46 H201 V42 H213 V46 H221 V63 H237 V50 H247 V63 Z"></path><path class="windows" d="M23 46 H27 M23 51 H27 M51 40 H55 M51 47 H55 M95 36 H101 M95 43 H101 M95 50 H101 M160 44 H178 M160 50 H178 M204 50 H210"></path></svg>
+        <span class="station-name"><canvas data-icon="pin" aria-hidden="true"></canvas>香港・維多利亞港</span>
+        <span class="coordinates">REAL GEOGRAPHY / 2018 ARCHIVE</span>
       </div>
     </div>
+
+    <section id="play-panel" class="play-panel" aria-label="觀測員任務">
+      <div id="play-menu" class="play-menu">
+        <div class="play-menu-copy"><span class="play-kicker">今日當值 / FIELD MISSIONS</span><h2>唔止睇風，親手搵答案。</h2><p id="play-menu-status">先玩觀測任務，再挑戰 60 秒追雨。</p></div>
+        <button id="harbour-open" class="mission-card harbour-card" type="button"><span class="mission-index">海上航測 / HARBOUR SOUNDINGS</span><strong>維港測候艇 <span aria-hidden="true">↗</span></strong><span>由天星碼頭駛到藝術館，沿岸收齊三個浮標讀數。</span><small>實景 3D · 自由練習或 90 秒當值</small></button>
+        <button id="play-training" class="mission-card training-card" type="button"><span class="mission-index">01 / 入門</span><strong>九龍塘見習觀測員 <span aria-hidden="true">↗</span></strong><span>風眼 → 眼壁 → 雨帶</span><small>三關實測 · 唔限時 · 可以重試</small></button>
+        <button id="play-rain" class="mission-card rain-card" type="button"><span class="mission-index">02 / 挑戰</span><strong>維港追雨挑戰 <span aria-hidden="true">↗</span></strong><span>三張雷達圖，捉緊最強雨勢。</span><small>60 秒 · 三個測站 · 最高 300 分</small></button>
+      </div>
+      <div id="play-session" class="play-session" hidden>
+        <div class="play-session-top"><span id="play-mode" class="play-kicker"></span><span id="play-round"></span><span class="play-score">得分 <strong id="play-score"></strong></span><span id="play-time" class="play-time" role="timer" aria-live="off"></span></div>
+        <div class="play-task"><h2 id="play-title"></h2><p id="play-goal"></p></div>
+        <div id="play-progress" class="play-progress" role="progressbar" aria-label="已完成關數" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><span data-progress-step="0">01</span><span data-progress-step="1">02</span><span data-progress-step="2">03</span></div>
+        <p id="play-feedback" class="play-feedback" role="status" aria-live="polite"></p>
+        <p id="play-sample" class="play-sample"></p>
+        <div class="play-actions"><button id="play-submit" class="play-primary" type="button">確認讀數</button><button id="play-next" class="play-primary" type="button" hidden>下一關 →</button><button id="play-retry" class="play-primary" type="button" hidden>再玩一次</button><button id="play-pause" type="button" aria-pressed="false" hidden>暫停計時</button><button id="play-hint-toggle" type="button" aria-controls="play-hint" aria-expanded="false">俾個提示</button><button id="play-exit" class="play-quiet" type="button">返回自由探索</button></div>
+        <p id="play-hint" class="play-hint" hidden></p>
+        <div id="play-results" class="play-results" hidden><p id="play-result-0"></p><p id="play-result-1"></p><p id="play-result-2"></p></div>
+        <p id="play-timer-note" class="play-timer-note"></p>
+      </div>
+      <p id="play-best" class="play-best"></p>
+    </section>
+
+    <nav class="reality-mode-strip" aria-label="選擇觀測體驗">
+      <div class="reality-mode-switch" role="group" aria-label="實景檔案或教學風場">
+        <button id="reality-open" type="button" aria-pressed="false" aria-controls="reality-scene"><span>香港實景檔案</span><small>HONG KONG ATLAS</small></button>
+        <button id="reality-close" type="button" aria-pressed="true"><span>原有 3D 風場</span><small>SIMULATION LAB</small></button>
+      </div>
+      <p id="reality-mode-note">真實街道、地標同歷史氣象資料，隨時切換探索。</p>
+    </nav>
 
     <div class="workspace">
       <section class="viewport panel" id="viewport" aria-labelledby="viewport-title">
         <div class="stage" id="stage">
-          <canvas class="storm-canvas" id="storm-canvas" tabindex="0" aria-label="Three-dimensional typhoon. Drag to orbit and scroll to zoom. Keyboard controls are available in the Controls menu."></canvas>
+          <section id="reality-scene" class="reality-scene" aria-label="香港實景地圖及山竹歷史檔案" hidden>
+            <canvas id="reality-canvas" class="reality-canvas" tabindex="0" aria-label="香港地理圖。拖動平移，滾輪或縮放按鈕調整範圍，點選地點查看資料；亦可用下方測站按鈕選擇。"></canvas>
+            <div class="reality-map-header">
+              <div class="reality-map-sign"><span id="reality-map-title">尖沙咀街區</span><small id="reality-map-subtitle">TSIM SHA TSUI</small></div>
+              <div class="reality-view-switch" role="group" aria-label="地圖範圍">
+                <button id="reality-region" type="button" aria-pressed="false">華南路徑</button>
+                <button id="reality-local" type="button" aria-pressed="false">香港觀測站</button>
+                <button id="reality-city" type="button" aria-pressed="true">尖沙咀街區</button>
+              </div>
+            </div>
+            <div class="reality-map-controls" role="group" aria-label="地圖縮放及檢視">
+              <button id="reality-zoom-in" type="button" aria-label="放大地圖" title="放大地圖"><span aria-hidden="true">＋</span></button>
+              <button id="reality-zoom-out" type="button" aria-label="縮小地圖" title="縮小地圖"><span aria-hidden="true">−</span></button>
+              <button id="reality-reset" type="button" aria-label="重設地圖範圍" title="重設範圍"><span aria-hidden="true">↺</span></button>
+              <button id="reality-fullscreen" type="button" aria-label="放大實景地圖畫面" aria-pressed="false" title="放大畫面"><span aria-hidden="true">⛶</span></button>
+            </div>
+            <div class="reality-map-reading"><span class="reality-north" aria-label="北向上"><span aria-hidden="true">N ↑</span></span><span id="reality-scale" class="reality-scale">比例尺</span></div>
+            <div class="reality-map-credit"><span>地圖簡化示意</span><a id="reality-attribution" href="https://portal.csdi.gov.hk/csdi-webpage/metadata/landsd_rcd_1637310758814_80061/html" target="_blank" rel="noopener noreferrer">© 香港特別行政區政府 · CSDI</a><span id="reality-coast-credit">區域底圖 Natural Earth</span></div>
+          </section>
+
+          <canvas class="storm-canvas" id="storm-canvas" tabindex="0" aria-label="三維颱風。拖動畫面轉動視角，滾輪縮放。可喺操作說明查看鍵盤快捷鍵。 Drag to orbit."></canvas>
           <div class="stage-shade"></div>
           <div class="stage-toolbar">
-            <h2 id="viewport-title" class="visually-hidden">Storm viewport</h2>
-            <div class="imagery-switch" role="group" aria-label="Storm imagery">
-              <button type="button" data-imagery="cloud" aria-pressed="true"><canvas data-icon="cloud" aria-hidden="true"></canvas>Cloud view</button>
-              <button type="button" data-imagery="radar" aria-pressed="false" aria-controls="radar-products"><canvas data-icon="radar" aria-hidden="true"></canvas>Radar</button>
-              <button type="button" data-imagery="wind" aria-pressed="false"><canvas data-icon="flow" aria-hidden="true"></canvas>Wind field</button>
-              <button type="button" data-imagery="pressure" aria-pressed="false" title="Pressure relief (I)"><canvas data-icon="relief" aria-hidden="true"></canvas>Pressure</button>
+            <h2 id="viewport-title" class="visually-hidden">颱風觀測畫面</h2>
+            <div class="imagery-switch" role="group" aria-label="觀測圖層">
+              <button type="button" data-imagery="cloud" aria-pressed="true"><canvas data-icon="cloud" aria-hidden="true"></canvas>雲圖</button>
+              <button type="button" data-imagery="radar" aria-pressed="false" aria-controls="radar-products"><canvas data-icon="radar" aria-hidden="true"></canvas>雷達</button>
+              <button type="button" data-imagery="wind" aria-pressed="false"><canvas data-icon="flow" aria-hidden="true"></canvas>風場</button>
+              <button type="button" data-imagery="pressure" aria-pressed="false" title="氣壓地形 (I)"><canvas data-icon="relief" aria-hidden="true"></canvas>氣壓</button>
             </div>
             <div class="stage-actions">
-              <button class="stage-button probe-button" id="probe-toggle" type="button" aria-label="Surface probe" aria-pressed="false" aria-controls="probe-tray" title="Surface probe (P)">
-                <canvas data-icon="pin" aria-hidden="true"></canvas><span>Probe</span>
+              <button class="stage-button probe-button" id="probe-toggle" type="button" aria-label="地面探針" aria-pressed="false" aria-controls="probe-tray" title="地面探針 (P)">
+                <canvas data-icon="pin" aria-hidden="true"></canvas><span>探針</span>
               </button>
-              <button class="square stage-button" id="pause" type="button" aria-label="Pause simulation" title="Pause simulation (Space)">
+              <button class="square stage-button" id="pause" type="button" aria-label="暫停模擬" title="暫停模擬 (Space)">
                 <canvas data-icon="pause" aria-hidden="true"></canvas>
               </button>
-              <button class="square stage-button" id="expand" type="button" aria-label="Expand viewport" aria-pressed="false" title="Expand viewport (F)">
+              <button class="square stage-button" id="expand" type="button" aria-label="放大畫面" aria-pressed="false" title="放大畫面 (F)">
                 <canvas data-icon="expand" aria-hidden="true"></canvas>
               </button>
             </div>
           </div>
           <div class="map-markers" aria-hidden="true">
-            <div class="eye-marker" id="eye-marker"><i></i><span>Eye</span></div>
-            <div class="probe-marker" id="probe-marker" hidden><i></i><span>Probe</span></div>
+            <div class="eye-marker" id="eye-marker"><i></i><span>風眼</span></div>
+            <div class="probe-marker" id="probe-marker" hidden><i></i><span>探針</span></div>
             <span class="compare-caption" id="compare-map-name" hidden></span>
           </div>
           <div class="cloud-markers" id="cloud-markers" aria-hidden="true" hidden>
-            <div class="eye-marker" id="cloud-eye"><i></i><span>Eye</span></div>
-            <div class="probe-marker" id="cloud-probe" hidden><i></i><span>Probe</span></div>
-            <span class="compare-caption">Cloud view</span>
+            <div class="eye-marker" id="cloud-eye"><i></i><span>風眼</span></div>
+            <div class="probe-marker" id="cloud-probe" hidden><i></i><span>探針</span></div>
+            <span class="compare-caption">雲圖</span>
           </div>
           <div class="compare-divider" id="compare-divider" hidden>
-            <input id="compare-position" type="range" min="0" max="100" step="1" value="50" aria-label="Cloud share of the comparison" title="Drag to compare clouds and the map">
+            <input id="compare-position" type="range" min="0" max="100" step="1" value="50" aria-label="比較畫面中雲圖嘅比例" title="拖動分界比較雲圖同風場">
             <span class="compare-grip" aria-hidden="true">‹ ›</span>
           </div>
           <div class="stage-bottom">
-            <canvas class="compass" id="compass" aria-label="North indicator"></canvas>
-            <span class="model-time" title="Elapsed simulation time"><canvas data-icon="clock" aria-hidden="true"></canvas><span id="model-time">T+ 00:00</span></span>
+            <canvas class="compass" id="compass" aria-label="北方指示"></canvas>
+            <span class="model-time" title="模擬經過時間"><canvas data-icon="clock" aria-hidden="true"></canvas><span id="model-time">T+ 00:00</span></span>
           </div>
+          <div id="play-pause-cover" class="play-pause-cover" hidden><span class="play-kicker">觀測暫停 / PAUSED</span><strong>停一停，唔使急。</strong><p>計時同測點已鎖定，準備好先繼續。</p><button id="play-pause-resume" type="button">繼續追雨 →</button></div>
           <div class="graphics-message" id="graphics-message" role="alert" hidden>
             <div class="message-icon"><canvas data-icon="focus" aria-hidden="true"></canvas></div>
             <h3 id="graphics-title"></h3><p id="graphics-detail"></p>
           </div>
-          <noscript><div class="noscript">Enable JavaScript to run the 3D storm simulation.</div></noscript>
+          <noscript><div class="noscript">請開啟 JavaScript，即可運行三維颱風模擬。</div></noscript>
         </div>
-        <div class="radar-products" id="radar-products" hidden>
-          <div class="product-switch" role="group" aria-label="Radar product">
-            <button type="button" data-product="radar" aria-pressed="true">Rain rate</button>
-            <button type="button" data-product="doppler" aria-pressed="false">Doppler wind</button>
+        <section id="reality-panel" class="reality-panel" aria-labelledby="reality-panel-title" hidden>
+          <div class="reality-archive-heading">
+            <div><span class="reality-eyebrow">MANGKHUT / 歷史檔案</span><h2 id="reality-panel-title">山竹掠過香港嘅一日</h2></div>
+            <div class="reality-archive-date"><time id="reality-date" datetime="2018-09-16">2018 年 9 月 16 日</time><span>全部時間為香港時間 HKT（UTC+8）</span></div>
           </div>
-          <div class="radar-sites" id="radar-sites" role="group" aria-label="Radar antenna site" hidden>
-            <span>Radar site</span><button type="button" data-site="campus" aria-pressed="true">Campus roof</button>
-            <button type="button" data-site="pier" aria-pressed="false">Ferry pier</button>
-            <button type="button" id="radar-place" title="Place the antenna at the open probe">Use probe</button>
+          <div class="reality-time-heading"><label for="reality-time">拖動時間軸，對照風球同風暴位置</label><output id="reality-time-label" for="reality-time">13:00 HKT</output></div>
+          <input id="reality-time" type="range" min="0" max="1440" step="1" value="780" aria-valuetext="2018 年 9 月 16 日 13:00 香港時間">
+          <div class="reality-event-jumps" role="group" aria-label="跳到山竹重要時刻">
+            <button type="button" data-history-minute="70"><span>01:10</span>八號東北</button>
+            <button type="button" data-history-minute="460"><span>07:40</span>九號</button>
+            <button type="button" data-history-minute="580"><span>09:40</span>十號</button>
+            <button type="button" data-history-minute="780"><span>約 13:00</span>最接近香港</button>
+            <button type="button" data-history-minute="1180"><span>19:40</span>八號東南</button>
+          </div>
+          <div class="reality-situation">
+            <div><span class="reality-data-label">當時生效信號</span><strong id="reality-signal">十號颶風信號</strong></div>
+            <p id="reality-track">約 13:00 最接近香港，位於香港之南南西約 100 公里。</p>
+            <p id="reality-weather">以下係歷史測站紀錄，唔係即時天氣；地圖動畫只作位置及時間示意。</p>
+          </div>
+          <p id="reality-legend" class="reality-legend">拖動平移 · 滾輪縮放 · 點選地點睇資料</p>
+          <div class="reality-reading-grid">
+            <section class="reality-place-card" aria-labelledby="reality-place">
+              <div class="reality-card-heading"><span class="reality-eyebrow">01 / 地點與紀錄</span><span class="reality-reference-tag">官方資料參考</span></div>
+              <div class="reality-site-choices" role="group" aria-label="選擇歷史觀測站">
+                <button type="button" data-real-site="hko" aria-pressed="true">香港天文台</button>
+                <button type="button" data-real-site="waglan" aria-pressed="false">橫瀾島</button>
+                <button type="button" data-real-site="quarry-bay" aria-pressed="false">鰂魚涌</button>
+                <button type="button" data-real-site="tai-po-kau" aria-pressed="false">大埔滘</button>
+              </div>
+              <h3 id="reality-place">香港天文台</h3><p id="reality-coordinates" class="reality-coordinate-label"></p>
+              <div id="reality-detail" class="reality-detail">點地圖上嘅地標，或者揀一個觀測站，睇真實位置同紀錄。</div>
+              <p id="reality-observation" class="reality-observation">數字只屬指定觀測站及記錄時刻，唔代表全港。</p>
+              <button id="reality-jump" class="reality-outline-button" type="button" disabled>跳到紀錄時刻 <span aria-hidden="true">→</span></button>
+            </section>
+            <section class="reality-mission-card" aria-labelledby="reality-mission-title">
+              <div class="reality-card-heading"><span class="reality-eyebrow">02 / 用資料解任務</span><span id="reality-score" class="reality-score">0 分</span></div>
+              <h3 id="reality-mission-title" tabindex="-1">歷史資料挑戰</h3>
+              <p id="reality-mission-goal">用時間軸同測站紀錄，解開山竹觀測任務。</p>
+              <p id="reality-feedback" class="reality-feedback" role="status" aria-live="polite"></p>
+              <div class="reality-mission-actions"><button id="reality-mission-start" class="reality-primary-button" type="button">開始歷史任務 <span aria-hidden="true">→</span></button><button id="reality-submit" class="reality-primary-button" type="button" disabled>提交答案</button><button id="reality-next" class="reality-outline-button" type="button" hidden>下一題 →</button></div>
+              <p class="reality-mission-note">用真實資料作答。觀測值、官方路徑同視覺插值會分開標示。</p>
+            </section>
+          </div>
+          <details id="reality-sources" class="reality-sources">
+            <summary>資料來源、地圖時間同讀數限制</summary>
+            <div class="reality-source-grid">
+              <div><h3>真實地理底圖</h3><p>道路／地名資料來自香港特別行政區政府地政總署 CSDI，經裁切及簡化後離線顯示。底圖反映所下載版本，唔係重建 2018 年所有街道及建築。</p><a href="https://portal.csdi.gov.hk/csdi-webpage/metadata/landsd_rcd_1637310758814_80061/html" target="_blank" rel="noopener noreferrer">地政總署道路中心線資料</a><a href="https://static.csdi.gov.hk/csdi-webpage/doc/TNC" target="_blank" rel="noopener noreferrer">CSDI 使用條款</a></div>
+              <div><h3>山竹歷史氣象資料</h3><p>香港天文台 2018 年山竹報告、警告時間及測站資料。路徑點之間嘅移動係視覺插值；歷史紀錄唔係即時預報，亦唔代表未列出位置嘅實測情況。</p><a href="https://www.hko.gov.hk/en/publica/tc/tc2018/section3_5rpt.html" target="_blank" rel="noopener noreferrer">香港天文台：山竹報告</a><a href="https://www.hko.gov.hk/en/publica/tc/tc2018/table43.html" target="_blank" rel="noopener noreferrer">山竹警告信號時間表</a><a href="https://www.hko.gov.hk/en/publica/tc/tc2018/table351.html" target="_blank" rel="noopener noreferrer">風速測站紀錄</a><a href="https://www.hko.gov.hk/en/publica/tc/tc2018/table355.html" target="_blank" rel="noopener noreferrer">潮位及風暴潮紀錄</a></div>
+            </div>
+            <p class="reality-source-note">地標圖形係原創簡化繪圖；讀數請連同站名、量度類型及記錄時間一齊理解。原有 3D 風場及遊戲 1–10 強度仍然係教學模型，唔係香港官方風球系統。</p>
+          </details>
+        </section>
+        <div class="radar-products" id="radar-products" hidden>
+          <div class="product-switch" role="group" aria-label="雷達種類">
+            <button type="button" data-product="radar" aria-pressed="true">雨量</button>
+            <button type="button" class="advanced-instrument" data-product="doppler" aria-pressed="false">多普勒風速</button>
+          </div>
+          <div class="radar-sites advanced-instrument" id="radar-sites" role="group" aria-label="雷達天線位置" hidden>
+            <span>天線位置</span><button type="button" data-site="campus" aria-pressed="true">校園天台</button>
+            <button type="button" data-site="pier" aria-pressed="false">維港碼頭</button>
+            <button type="button" id="radar-place" title="將天線放喺目前探針位置">用探針位置</button>
             <span id="radar-coordinates" role="status"></span>
           </div>
         </div>
         <div class="radar-key" id="radar-key" hidden>
-          <span>Rain <b>mm/h</b></span>
-          <div class="radar-swatches" aria-label="Rain band lower bounds"><span data-band="0"></span><span data-band="1"></span><span data-band="2"></span><span data-band="3"></span><span data-band="4"></span><span data-band="5"></span></div>
-          <span id="radar-rings">30 km rings</span>
+          <span>雨量 <b>mm/h</b></span>
+          <div class="radar-swatches" aria-label="各雨帶下限"><span data-band="0"></span><span data-band="1"></span><span data-band="2"></span><span data-band="3"></span><span data-band="4"></span><span data-band="5"></span></div>
+          <span id="radar-rings">圓環 30 km</span>
         </div>
         <div class="doppler-key" id="doppler-key" hidden>
-          <span>Toward</span>
-          <div class="wind-ramp" id="doppler-ramp" aria-label="Signed radial wind speed in kilometres per hour">
+          <span>吹向天線</span>
+          <div class="wind-ramp" id="doppler-ramp" aria-label="徑向風速，單位公里每小時">
             <span data-velocity="0"></span><span data-velocity="1"></span><span data-velocity="2"></span><span data-velocity="3"></span><span data-velocity="4"></span>
           </div>
-          <span>Away · km/h</span>
+          <span>遠離 · km/h</span>
         </div>
         <div class="map-wind-key" id="wind-key" hidden>
-          <span>Wind <b>km/h</b></span>
-          <div class="wind-ramp" id="wind-ramp" aria-label="Wind speed scale">
+          <span>風速 <b>km/h</b></span>
+          <div class="wind-ramp" id="wind-ramp" aria-label="風速色階">
             <span data-stop="0"></span><span data-stop="1"></span><span data-stop="2"></span><span data-stop="3"></span><span data-stop="4"></span><span data-stop="5"></span>
           </div>
-          <span id="wind-rings">30 km rings</span>
+          <span id="wind-rings">圓環 30 km</span>
         </div>
         <div class="map-pressure-key" id="pressure-key" hidden>
-          <span>Pressure <b>hPa</b></span>
-          <div class="wind-ramp" id="pressure-ramp" aria-label="Pressure scale">
+          <span>氣壓 <b>hPa</b></span>
+          <div class="wind-ramp" id="pressure-ramp" aria-label="氣壓色階">
             <span data-isobar="0"></span><span data-isobar="1"></span><span data-isobar="2"></span><span data-isobar="3"></span><span data-isobar="4"></span>
           </div>
-          <span>10 hPa contours</span>
+          <span>等壓線 10 hPa</span>
         </div>
         <div class="view-footer">
-          <div class="view-switch" role="group" aria-label="Camera view">
-            <button type="button" data-view="orbit" aria-pressed="true"><canvas data-icon="orbit" aria-hidden="true"></canvas>Orbit</button>
-            <button type="button" data-view="overhead" aria-pressed="false"><canvas data-icon="overhead" aria-hidden="true"></canvas>Top-down</button>
+          <div class="view-switch" role="group" aria-label="鏡頭角度">
+            <button type="button" data-view="orbit" aria-pressed="true"><canvas data-icon="orbit" aria-hidden="true"></canvas>斜角</button>
+            <button type="button" data-view="overhead" aria-pressed="false"><canvas data-icon="overhead" aria-hidden="true"></canvas>俯瞰</button>
           </div>
-          <button class="section-toggle" id="section-toggle" type="button" aria-label="Eyewall section" aria-controls="section-tray" aria-expanded="false" title="Eyewall section (X)">
-            <canvas data-icon="section" aria-hidden="true"></canvas>Section
+          <button class="section-toggle advanced-instrument" id="section-toggle" type="button" aria-label="眼壁剖面" aria-controls="section-tray" aria-expanded="false" title="眼壁剖面 (X)">
+            <canvas data-icon="section" aria-hidden="true"></canvas>剖面
           </button>
-          <button class="section-toggle compare-toggle" id="compare-toggle" type="button" aria-pressed="false" aria-controls="compare-divider" title="Compare clouds and map (C)">
-            <canvas data-icon="compare" aria-hidden="true"></canvas>Compare
+          <button class="section-toggle compare-toggle advanced-instrument" id="compare-toggle" type="button" aria-pressed="false" aria-controls="compare-divider" title="比較雲圖同風場 (C)">
+            <canvas data-icon="compare" aria-hidden="true"></canvas>比較
           </button>
           <div class="viewport-signal" id="viewport-signal-control" hidden>
-            <label for="viewport-signal">Warning signal</label>
-            <input id="viewport-signal" type="range" min="1" max="10" step="1" value="5" aria-valuetext="5 of 10, Strong">
+            <label for="viewport-signal">模擬強度</label>
+            <input id="viewport-signal" type="range" min="1" max="10" step="1" value="5" aria-valuetext="模擬強度 5 / 10，強風">
             <output id="viewport-signal-output" for="viewport-signal">05 / 10</output>
           </div>
-          <span class="gesture-hint"><span class="mouse-hint">Drag to orbit <b>·</b> Scroll to zoom</span><span class="touch-hint">Drag to orbit <b>·</b> Pinch to zoom</span></span>
-          <button class="reset-button" id="reset-view" type="button" aria-label="Reset view" title="Reset camera (R)"><canvas data-icon="reset" aria-hidden="true"></canvas><span>Reset view</span></button>
+          <span class="gesture-hint"><span class="mouse-hint">拖動轉視角 <b>·</b> 滾輪縮放</span><span class="touch-hint">拖動轉視角 <b>·</b> 雙指縮放</span></span>
+          <button class="reset-button" id="reset-view" type="button" aria-label="重設視角" title="重設鏡頭 (R)"><canvas data-icon="reset" aria-hidden="true"></canvas><span>重設視角</span></button>
         </div>
-        <section class="section-tray" id="section-tray" aria-labelledby="section-title" hidden>
+        <div id="play-hud" class="play-hud" hidden>
+          <div class="play-hud-heading"><strong id="play-hud-title"></strong><span id="play-hud-time" aria-live="off"></span></div>
+          <p id="play-hud-goal"></p><p id="play-hud-sample" class="play-hud-sample"></p>
+          <div class="play-hud-actions"><button id="play-hud-submit" type="button" class="play-primary">確認讀數</button><button id="play-hud-next" type="button" class="play-primary" hidden>下一關 →</button><button id="play-hud-retry" type="button" class="play-primary" hidden>再玩一次</button><button id="play-hud-pause" type="button" aria-pressed="false" hidden>暫停</button><button id="play-hud-exit" type="button" class="play-quiet">自由探索</button></div>
+        </div>
+        <section class="section-tray advanced-instrument" id="section-tray" aria-labelledby="section-title" hidden>
           <div class="section-heading">
-            <h3 id="section-title">Eyewall section</h3>
-            <div class="section-metrics" role="group" aria-label="Profile reading">
-              <button type="button" data-metric="wind" aria-pressed="true">Wind</button>
-              <button type="button" data-metric="rain" aria-pressed="false">Rain</button>
-              <button type="button" data-metric="pressure" aria-pressed="false">Pressure</button>
+            <h3 id="section-title">眼壁剖面</h3>
+            <div class="section-metrics" role="group" aria-label="剖面讀數">
+              <button type="button" data-metric="wind" aria-pressed="true">風速</button>
+              <button type="button" data-metric="rain" aria-pressed="false">雨量</button>
+              <button type="button" data-metric="pressure" aria-pressed="false">氣壓</button>
             </div>
           </div>
           <div class="section-bearing">
-            <label for="section-bearing">Axis bearing</label>
+            <label for="section-bearing">剖面方向</label>
             <input id="section-bearing" type="range" min="0" max="355" step="5" value="90">
             <output id="section-angle" for="section-bearing">090° E</output>
-            <span class="profile-unit" id="profile-unit">Surface wind (km/h)</span>
+            <span class="profile-unit" id="profile-unit">地面風速 (km/h)</span>
           </div>
           <div class="profile-graph">
             <div class="profile-scale" aria-hidden="true"><span id="profile-max">200</span><span id="profile-min">0</span></div>
             <div class="profile-plot" id="profile-plot">
               <canvas id="profile-curve" aria-hidden="true"></canvas>
-              <label class="visually-hidden" for="section-distance">Sample position along the section</label>
+              <label class="visually-hidden" for="section-distance">剖面上嘅取樣位置</label>
               <input id="section-distance" type="range" min="-120" max="120" step="2" value="0">
             </div>
-            <div class="profile-axis" aria-hidden="true"><span id="section-start">120 km W</span><span>Eye</span><span id="section-end">120 km E</span></div>
+            <div class="profile-axis" aria-hidden="true"><span id="section-start">120 km W</span><span>風眼</span><span id="section-end">120 km E</span></div>
           </div>
-          <div class="section-sample"><span id="section-reading"></span><button type="button" class="manual-button" id="section-probe">Place probe here</button></div>
+          <div class="section-sample"><span id="section-reading"></span><button type="button" class="manual-button" id="section-probe">喺度放探針</button></div>
         </section>
         <section class="probe-tray" id="probe-tray" aria-labelledby="probe-title" hidden>
-          <div class="probe-heading"><h3 id="probe-title"><canvas data-icon="pin" aria-hidden="true"></canvas>Surface probe</h3><span id="probe-location"></span></div>
+          <div class="probe-heading"><h3 id="probe-title"><canvas data-icon="pin" aria-hidden="true"></canvas>地面探針</h3><span id="probe-location"></span></div>
           <dl class="probe-readings">
-            <div><dt>Local wind</dt><dd><span id="probe-wind"></span> km/h</dd></div>
-            <div><dt>Local rain</dt><dd><span id="probe-rain"></span> mm/h</dd></div>
-            <div><dt>Pressure</dt><dd><span id="probe-pressure"></span> hPa</dd></div>
-            <div><dt>Flow toward</dt><dd><span id="probe-flow"></span></dd></div>
-            <div id="radial-reading" hidden><dt>Radial wind</dt><dd><span id="probe-radial"></span></dd></div>
+            <div><dt>當地風速</dt><dd><span id="probe-wind"></span> km/h</dd></div>
+            <div><dt>當地雨量</dt><dd><span id="probe-rain"></span> mm/h</dd></div>
+            <div><dt>氣壓</dt><dd><span id="probe-pressure"></span> hPa</dd></div>
+            <div><dt>流向</dt><dd><span id="probe-flow"></span></dd></div>
+            <div id="radial-reading" hidden><dt>徑向風速</dt><dd><span id="probe-radial"></span></dd></div>
           </dl>
           <div class="probe-placement">
-            <div class="probe-presets" role="group" aria-label="Place surface probe">
-              <button type="button" data-probe="eye">Eye</button><button type="button" data-probe="wall">Eyewall</button><button type="button" data-probe="band">Outer band</button>
+            <div class="probe-presets" role="group" aria-label="放置地面探針">
+              <button type="button" data-probe="eye">風眼</button><button type="button" data-probe="wall">眼壁</button><button type="button" data-probe="band">外圍雨帶</button>
             </div>
-            <span id="probe-hint" role="status">Tap the sea to move the probe.</span>
+            <span id="probe-hint" role="status">開啟探針後，點海面就可以移動取樣位置。</span>
           </div>
-          <div class="drift-panel">
+          <div class="drift-panel advanced-instrument">
             <div class="drift-controls">
-              <h4>Parcel drift</h4>
-              <div class="drift-horizons" role="group" aria-label="Parcel travel time">
+              <h4>氣團漂流</h4>
+              <div class="drift-horizons" role="group" aria-label="氣團移動時間">
                 <button type="button" data-horizon="15" aria-pressed="false">15 min</button>
                 <button type="button" data-horizon="30" aria-pressed="true">30 min</button>
                 <button type="button" data-horizon="60" aria-pressed="false">60 min</button>
               </div>
-              <button class="manual-button" id="drift-release" type="button">Trace from probe</button>
+              <button class="manual-button" id="drift-release" type="button">由探針追蹤</button>
             </div>
-            <p class="drift-summary" id="drift-summary" role="status">Trace a parcel through the wind measured at release.</p>
+            <p class="drift-summary" id="drift-summary" role="status">用放出一刻嘅風場，估算氣團移動路線。</p>
             <div class="drift-result" id="drift-result" hidden>
-              <span class="trail-key"><i></i> Release <b></b> Arrival</span>
-              <button class="manual-button" id="drift-inspect" type="button">Probe arrival</button>
-              <button class="quiet-button" id="drift-clear" type="button">Clear trail</button>
+              <span class="trail-key"><i></i> 起點 <b></b> 終點</span>
+              <button class="manual-button" id="drift-inspect" type="button">查看終點</button>
+              <button class="quiet-button" id="drift-clear" type="button">清除軌跡</button>
             </div>
           </div>
         </section>
       </section>
 
-      <aside class="control-panel panel" aria-label="Simulation controls">
+      <aside class="control-panel panel" aria-label="模擬控制">
         <section class="signal-section">
-          <h2><label for="signal">Warning signal</label></h2>
+          <h2><label for="signal">模擬強度</label></h2>
+          <p class="signal-explainer">1–10 係遊戲強度，唔係香港風球號碼。</p>
           <div class="signal-reading">
             <div class="signal-numbers"><output id="signal-output" for="signal">05</output><span>/ 10</span></div>
-            <span class="intensity-badge"><canvas data-icon="signal" aria-hidden="true"></canvas><span id="level-name">Strong</span></span>
+            <span class="intensity-badge"><canvas data-icon="signal" aria-hidden="true"></canvas><span id="level-name">強風</span></span>
           </div>
           <div class="range-row">
-            <button class="square step-button" id="signal-down" type="button" aria-label="Lower warning signal"><canvas data-icon="minus" aria-hidden="true"></canvas></button>
+            <button class="square step-button" id="signal-down" type="button" aria-label="降低模擬強度"><canvas data-icon="minus" aria-hidden="true"></canvas></button>
             <div class="range-body">
-              <input id="signal" type="range" min="1" max="10" step="1" value="5" aria-valuetext="5 of 10, Strong">
+              <input id="signal" type="range" min="1" max="10" step="1" value="5" aria-valuetext="模擬強度 5 / 10，強風">
               <div class="range-scale" aria-hidden="true"><span>1</span><span>5</span><span>10</span></div>
             </div>
-            <button class="square step-button" id="signal-up" type="button" aria-label="Raise warning signal"><canvas data-icon="plus" aria-hidden="true"></canvas></button>
+            <button class="square step-button" id="signal-up" type="button" aria-label="提高模擬強度"><canvas data-icon="plus" aria-hidden="true"></canvas></button>
           </div>
         </section>
         <section class="layer-section">
-          <h2>Display layers</h2>
+          <h2>畫面圖層</h2>
           <div class="layer-list">
-            <label class="layer-row"><canvas data-icon="cloud" aria-hidden="true"></canvas><span>Cloud bands</span><input type="checkbox" role="switch" data-layer="clouds" checked><i class="switch-track" aria-hidden="true"></i></label>
-            <label class="layer-row"><canvas data-icon="rain" aria-hidden="true"></canvas><span>Rain streaks</span><input type="checkbox" role="switch" data-layer="rain" checked><i class="switch-track" aria-hidden="true"></i></label>
-            <label class="layer-row"><canvas data-icon="grid" aria-hidden="true"></canvas><span>Reference grid</span><input type="checkbox" role="switch" data-layer="grid" checked><i class="switch-track" aria-hidden="true"></i></label>
+            <label class="layer-row"><canvas data-icon="cloud" aria-hidden="true"></canvas><span>螺旋雲帶</span><input type="checkbox" role="switch" data-layer="clouds" checked><i class="switch-track" aria-hidden="true"></i></label>
+            <label class="layer-row"><canvas data-icon="rain" aria-hidden="true"></canvas><span>雨線</span><input type="checkbox" role="switch" data-layer="rain" checked><i class="switch-track" aria-hidden="true"></i></label>
+            <label class="layer-row"><canvas data-icon="grid" aria-hidden="true"></canvas><span>參考網格</span><input type="checkbox" role="switch" data-layer="grid" checked><i class="switch-track" aria-hidden="true"></i></label>
           </div>
           <div class="lighting-control">
-            <label for="light-time">Sky lighting</label><output id="light-reading" for="light-time">15:00</output>
-            <input id="light-time" type="range" min="0" max="1440" step="15" value="900" aria-valuetext="15:00, Daylight">
-            <div class="light-scale"><span>Midnight</span><span>Noon</span><span>Midnight</span></div>
+            <label for="light-time">光照時刻</label><output id="light-reading" for="light-time">15:00</output>
+            <input id="light-time" type="range" min="0" max="1440" step="15" value="900" aria-valuetext="15:00，日光">
+            <div class="light-scale"><span>午夜</span><span>正午</span><span>午夜</span></div>
           </div>
-          <p class="layer-note" id="layer-note" hidden>Cloud layers and lighting are available in Cloud view and Compare.</p>
+          <p class="layer-note" id="layer-note" hidden>雲層同光照可以喺雲圖及比較模式調整。</p>
         </section>
         <section class="speed-section">
-          <h2>Playback speed</h2>
-          <div class="speed-switch" role="group" aria-label="Playback speed">
+          <h2>播放速度</h2>
+          <div class="speed-switch" role="group" aria-label="播放速度">
             <button type="button" data-speed="0.5" aria-pressed="false">0.5×</button>
             <button type="button" data-speed="1" aria-pressed="true">1×</button>
             <button type="button" data-speed="2" aria-pressed="false">2×</button>
@@ -269,121 +396,168 @@
       </aside>
     </div>
 
-    <section class="telemetry" aria-label="Simulated storm readings">
+    <section class="telemetry" aria-label="模擬颱風讀數">
       <article class="metric panel wind">
-        <h2><canvas data-icon="wind" aria-hidden="true"></canvas>Wind speed</h2>
+        <h2><canvas data-icon="wind" aria-hidden="true"></canvas>整體風速</h2>
         <div class="metric-body"><div class="metric-reading"><span id="wind-value">95</span><span class="unit">km/h</span></div><canvas class="spark" id="wind-chart" aria-hidden="true"></canvas></div>
       </article>
       <article class="metric panel rainfall">
-        <h2><canvas data-icon="rain" aria-hidden="true"></canvas>Rainfall rate</h2>
+        <h2><canvas data-icon="rain" aria-hidden="true"></canvas>整體雨量</h2>
         <div class="metric-body"><div class="metric-reading"><span id="rain-value">25.7</span><span class="unit">mm/h</span></div><canvas class="spark" id="rain-chart" aria-hidden="true"></canvas></div>
       </article>
       <article class="metric panel pressure">
-        <h2><canvas data-icon="pressure" aria-hidden="true"></canvas>Central pressure</h2>
+        <h2><canvas data-icon="pressure" aria-hidden="true"></canvas>中心氣壓</h2>
         <div class="metric-body"><div class="metric-reading"><span id="pressure-value">970</span><span class="unit">hPa</span></div><canvas class="spark" id="pressure-chart" aria-hidden="true"></canvas></div>
       </article>
     </section>
+    <div class="workspace-mode"><span>想睇得再深入？剖面、氣團漂流、觀測站同筆記都喺度。</span><button id="workspace-toggle" class="workspace-toggle" type="button" aria-expanded="false">探索進階儀器 <span aria-hidden="true">↗</span></button></div>
     <section class="cycle-panel panel" aria-labelledby="cycle-title">
       <div class="cycle-heading">
-        <div><h2 id="cycle-title">Storm life cycle</h2><p>Follow a 60-second storm. Scrub the curve or choose a stage to pause there.</p></div>
+        <div><h2 id="cycle-title">颱風一生</h2><p>睇一場 60 秒嘅模擬颱風。拖時間軸或者揀階段，就可以停低觀察。</p></div>
         <div class="cycle-actions">
-          <button class="manual-button" id="cycle-exit" type="button" hidden>Return to manual</button>
-          <button class="cycle-play" id="cycle-play" type="button"><canvas data-icon="play" aria-hidden="true"></canvas><span id="cycle-play-label">Play life cycle</span></button>
+          <button class="manual-button" id="cycle-exit" type="button" hidden>返回手動控制</button>
+          <button class="cycle-play" id="cycle-play" type="button"><canvas data-icon="play" aria-hidden="true"></canvas><span id="cycle-play-label">播放颱風一生</span></button>
         </div>
       </div>
-      <div class="cycle-axis"><span>Warning signal</span><span><strong id="cycle-stage">Manual control</strong> · <span id="cycle-position">00:00 / 01:00</span></span></div>
+      <div class="cycle-axis"><span>模擬強度</span><span><strong id="cycle-stage">手動控制</strong> · <span id="cycle-position">00:00 / 01:00</span></span></div>
       <div class="cycle-plot" id="cycle-plot">
         <div class="cycle-track"><canvas class="cycle-curve" id="cycle-curve" aria-hidden="true"></canvas></div>
-        <label class="visually-hidden" for="cycle-time">Life cycle time</label>
-        <input id="cycle-time" type="range" min="0" max="60" step="0.1" value="0" aria-valuetext="0 seconds, Formation">
+        <label class="visually-hidden" for="cycle-time">颱風生命週期時間</label>
+        <input id="cycle-time" type="range" min="0" max="60" step="0.1" value="0" aria-valuetext="0 秒，形成期">
       </div>
-      <div class="cycle-chapters" id="cycle-chapters" role="group" aria-label="Jump to a storm stage">
-        <button type="button" data-stage="0">Formation</button>
-        <button type="button" data-stage="1">Deepening</button>
-        <button type="button" data-stage="2">Peak</button>
-        <button type="button" data-stage="3">Decay</button>
+      <div class="cycle-chapters" id="cycle-chapters" role="group" aria-label="跳到颱風階段">
+        <button type="button" data-stage="0">形成</button>
+        <button type="button" data-stage="1">增強</button>
+        <button type="button" data-stage="2">最強</button>
+        <button type="button" data-stage="3">減弱</button>
       </div>
     </section>
-    <section class="station-panel panel" aria-labelledby="recorder-title">
+    <section class="station-panel panel advanced-instrument" aria-labelledby="recorder-title">
       <div class="notebook-heading">
-        <div><h2 id="recorder-title"><canvas data-icon="recorder" aria-hidden="true"></canvas>Station recorder</h2>
-          <p>Pin the open probe or record at the eyewall. The station stays in place as the bands pass.</p></div>
+        <div><h2 id="recorder-title"><canvas data-icon="recorder" aria-hidden="true"></canvas>定點觀測站</h2>
+          <p>喺目前探針或眼壁設站。雨帶經過時，觀測站會留喺同一位置記錄。</p></div>
         <div class="log-actions">
-          <button id="station-record" type="button">Record at eyewall</button>
-          <a id="station-export" download="isobar-station.csv" hidden>Save CSV</a>
+          <button id="station-record" type="button">喺眼壁開始記錄</button>
+          <a id="station-export" download="isobar-station.csv" hidden>下載 CSV</a>
         </div>
       </div>
       <div class="log-sheet" id="station-sheet" hidden>
         <div class="log-chart">
-          <div class="log-chart-heading"><span>Local rain <strong id="station-rate"></strong> <b>mm/h</b></span><span id="station-elapsed"></span></div>
+          <div class="log-chart-heading"><span>當地雨量 <strong id="station-rate"></strong> <b>mm/h</b></span><span id="station-elapsed"></span></div>
           <div class="log-plot"><span id="station-scale"></span><canvas id="station-chart" aria-hidden="true"></canvas></div>
           <div class="log-axis" aria-hidden="true"><span>0 s</span><span id="station-span"></span></div>
         </div>
         <dl class="log-stats">
-          <div><dt>Rain collected</dt><dd><strong id="station-total"></strong> mm</dd></div>
-          <div><dt>Peak wind</dt><dd><strong id="station-peak"></strong> km/h</dd></div>
-          <div><dt>Lowest pressure</dt><dd><strong id="station-low"></strong> hPa</dd></div>
+          <div><dt>累積雨量</dt><dd><strong id="station-total"></strong> mm</dd></div>
+          <div><dt>最高風速</dt><dd><strong id="station-peak"></strong> km/h</dd></div>
+          <div><dt>最低氣壓</dt><dd><strong id="station-low"></strong> hPa</dd></div>
         </dl>
       </div>
-      <p class="log-status" id="station-status" role="status">One sample per model second for up to two minutes.</p>
+      <p class="log-status" id="station-status" role="status">每一模擬秒取樣一次，最多記錄兩分鐘。</p>
     </section>
-    <section class="notebook-panel panel" aria-labelledby="notebook-title">
+    <section class="notebook-panel panel advanced-instrument" aria-labelledby="notebook-title">
       <div class="notebook-heading">
-        <div><h2 id="notebook-title"><canvas data-icon="book" aria-hidden="true"></canvas>Field notebook</h2><p>Capture the surface probe, or the eye when the probe is closed.</p></div>
-        <div class="notebook-actions" role="group" aria-label="Capture an observation">
-          <button type="button" data-capture="A">Capture A</button><button type="button" data-capture="B">Capture B</button>
+        <div><h2 id="notebook-title"><canvas data-icon="book" aria-hidden="true"></canvas>觀測筆記</h2><p>保存目前探針讀數；如果未開探針，就會保存風眼讀數。</p></div>
+        <div class="notebook-actions" role="group" aria-label="保存觀測">
+          <button type="button" data-capture="A">保存 A</button><button type="button" data-capture="B">保存 B</button>
         </div>
       </div>
       <div class="notebook-sheet" id="notebook-sheet" hidden>
-        <table aria-label="Saved observations and differences">
-          <thead><tr><th scope="col">Reading</th><th scope="col">A</th><th scope="col">B</th><th scope="col">B − A</th></tr></thead>
+        <table aria-label="已存觀測及差異">
+          <thead><tr><th scope="col">讀數</th><th scope="col">A</th><th scope="col">B</th><th scope="col">B − A</th></tr></thead>
           <tbody>
-            <tr class="sample-site"><th scope="row">Station</th><td id="site-A">—</td><td id="site-B">—</td><td>—</td></tr>
-            <tr><th scope="row">Wind <small>km/h</small></th><td id="wind-A">—</td><td id="wind-B">—</td><td id="wind-diff">—</td></tr>
-            <tr><th scope="row">Rain <small>mm/h</small></th><td id="rain-A">—</td><td id="rain-B">—</td><td id="rain-diff">—</td></tr>
-            <tr><th scope="row">Pressure <small>hPa</small></th><td id="pressure-A">—</td><td id="pressure-B">—</td><td id="pressure-diff">—</td></tr>
+            <tr class="sample-site"><th scope="row">位置</th><td id="site-A">—</td><td id="site-B">—</td><td>—</td></tr>
+            <tr><th scope="row">風速 <small>km/h</small></th><td id="wind-A">—</td><td id="wind-B">—</td><td id="wind-diff">—</td></tr>
+            <tr><th scope="row">雨量 <small>mm/h</small></th><td id="rain-A">—</td><td id="rain-B">—</td><td id="rain-diff">—</td></tr>
+            <tr><th scope="row">氣壓 <small>hPa</small></th><td id="pressure-A">—</td><td id="pressure-B">—</td><td id="pressure-diff">—</td></tr>
           </tbody>
         </table>
         <div class="notebook-records">
-          <div id="record-A" hidden><button type="button" data-recall="A">Inspect A</button><button type="button" data-clear="A">Clear A</button></div>
-          <div id="record-B" hidden><button type="button" data-recall="B">Inspect B</button><button type="button" data-clear="B">Clear B</button></div>
+          <div id="record-A" hidden><button type="button" data-recall="A">重看 A</button><button type="button" data-clear="A">清除 A</button></div>
+          <div id="record-B" hidden><button type="button" data-recall="B">重看 B</button><button type="button" data-clear="B">清除 B</button></div>
         </div>
       </div>
-      <p class="notebook-status" id="notebook-status" role="status">HKBU field practical · Try the eye in A and the eyewall in B.</p>
+      <p class="notebook-status" id="notebook-status" role="status">九龍塘觀測練習 · 試吓將風眼存喺 A，再將眼壁存喺 B。</p>
     </section>
-    <footer class="page-footer"><span class="footer-line"></span><span>Idealized storm model · Not a weather advisory</span></footer>
+    <footer class="page-footer"><span class="footer-line"></span><span>地理底圖 © 香港特別行政區政府 · CSDI　｜　開放地圖鳴謝 (c) OpenStreetMap contributors</span></footer>
   </main>
 
+  <dialog id="welcome-dialog" class="welcome-dialog harbour-dialog" aria-labelledby="welcome-title">
+    <header class="hb-mast">
+      <div class="hb-brand"><canvas data-icon="isobar" aria-hidden="true"></canvas><b>等壓線</b><span>ISOBAR / MARINE UNIT</span></div>
+      <button id="welcome-close" type="button" aria-label="離開航測台">離開 <span aria-hidden="true">×</span></button>
+    </header>
+    <div class="hb-stage" id="harbour-stage">
+      <canvas id="harbour-canvas" tabindex="0" aria-label="維港航測視野。方向鍵轉舵、加速、收油。P 暫停。"></canvas>
+      <div class="hb-location">香港 · 尖沙咀 <span>TSIM SHA TSUI</span></div>
+      <div id="harbour-landmark" class="hb-pin hb-landmark" aria-hidden="true" hidden><i></i><span>尖沙咀鐘樓</span></div>
+      <div id="harbour-road" class="hb-pin hb-road" aria-hidden="true" hidden><span>梳士巴利道<small>Salisbury Road</small></span></div>
+      <div id="harbour-target" class="hb-pin hb-target" aria-hidden="true" hidden><i></i><span id="harbour-target-name"></span></div>
+      <div id="harbour-chart-box" class="hb-chart-box">
+        <canvas id="harbour-chart-base" aria-hidden="true"></canvas>
+        <canvas id="harbour-chart" aria-label="正北向上海圖，橙色船形表示自己，黃色圈表示目標。點海圖可以轉舵。"></canvas>
+      </div>
+      <div class="hb-stage-readout" id="harbour-readout" hidden><span>航向 <b id="harbour-heading">000°</b></span><span>對地航速 <b id="harbour-speed">0.0 kn</b></span><span>模擬漂流 <b id="harbour-drift">0.0 m/s</b></span></div>
+      <button type="button" id="harbour-camera" class="hb-camera" aria-pressed="false" hidden>俯瞰街區</button>
+      <div id="harbour-overlay" class="hb-overlay" hidden><strong id="harbour-overlay-title"></strong><span id="harbour-overlay-note"></span><button type="button" id="harbour-continue"></button></div>
+    </div>
+    <footer class="hb-credit"><span>建築、道路及海岸 © 香港地政總署 · CSDI</span><span>開放地圖鳴謝 (c) OpenStreetMap contributors</span></footer>
+    <section class="hb-brief" id="harbour-brief">
+      <div><span class="hb-eyebrow">HARBOUR SOUNDINGS</span><h2 id="welcome-title">維港測候艇</h2>
+        <p>揸艇由天星碼頭駛到藝術館。駛入黃圈，減至 <b>6 節</b>或以下，定住船身收齊三份讀數。</p></div>
+      <div class="hb-depart"><div class="hb-mode" role="group" aria-label="航程難度"><button type="button" id="harbour-practice" aria-pressed="true">無時限練習</button><button type="button" id="harbour-watch" aria-pressed="false">90 秒當值</button></div>
+        <button type="button" id="harbour-start" class="hb-primary">出航 <span aria-hidden="true">→</span></button>
+        <small id="harbour-best">最佳航測成績　— / 300</small></div>
+    </section>
+    <section class="hb-console" id="harbour-console" aria-labelledby="harbour-order" hidden>
+      <div class="hb-order"><span class="hb-eyebrow" id="harbour-leg"></span><h3 id="harbour-order"></h3><p id="harbour-guidance" role="status"></p></div>
+      <div class="hb-fix"><div><span>取樣進度</span><b id="harbour-range"></b></div>
+        <div id="harbour-progress" class="hb-track" role="progressbar" aria-label="取樣進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        <div><span id="harbour-score"></span><b id="harbour-time"></b></div></div>
+      <div id="harbour-helm" class="hb-helm" role="group" aria-label="船舵及引擎操作">
+        <button type="button" data-helm="left" aria-label="按住左舵">◀ <span>左舵</span></button><button type="button" data-helm="right" aria-label="按住右舵"><span>右舵</span> ▶</button>
+        <button type="button" data-helm="power" aria-label="按住加速">▲ <span>加速</span></button><button type="button" data-helm="brake" aria-label="按住減速">▼ <span>減速</span></button>
+        <button type="button" id="harbour-pause">暫停</button>
+      </div>
+      <div class="hb-log" id="harbour-log" hidden><h4>航測紀錄</h4><ol><li id="harbour-log-0"></li><li id="harbour-log-1" hidden></li><li id="harbour-log-2" hidden></li></ol><p id="harbour-radio"></p></div>
+      <button type="button" id="harbour-menu" class="hb-return" hidden>返回航程選擇</button>
+    </section>
+    <div class="hb-help"><span><kbd>←</kbd><kbd>→</kbd> 轉舵　<kbd>↑</kbd> 加速　<kbd>↓</kbd> 減速　<kbd>P</kbd> 暫停</span><span>亦可按住舵掣，或點海圖定船頭。</span></div>
+    <div class="hb-lab" id="harbour-lab"><span>風場實驗室</span>
+      <button id="welcome-reality" type="button">香港實景檔案 ↗</button><button id="welcome-start" type="button" autofocus>開始 3D 觀測員任務 →</button><button id="welcome-explore" type="button">自由探索 ↗</button>
+      <details><summary>風場點玩</summary><p>拖動轉鏡頭，滾輪或雙指縮放。開探針後，點風場量風速、雨量同氣壓，再確認任務讀數。</p></details></div>
+  </dialog>
+
   <dialog id="help-dialog" aria-labelledby="help-title">
-    <div class="dialog-heading"><h2 id="help-title">Controls</h2><button type="button" class="square" id="help-close" aria-label="Close controls" autofocus><canvas data-icon="close" aria-hidden="true"></canvas></button></div>
-    <p>Drag the storm to orbit. Scroll or pinch to bring the eye closer.</p>
+    <div class="dialog-heading"><h2 id="help-title">操作說明</h2><button type="button" class="square" id="help-close" aria-label="關閉操作說明" autofocus><canvas data-icon="close" aria-hidden="true"></canvas></button></div>
+    <p>拖動畫面轉動視角；用滾輪或雙指縮放，拉近觀察風眼。</p>
     <dl class="shortcut-list">
-      <div><dt>Warning signal</dt><dd><kbd>↑</kbd> <kbd>↓</kbd></dd></div>
-      <div><dt>Pause / resume</dt><dd><kbd>Space</kbd></dd></div>
-      <div><dt>Orbit camera</dt><dd><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dd></div>
-      <div><dt>Zoom</dt><dd><kbd>+</kbd> <kbd>−</kbd></dd></div>
-      <div><dt>Orbit / top-down view</dt><dd><kbd>O</kbd> <kbd>T</kbd></dd></div>
-      <div><dt>Reset camera</dt><dd><kbd>R</kbd></dd></div>
-      <div><dt>Cloud view / rain radar</dt><dd><kbd>V</kbd></dd></div>
-      <div><dt>Doppler wind / cloud view</dt><dd><kbd>B</kbd></dd></div>
-      <div><dt>Compare clouds and map</dt><dd><kbd>C</kbd></dd></div>
-      <div><dt>Wind field / cloud view</dt><dd><kbd>G</kbd></dd></div>
-      <div><dt>Pressure relief / cloud view</dt><dd><kbd>I</kbd></dd></div>
-      <div><dt>Open / close eyewall section</dt><dd><kbd>X</kbd></dd></div>
-      <div><dt>Surface probe</dt><dd><kbd>P</kbd></dd></div>
-      <div><dt>Move probe 5 km on the canvas</dt><dd><kbd>Shift</kbd> + <kbd>Arrows</kbd></dd></div>
-      <div><dt>Expand viewport</dt><dd><kbd>F</kbd></dd></div>
-      <div><dt>Show controls</dt><dd><kbd>?</kbd></dd></div>
+      <div><dt>模擬強度</dt><dd><kbd>↑</kbd> <kbd>↓</kbd></dd></div>
+      <div><dt>暫停／繼續</dt><dd><kbd>Space</kbd></dd></div>
+      <div><dt>轉動鏡頭</dt><dd><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dd></div>
+      <div><dt>縮放</dt><dd><kbd>+</kbd> <kbd>−</kbd></dd></div>
+      <div><dt>斜角／俯瞰</dt><dd><kbd>O</kbd> <kbd>T</kbd></dd></div>
+      <div><dt>重設鏡頭</dt><dd><kbd>R</kbd></dd></div>
+      <div><dt>雲圖／雨量雷達</dt><dd><kbd>V</kbd></dd></div>
+      <div><dt>多普勒風速／雲圖</dt><dd><kbd>B</kbd></dd></div>
+      <div><dt>比較雲圖同風場</dt><dd><kbd>C</kbd></dd></div>
+      <div><dt>風場／雲圖</dt><dd><kbd>G</kbd></dd></div>
+      <div><dt>氣壓地形／雲圖</dt><dd><kbd>I</kbd></dd></div>
+      <div><dt>開關眼壁剖面</dt><dd><kbd>X</kbd></dd></div>
+      <div><dt>地面探針</dt><dd><kbd>P</kbd></dd></div>
+      <div><dt>探針移動 5 km</dt><dd><kbd>Shift</kbd> + <kbd>方向鍵</kbd></dd></div>
+      <div><dt>放大畫面</dt><dd><kbd>F</kbd></dd></div>
+      <div><dt>操作說明</dt><dd><kbd>?</kbd></dd></div>
     </dl>
-    <p class="dialog-note">Radar offers rain rate and Doppler wind. Teal wind moves toward the marked antenna and amber wind moves away. Choose a site or use the open probe as the antenna. The probe shows a dash at the antenna and the eye. Radar rings are 30 km apart.</p>
-    <p class="dialog-note">Compare puts clouds on the left and the selected map on the right. Drag the handle or focus it and use the arrow keys. Sky lighting sets the sun or moon angle in Cloud view, including during a comparison.</p>
-    <p class="dialog-note">With the probe open, tap a point within 120 km of the eye or use a placement button. Shift + ↑ moves north. Dragging the scene still orbits.</p>
-    <p class="dialog-note">The life cycle curve follows four stages. Scrub to freeze an instant. Change the warning signal to take manual control from that point.</p>
-    <p class="dialog-note">Wind field arrows point with the surface flow. Colour shows speed in km/h. Section cuts away the near side of the clouds and rain. Rotate its axis and drag across the profile to sample the amber line.</p>
-    <p class="dialog-note">In the field notebook, capture A and B to compare readings. Inspect a slot to pause at its saved time and probe position. Capturing again replaces that slot.</p>
-    <p class="dialog-note">In Pressure, lower pressure sits deeper. Pale contours are 10 hPa apart. Orbit the bowl or tap its surface with the probe.</p>
-    <p class="dialog-note">In the probe tray, choose a travel time and trace a parcel. The coral trail uses the wind at release. Probe arrival samples its destination in the current storm.</p>
-    <p class="dialog-note">The station recorder samples a fixed location during playback. Stop to save its CSV. Seeking a different storm instant finishes the log.</p>
+    <p class="dialog-note">雷達有雨量及多普勒風速兩種視圖。青綠色代表風吹向天線，琥珀色代表遠離天線。可以揀校園天台、碼頭，或者用探針位置設天線。風眼同天線中心嘅方向未能定義，會顯示「—」。圓環間距係 30 km。</p>
+    <p class="dialog-note">比較模式左邊係雲圖，右邊係所選風場圖。拖分界或者用方向鍵調整比例。光照時刻會改變太陽或月亮角度，暫停時都可以調整。</p>
+    <p class="dialog-note">開咗探針之後，可以點風眼 120 km 範圍內嘅位置，或者用快捷位置按鈕。Shift + ↑ 向北移動；拖動畫面仍然可以轉鏡頭。</p>
+    <p class="dialog-note">生命週期分成形成、增強、最強及減弱四期。拖動時間軸會暫停喺該時刻。改變模擬強度，即可由當刻改用手動控制。</p>
+    <p class="dialog-note">風場箭嘴指向空氣流動方向，顏色顯示風速。剖面會移除近鏡一半雲雨；轉動剖面軸，再拖曲線，即可沿琥珀色線取樣。</p>
+    <p class="dialog-note">觀測筆記可以保存 A、B 兩組數據作比較。按「重看」會返回保存嘅時刻同位置。再按保存，會替換該組紀錄。</p>
+    <p class="dialog-note">氣壓地形越低，代表氣壓越低。淺色等壓線相隔 10 hPa；可以轉動地形或用探針點表面取樣。</p>
+    <p class="dialog-note">喺探針面板揀移動時間，再追蹤氣團。珊瑚色路線用放出一刻嘅風場推算；「查看終點」會量度目前風場喺終點嘅讀數。</p>
+    <p class="dialog-note">觀測站會喺播放期間，持續喺固定位置取樣。停止後可以下載 CSV；跳到另一個模擬時刻會結束今次記錄。</p>
   </dialog>
 </body>
 </html>

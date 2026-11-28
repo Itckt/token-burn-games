@@ -70,7 +70,7 @@ class Element extends Events {
     if (this.parentNode?.nodes) this.parentNode.nodes = this.parentNode.nodes.filter(n => n !== this);
     this.parentNode = null;
   }
-  setAttribute(k, v) { this.attributes.set(k, String(v)); }
+  setAttribute(k, v) { this.attributes.set(k, String(v)); if (k === "class") this.className = String(v); }
   removeAttribute(k) { this.attributes.delete(k); }
   getAttribute(k) { return this.attributes.get(k) ?? null; }
   querySelector(tag) { return this.children.find(n => n.tag === tag); }
@@ -100,6 +100,11 @@ function boot(options = {}) {
   const ids = new Map(), document = new Events(), window = new Events();
   document.hidden = false;
   document.createElement = tag => new Element(tag, document);
+  document.createElementNS = (namespace, tag) => {
+    const element = new Element(tag, document);
+    element.namespaceURI = namespace;
+    return element;
+  };
   document.body = document.createElement("body");
   document.body.parentNode = document;
   document.activeElement = document.body;
@@ -122,9 +127,21 @@ function boot(options = {}) {
   let gl = "gl" in options ? options.gl : new RecordingGL();
   canvas.getContext = () => gl;
   let time = 0, frameId = 0, timerId = 0;
-  const frames = new Map(), intervals = new Map();
+  const frames = new Map(), intervals = new Map(), timeouts = new Map();
   const performance = { now: () => time };
   Object.defineProperty(window, "localStorage", { get: () => options.storage });
+  // Most regression cases exercise the established free-play starting point.
+  // They take the real tutorial exit below; only its fixture marker is restored.
+  // In particular, an undefined or restricted storage object stays undefined or
+  // restricted for records/checkpoints. New onboarding cases opt into the tour.
+  const tourKey = "twistlab.tour.v1";
+  let tourStorage, previousTour;
+  if (options.tutorial !== true) {
+    try {
+      tourStorage = options.storage;
+      previousTour = tourStorage?.getItem(tourKey);
+    } catch { /* The production page handles storage restrictions itself. */ }
+  }
   window.devicePixelRatio = 1.5;
   window.requestAnimationFrame = cb => { frames.set(++frameId, cb); return frameId; };
   window.cancelAnimationFrame = id => frames.delete(id);
@@ -133,8 +150,18 @@ function boot(options = {}) {
     return timerId;
   };
   window.clearInterval = id => intervals.delete(id);
+  window.setTimeout = (callback, delay = 0) => {
+    timeouts.set(++timerId, { callback, next: time + Math.max(0, delay) });
+    return timerId;
+  };
+  window.clearTimeout = id => timeouts.delete(id);
   function frame(ms = 16) {
     time += ms;
+    const due = [...timeouts].filter(([, timer]) => time >= timer.next);
+    for (const [id, timer] of due) {
+      if (!timeouts.delete(id)) continue;
+      timer.callback();
+    }
     for (const timer of intervals.values()) {
       if (time >= timer.next) { timer.next = time + timer.period; timer.callback(); }
     }
@@ -174,7 +201,14 @@ function boot(options = {}) {
     const source = fs.readFileSync(path.join(root, script), "utf8");
     new vm.Script(source, { filename: script }).runInContext(context);
   }
-  return { get, canvas, document, window, frame, settle, frames, intervals, workers, urls, getGL: () => gl,
+  if (options.tutorial !== true && get("tour-card") && !get("tour-card").hidden) {
+    get("tour-exit").click();
+    try {
+      if (previousTour == null) tourStorage?.removeItem(tourKey);
+      else tourStorage?.setItem(tourKey, previousTour);
+    } catch { /* No usable storage has been manufactured for this fixture. */ }
+  }
+  return { get, canvas, document, window, frame, settle, frames, intervals, timeouts, workers, urls, getGL: () => gl,
     setGL(next) { gl = next; }, key(key, target = document.body, properties = {}) { return target.emit("keydown", { key, ...properties }); },
     click(id, properties) { return get(id).click(properties); }, text(id) { return get(id).textContent; },
     moves() { return get("sequence").children.filter(n => n.classList.contains("move-token")).map(n => n.textContent); }

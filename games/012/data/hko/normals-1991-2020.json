@@ -1,0 +1,98 @@
+{
+  "sourceId": "HKO-NORMALS-1991-2020",
+  "sourceTables": [
+    2,
+    4,
+    5,
+    6
+  ],
+  "snapshotDate": "2026-11-26",
+  "period": "1991–2020",
+  "station": "Hong Kong Observatory",
+  "rows": [
+    {
+      "month": 1,
+      "cloudPct": 62,
+      "meanTempC": 16.5,
+      "meanRHPct": 74,
+      "rainfallMm": 33.2
+    },
+    {
+      "month": 2,
+      "cloudPct": 72,
+      "meanTempC": 17.1,
+      "meanRHPct": 79,
+      "rainfallMm": 38.9
+    },
+    {
+      "month": 3,
+      "cloudPct": 77,
+      "meanTempC": 19.5,
+      "meanRHPct": 82,
+      "rainfallMm": 75.3
+    },
+    {
+      "month": 4,
+      "cloudPct": 77,
+      "meanTempC": 23.0,
+      "meanRHPct": 83,
+      "rainfallMm": 153.0
+    },
+    {
+      "month": 5,
+      "cloudPct": 76,
+      "meanTempC": 26.3,
+      "meanRHPct": 83,
+      "rainfallMm": 290.6
+    },
+    {
+      "month": 6,
+      "cloudPct": 77,
+      "meanTempC": 28.3,
+      "meanRHPct": 82,
+      "rainfallMm": 491.5
+    },
+    {
+      "month": 7,
+      "cloudPct": 72,
+      "meanTempC": 28.9,
+      "meanRHPct": 81,
+      "rainfallMm": 385.8
+    },
+    {
+      "month": 8,
+      "cloudPct": 70,
+      "meanTempC": 28.7,
+      "meanRHPct": 81,
+      "rainfallMm": 453.2
+    },
+    {
+      "month": 9,
+      "cloudPct": 66,
+      "meanTempC": 27.9,
+      "meanRHPct": 78,
+      "rainfallMm": 321.4
+    },
+    {
+      "month": 10,
+      "cloudPct": 58,
+      "meanTempC": 25.7,
+      "meanRHPct": 73,
+      "rainfallMm": 120.3
+    },
+    {
+      "month": 11,
+      "cloudPct": 58,
+      "meanTempC": 22.2,
+      "meanRHPct": 72,
+      "rainfallMm": 39.3
+    },
+    {
+      "month": 12,
+      "cloudPct": 57,
+      "meanTempC": 18.2,
+      "meanRHPct": 70,
+      "rainfallMm": 28.8
+    }
+  ]
+}

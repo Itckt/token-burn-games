@@ -29,12 +29,22 @@ class RecordingAudio {
   }
   createGain() {
     const node={gain:{value:1,targets:[],cancelScheduledValues(){this.targets.length=0;},
+      setValueAtTime(value,time){assert.ok(Number.isFinite(value) && time>=0);this.value=value;},
+      exponentialRampToValueAtTime(value,time){assert.ok(value>0 && time>=0);this.value=value;},
       setTargetAtTime(value,time,decay) {
         assert.ok(Number.isFinite(value) && time>=0 && decay>0);
         this.value=value; this.targets.push(value);
-      }},connect(to){this.output=to;}};
+      }},connect(to){this.output=to;},disconnect(){this.output=null;}};
     this.gains.push(node);
     return node;
+  }
+  createOscillator() {
+    const note={frequency:{setValueAtTime(hz,time){assert.ok(hz>0 && time>=0);this.value=hz;}},
+      connect(to){this.output=to;},disconnect(){this.output=null;},
+      start(time){assert.ok(this.output && Number.isFinite(time));this.startTime=time;},
+      stop(time){assert.ok(time>this.startTime);this.endTime=time;}};
+    this.sources.push(note);
+    return note;
   }
   createBufferSource() {
     const options=this.options;

@@ -1,142 +1,124 @@
-# Campus Atlas
+# 九龍慢遊 · 尖沙咀實景版
 
-A first-person, low-poly walk through an imagined university campus in Kowloon Tong, Hong Kong. The original buildings draw on the shaded walkways, hillside views and student life around HKBU. From Banyan Court you can reach Jade Library, Meridian Tower and Lantern Arcade. Climb Kite Terrace, take a seat in Fern Garden or cross the water at Moon Gate Pool. Look for the student tactics club’s three-a-side notice under the arcade.
+用上一輪修好嘅原創校園作基礎，加咗一個可以完整步行嘅尖沙咀海濱場景。**冇新增外部 library、冇 CDN、冇 build step；仍然係解壓縮後雙擊 `index.html` 就玩到。**
 
-## Take a walk
+## 點開始
 
-Keep `index.html`, `style.css` and the `src` directory together. **Double-click `index.html`** in a modern browser with WebGL enabled. The scene loads directly from disk and works offline. All geometry, lettering, lighting and map graphics are generated locally.
+1. 解壓縮成個 ZIP，保持 `index.html`、`style.css` 同 `src/` 喺一齊。
+2. 雙擊 `index.html`，用支援 WebGL 嘅完整瀏覽器開啟。
+3. 撳畫面上方 **「尖沙咀實景」**，或者歡迎卡 **「去尖沙咀海濱行一轉」**。
+4. 撳 **「帶我行一轉」** 睇海旁新手教學；熟手可撳「我識玩，直接行」。
+5. 撳 **「香港時間」**，揀日期、時間、夏日驟雨／冬日晴空／維港暮色，再行同一段路睇光影點變。
 
-Select **Start walking** to capture the mouse. Follow the terracotta lines toward the clock, or open the field guide and choose **Walk from here** for a different starting point. The live compass, map arrow and location card follow your position.
+普通 `index.html` 保留原創校園入口；實景場景用同一檔案嘅 `?scene=harbour` 參數，唔會另開伺服器。上方「原創校園」可以返去上一輪內容。切換場景會重新載入頁面；已儲存進度各自保留，行緊嘅任務要重新開始。
 
-| Action | Control |
+如果原本用靜態網站或者本機伺服器開，照舊可用。遊戲唔需要網絡；只有你主動撳官方資料連結，瀏覽器先會開外部網站。手機需要完整瀏覽器／能正常載入相鄰本機檔案嘅方式；檔案預覽未必支援 WebGL。
+
+## 今輪落咗邊啲真實細節
+
+| 部分 | 實際改動 |
 | --- | --- |
-| Walk forward, left, backward, right | W, A, S, D |
-| Walk faster | Hold Shift while moving |
-| Look around | Move the captured mouse, drag the scene, or use the arrow keys |
-| Start walking | Enter with the scene focused, or **Start walking** |
-| Stop and release the mouse | Esc |
-| Switch lighting | N, or **Day** and **Night** in the header |
-| Toggle a rain shower | R, or the rain-cloud button in the header |
-| Open the field guide | M, **Field guide**, or the small campus map |
-| Select a destination | Choose its name or its numbered marker in the guide |
-| Follow walking directions | Select **Route to press** in the field guide |
-| Start a guided walk | Open **Field guide → Guided walks**, choose an itinerary and select **Start guided walk** |
-| Continue after reading a stop | F, **Next stop**, or **Finish walk** at the last lookout |
-| End a route | X, or the close button beside the directions |
-| Collect a stamp within reach | E, or **Stamp notebook** |
-| Open or put away the field camera | C, or the camera button in the footer |
-| Find a photo study | Open **Field guide → Photo studies**, or use **Frame a study** at a brass lookout tile |
-| Compose a postcard | Drag or use the arrow keys, then use + or − to zoom |
-| Take and save a postcard | Space or **Take postcard**, then **Save PNG** in the preview |
-| Toggle campus sound | V, or the sound button in the footer |
-| Show controls / close a panel | ? for controls, Esc to close |
-| Return to the opening viewpoint | **Reset view** |
+| 地點與尺度 | 七個地點：天星碼頭、鐘樓、文化中心、太空館、藝術館、梳士巴利花園、星光大道；有來源嘅地標經緯度換成米制座標，保留東西南北同地標之間距離 |
+| 道路與海岸 | 按康文署場地圖重建梳士巴利道、廣東道、彌敦道、碼頭巴士總站、廣場、海濱步道及海岸相對關係；地圖有北向及 100 m 比例尺 |
+| 鐘樓 | 44 m 塔身另加 7 m 避雷針，紅磚／花崗石色、八角頂部、四個鐘面；指針會跟所選香港時間更新 |
+| 其他地標 | 文化中心曲頂、太空館白色蛋形穹頂、藝術館水波摺面及玻璃、花園橢圓草地、碼頭與綠白雙層渡輪 |
+| 星光大道 | 四個實際最高 4 m 嘅棚架、木色海旁扶手、淺色鋪地及原創紀念圖案；唔複製名人手印 |
+| 街名牌 | 依路政署 H2206D 嘅白底、黑字、黑邊同 324 mm 牌高，加入真實中英街名；使用系統字體 |
+| 天氣與日照 | 天文台 1991–2020 十二個月氣候常值；HKT 固定 UTC+8；NOAA 太陽位置公式實際控制日照方向、建築投影及暮光 |
+| 導覽與玩法 | 七個新印章、三個新攝影題、兩條實景導賞路線、海旁奶茶跑腿、海旁尋景；內容連到各地標官方來源 |
 
-On a touchscreen, select **Start walking**, hold a direction on the pad and drag the scene with another finger to turn. Mouse dragging and keyboard looking also work when the browser declines mouse capture. The system’s reduced-motion preference gives a steady walking camera and immediate lighting changes.
+### 新玩法點玩
 
-Daylight casts tree and colonnade shadows across the paving. At night the sky fills with stars, windows light up and twelve lanterns illuminate the paths. Switching the light preserves your position. If graphics are unavailable, the page shows a recovery message. If the browser restores an interrupted graphics context, the walk resumes at the same viewpoint.
+**海旁奶茶跑腿**：按 `J`，去天星碼頭旁嘅遊戲觀察點按 `E` 拎兩杯奶茶，再送去藝術館同星光大道。拎餐後先計時，目標 **6 分鐘**；快步按實際行走距離灑茶，慢行可以保留滿度。測試沿導航完成路線約 679 m；實際距離會因位置同繞路改變。超時仍然可以完成。
 
-## Run the tests
+**海旁尋景**：依三條廣東話線索親自搵地標，去到遊戲印章台按 `E` 揭盅。按 `H` 先開提示同導航；重複開同一個提示唔會重複扣評分。
 
-From this folder, run the following command with Node.js. The suite uses the Node standard library and was verified with Node **22.22.3**.
+**三個攝影題**：日間 2× 鐘樓、日間 1× 太空館、夜間 1× 藝術館。到觀察地磚按 `C`，按提示調構圖、光線同倍率，再影相。明信片會寫所選日期、HKT、方向同 OSM 歸屬。
+
+## 操作
+
+| 動作 | 操作 |
+| --- | --- |
+| 開始／停止行走 | Start walking／Stop walking；場景焦點下按 Enter |
+| 行路／快步 | WASD／Shift；手機方向掣／快步掣 |
+| 轉頭 | 滑鼠、拖動畫面或箭嘴 |
+| 收起選單／放開滑鼠 | Esc |
+| 地圖、集章、導賞、攝影題 | M／Field guide／小地圖 |
+| 任務 | J |
+| 蓋章／拎餐／交收／答線索 | E／畫面互動掣 |
+| 尋景提示 | H |
+| 下一個導賞停站 | F |
+| 收起目前任務或路線 | X |
+| 相機／快門 | C／Space |
+| 日夜／驟雨／聲音 | N／R／V |
+| 精確日期時間與來源 | 「香港時間」／畫面下方來源列 |
+| 靈敏度、定鏡、教學重播 | ⚙ |
+
+實景模式嘅 Day／Night／N 會切到所選日期嘅 15:00／20:00 HKT；時間滑桿可逐分鐘調整。「套用裝置嘅香港時間」會讀取電腦時間再換成 UTC+8。所選時間會停留，唔會自動快轉；遊戲任務計時同日照時間分開。
+
+開選單、影相、停止行走、失焦、背景分頁或圖像中斷，任務都會暫停。瞬移到觀景點、Reset view 或改用導賞會取消目前任務，避免跳站完成。
+
+## 真實資料、原創部分同限制
+
+**© OpenStreetMap contributors** · 地理資料以 [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 使用。畫面、來源視窗及實景 PNG 明信片都有歸屬。星光大道西段參考點另歸屬 GeoNames（CC BY 4.0）。完整細項見 [SOURCES.md](SOURCES.md) 同 [DATA_LICENSE.md](DATA_LICENSE.md)。
+
+地標座標有公開來源；道路、海岸、建築外框及觀察點係按官方場地圖手工重建嘅近似值，唔係測量模型。除有官方數值嘅鐘樓及 4 m 棚架外，其他尺寸有明確標示為估算。太空館官方 **23 m 係館內投影幕**，本作冇當成外殼直徑。遠岸及北面城景係簡化背景，室內同完整街道路口未有重建。
+
+天文台數字係 **1991–2020 長期平均，唔係當日預報或即時觀測**。日期、太陽角度、日出日落用離線公式估算；畫面亮度、雲、雨、星點同波浪係藝術呈現。日期輸入範圍 1900–2100，呢個範圍唔代表所有年份都有官方逐日氣象數據。
+
+印章台、攝影地磚、奶茶交收點同謎題係原創遊戲設施，唔表示真實場地有同款服務。全部場景幾何、文字圖集、印記同音效由本地程式生成，**冇使用 Google Maps／Street View 圖片、地圖圖磚或第三方相片貼圖**。
+
+## 存檔與舊版相容
+
+- 原創校園嘅集章、攝影、兩個任務同儲存鍵維持相容。
+- 實景場景有獨立嘅印章、攝影同最佳成績 namespace；唔會將兩個場景都有嘅 `garden` 當成同一個印章。
+- 完成後保存最佳成績；未完成任務唔會跨重新載入續玩。
+- 儲存被封鎖／用盡時仍然玩得，介面會顯示今次紀錄。
+- `file://` 儲存範圍由瀏覽器決定；移動資料夾或換瀏覽器可能用另一份紀錄。
+
+## 驗證與檔案
+
+遊玩唔需要 Node。開發測試只用 Node 標準庫：
 
 ```sh
 node tests/run.js
 ```
 
-The runner executes all `*.test.js` suites in one process, prints each result and returns a failing exit code if an assertion fails. It runs entirely in the terminal.
+本輪最終結果同圖像驗證詳見 [TEST_REPORT.md](TEST_REPORT.md)。新增測試涵蓋兩個場景載入、真實座標、完整步行送餐、全地標路徑、攝影視線、HKT／閏日、天文台年曆校準、陰影更新、鐘針、資料歸屬同存檔隔離。舊有 134 個測試保留。
 
-- Math and mesh tests cover camera transforms, projection, normals, winding, primitive dimensions and deterministic generation.
-- Simulation tests cover movement at different refresh rates, mouse smoothing, wall sliding, collision clearance, lighting transitions and reduced motion.
-- Campus tests find walkable routes to all seven approaches, through the arcade, into the pavilion, up the terrace ramp and across Moon Gate Pool. Rays through the generated triangles check the water surface, gate opening and views from the photo lookouts.
-- Integration tests load the actual HTML’s script sequence in Node, exercise the controls and both maps, and simulate graphics failure, retry and restoration. A recording WebGL interface checks shader interfaces, draw ranges, depth state, texture sizes and uploads. Pixel output, driver compilation and achieved frame rate depend on the browser and GPU.
-
-## How it works
-
-| Files | Responsibility |
+| 檔案 | 用途 |
 | --- | --- |
-| `src/math.js`, `src/mesh.js` | Vector and matrix operations, seeded randomness and faceted mesh primitives |
-| `src/places.js`, `src/terrain.js` | The landmark catalogue, stamp designs, surface materials and walking elevations |
-| `src/architecture.js`, `src/campus.js` | Building facades, clock faces, hills, trees, furniture, signs and collision shapes |
-| `src/moon-pool.js` | Moon gate masonry, reed basins, causeway and water geometry |
-| `src/simulation.js` | Ground movement, collision substeps, damped camera motion, light transitions and landmark proximity |
-| `src/collision.js`, `src/navigation.js` | Player clearance, continuous checks along a walking segment, route planning and live turns |
-| `src/notebook.js`, `src/field-guide.js` | Stamp reach and storage, notebook artwork, guide selections and walking directions |
-| `src/walks.js`, `src/guide-sections.js` | Guided itineraries, arrival and progression, route previews and the study album |
-| `src/weather.js` | Shower transitions, rain geometry and shelter footprints |
-| `src/soundscape.js` | Procedural audio samples, environmental mixing and footfall timing |
-| `src/postcard.js`, `src/field-camera.js` | Print layout, captions, viewfinder controls and local PNG export |
-| `src/photo-studies.js` | Lookout reach, lens framing and exposure conditions |
-| `src/map.js` | North-up map projection, cached plan drawing, heading and marker selection |
-| `src/renderer.js` | Raw WebGL shaders, a sign texture atlas, shadow baking and adaptive render resolution |
-| `src/app.js` | Input, on-screen controls, accessible dialogs and the animation loop |
+| `src/harbour-data.js` | 地理基準、地標經緯度、米制轉換與手工重建佈局 |
+| `src/harbour-world.js` | 尖沙咀場景、地標模型、海岸、欄杆、建築與碰撞 |
+| `src/harbour-places.js` | 實景筆記、來源、印章、導賞、攝影及玩法設定 |
+| `src/hk-environment.js` | 天文台數值、UTC+8、太陽位置、日出日落 |
+| `src/reality-ui.js` | 場景切換、香港時間、氣候數據及來源視窗 |
+| `data/harbour-anchors.json` | 可編輯、附來源與授權嘅地理數值快照 |
+| `data/hk-climate-normals-1991-2020.json` | 可讀取嘅十二個月氣候表及量度定義 |
+| `tests/` | 全部既有及新增測試，無額外 npm 套件 |
+| `docs/CAMPUS_HISTORY.md` | 原創校園上一輪完整說明及早期版本歷史 |
 
-Classic scripts support direct opening from the filesystem. The geometry and simulation modules also export their functions to Node. The renderer targets 60 fps by uploading static geometry once, baking the daylight shadow map and drawing the sky, campus and signs in three draws per clear frame. Resolution adjusts under sustained load. A stationary view sleeps whenever rain streaks are inactive.
+JSON 係方便查閱／再用嘅快照；遊戲用 classic scripts 內嵌數值，唔用 `fetch()` 載入 JSON，所以直接開本機檔案亦可運作。
 
-## Round 2
+## Round 1 (Codex)
 
-### Walking directions
+雙擊 `index.html`，喺歡迎卡撳 **「揸九龍塘小巴」**，或者隨時用頂欄「九龍塘小巴」開車。由九龍塘站附近嘅根德道出發，揸約 **1.58 km** 到廣播大廈。沿途四個遊戲站依次係森麻實道、歌和老街兒童遊樂場、逸夫行政樓同廣播大廈。小巴自動轉彎，你負責油門、泊位同開門。
 
-Choose a place in the field guide to preview the walk from your current position. Select **Route to press** and follow the arrow beside the compass to the next turn. The distance in metres covers the rest of the walk. The line on both maps ends at the stamp tile. Routes allow room around planters, benches and columns. Take a different turn and the directions update. **Walk from here** takes you directly to the selected viewpoint.
+| 操作 | 司機要做嘅事 |
+| --- | --- |
+| **W / ↑** 或按住「油門」 | 加速，放手滑行。右上街圖會標示行車位置、街名同停站次序。 |
+| **S / ↓** 或按住「煞車」 | 接近車站時睇泊位尺。白針預計依家持續煞車會停喺邊，入到黃色範圍就煞停。 |
+| **Space** 或「開門」 | 要停定先上落客。離站牌中心 1.5 m 內得 100 分，全程滿分 400。過站可以重試，會加五秒，該站得 50 分。 |
+| **Esc / ?** | 暫停或打開司機手冊。離開視窗、背景分頁或圖像中斷都會暫停，返嚟按「繼續行車」。 |
 
-### Five campus impressions
+**街坊班** 用 16:30 HKT 嘅午後陽光，冇限時，泊位容許前後各 9 m。**黃昏快班** 用 17:38 HKT 嘅暮色，泊位收窄到前後各 5 m，要喺 2 分 35 秒內開最後一站車門。完成後張車票會列出每站泊位誤差同分數，兩班車各自儲存最高分，同分計最快時間。同一條路可以再開一次，試吓煞遲少少。
 
-Each landmark has a hand press with its own enamel emblem. Look for the brass-edged octagonal tile in front of it. Press **E** or tap **Stamp notebook** within reach to print the matching design in the field guide and reveal a note about the place. The arcade entry includes a tactics sketch on a milk-tea order.
+**(c) OpenStreetMap contributors** · ODbL 1.0。本輪直接讀取隨遊戲附送嘅 [九龍塘街圖](data/osm-kowloon-tong.js)。快照已將經緯度投影成東向 x、南向 z 嘅米制座標，基準係 22.341410°N、114.190822°E。遊戲平移原點到快照嘅九龍塘鐵路站記錄附近，保留實際距離，小巴位置可以反算做經緯度。車線沿相連嘅根德道、歌和老街、窩打老道、聯合道同廣播道行走。班次、上落客位同限時係原創玩法。
 
-The notebook saves each impression locally when browser storage is available. If storage is blocked or full, the count says **this visit** and collecting continues for the current session. Resetting the viewpoint keeps the notebook.
+快照有 **1,221 條道路記錄**，當中 **1,202 條**有足夠相異頂點可以畫線。地面鐵路、車站、球場同遊樂場用快照定位，地下觀塘綫顯示喺街圖。**769 個建築外框全部只剩一個相異頂點**。場景以該點、用途同附近街道方向估算外形，保留 **404 個有提供嘅高度**，其餘按類型估高。山脊、窗格、天台同月台設施屬簡化模型。詳見 [資料授權](DATA_LICENSE.md)。
 
-### Rain and shelter
+街道、樓宇同招牌一次上載到 WebGL。約 4.5 萬個靜態三角形共用一個場景網格，小巴、趟門同煞車燈重用各自嘅緩衝區。日照用香港座標同 2026 年 11 月 26 日嘅太陽位置計算，轉班次先更新固定陰影。成排窗格靠著色器畫出，遠處會淡化。開車前畫面靜止時會停畫。
 
-Press **R** for a shower at either time of day. The ridgeline fades into mist, exposed paving picks up light at shallow angles, and wind slants the rain across the court. Walk under the library eave, arcade, cloister or Fern Garden pavilion to see the **Under cover** indicator and watch the rain beyond the roof edge.
+返到校園或者尖沙咀步行，導航卡而家會提早顯示下一個轉彎方向同距離。繞過建築、欄杆或轉去另一條可行路線後，提示會跟住更新。
 
-Animated rain adds one depth-tested draw using a reusable mesh. Its motion pauses while a dialog is open or the tab is hidden. Reduced motion gives the wet lighting immediately and keeps the air still.
-
-### Fixes and verification
-
-The camera now settles when only Shift or opposing movement keys are held, and enabling reduced motion mid-stride clears head bob immediately. A repeated animation timestamp no longer stalls walking. The renderer keeps the sign atlas within power-of-two texture limits and releases graphics resources before retrying an interrupted draw.
-
-Run `node tests/run.js` to check the complete walk in Node. The expanded suite steers with the displayed turn arrow to collect all five stamps, reopens the saved notebook, checks thin walls and roof edges, and exercises blocked storage, rain rendering and WebGL recovery.
-
-## Round 3
-
-### Kite Terrace
-
-Follow the south promenade east to the timber ramp. The boards climb 2.55 metres to an open deck where four copper panels fold into a kite. Walk around its base to catch the different colours on each face. Both maps show the deck and its entrance. Choose **Kite Terrace** in the field guide for a route to its stamp press or a starting view of the sculpture. A notebook with the original five impressions opens with one space left for the copper kite.
-
-### Field camera and postcards
-
-Press **C** to stop and frame the view. Drag or use the arrow keys to aim. The **−** and **+** controls switch between 1×, 2× and 3× lenses. Press **Space** or **Take postcard** to see a paper print of the full frame, with the place, lighting, weather, bearing and lens in the margin. **Save PNG** downloads it locally. **Retake** returns to the viewfinder. Press **Esc** there to return to the walk and your directions.
-
-### Campus sound
-
-Press **V** to listen. A pair of bird calls grows clearer near Fern Garden, evening insects take over after dark, and showers sound different under the eaves. Your footfalls change from stone to hollow timber as you climb the ramp. The page synthesizes the sounds on the first use of each voice. Ambient loops follow the audio clock, so a quiet view can sleep while the garden keeps singing. Sound pauses in dialogs, in the background and during graphics recovery.
-
-### Fixes and verification
-
-The camera now stands on the pavilion floor as well as the raised deck. Movement checks the full length of each substep, closing a gap where a short stride could clip the edge of a round post. Clearing a saved notebook in another tab refreshes the open guide and preserves impressions that could only be saved for this visit. An interrupted sign upload or shadow bake now releases its graphics resources before a retry.
-
-`node tests/run.js` exercises the six-stop walk, ascent and descent, old notebooks, lens alignment and local print capture. The recording interfaces also check late PNG callbacks, graphics loss during a retake, sound-device failure and delayed audio permission. These checks run entirely in Node.
-
-## Round 4
-
-### Moon Gate Pool
-
-Follow the green sign west from Banyan Court. A level stone causeway passes through a terracotta ring, with reeds and lily pads on either side. Walk along the bank to see the gate’s reflection move across the water. A shower breaks it into ripples, and amber tiles pick out the crossing at night. The **Water ring** stamp waits on the west bank. A six-stamp notebook opens with its original impressions and one space for the new design.
-
-### Two guided walks
-
-Open **Field guide → Guided walks**. **Water & copper** visits the pool, tower and terrace. **Between lectures** leads from the library to the arcade noticeboard and the garden pavilion. Each preview numbers the stops and gives the walking distance from your current position.
-
-Select **Start guided walk** and follow the compass arrow. At each lookout the arrow points out the subject and a short field note stays on screen while you explore or take a postcard. Press **F** or select **Next stop** when you’re ready. Use **Finish walk** at the final stop, or **X** to leave the itinerary early.
-
-### Three photo studies
-
-Look for a brass viewfinder tile, or choose **Frame from lookout** in the guide to start at one. Photograph the tower hands at 2× in daylight, the upper copper fold at 1× after dark, or the pool’s green keystone at 1× in a shower. The viewfinder helps you centre the subject and choose the lens and conditions. Once it reads **In frame**, take the postcard to print the study title in its margin.
-
-The guide displays a thumbnail of your latest matching exposure at each lookout for this visit. Completion marks carry over when local storage is available. **Save PNG** keeps the full postcard.
-
-### Fixes and verification
-
-Reversing away from a wall now works on the first keypress after the camera goes idle. An unfocused window pauses rain streaks and pool ripples together. Stamp routes and guided walks share the same collision-aware planner, and stamps and photo studies use separate keys in the same local collection code.
-
-`node tests/run.js` runs 112 tests. They steer the walk from its displayed arrows, check the camera’s sightlines against the mesh, take all three prints and exercise full storage, interrupted captures and graphics restoration. The water renders in the existing campus draw, keeping a clear frame at three draws.
+用 `node tests/run.js` 跑完整測試。今輪嘅 Node 測試會沿實際街線驗距、檢查樓高、相機視線同繪圖批次，用畫面嘅煞車提示揸完四站，再驗證車票、重玩、觸控、暫停同圖像恢復。實機幀率仍要視乎裝置同解像度。

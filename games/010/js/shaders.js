@@ -177,14 +177,15 @@
         bool windowPane = v_street.x >= -0.01;
         if (windowPane) ink.rgb = windowPrint(ink.rgb);
         vec3 n = normalize(v_normal);
-        float direct = max(dot(n, u_sun), 0.0);
+        float solarBeam = smoothstep(0.0, 0.035, u_sun.y);
+        float direct = max(dot(n, u_sun), 0.0) * solarBeam;
         float visibility = sunlight(n);
         float sky = 0.5 + 0.5 * n.y;
         vec3 bounce = mix(vec3(0.48, 0.45, 0.38), vec3(0.74, 0.77, 0.73), sky);
         vec3 fill = vec3(0.10, 0.12, 0.13) * max(dot(n, vec3(0.86, 0.24, 0.44)), 0.0);
         vec3 lamp = vec3(0.43, 0.38, 0.31) * direct * visibility;
         vec3 halfVector = normalize(u_sun + normalize(u_eye - v_position));
-        float glint = pow(max(dot(halfVector, n), 0.0), 36.0) * v_material.y * visibility;
+        float glint = pow(max(dot(halfVector, n), 0.0), 36.0) * v_material.y * visibility * solarBeam;
         vec3 color = ink.rgb * v_color * (bounce + lamp + fill) + vec3(0.48, 0.43, 0.32) * glint;
         if (u_blind > 0.0 && v_position.x > -4.12 && n.y > 0.1) {
           float run = v_position.x + 4.15;
@@ -199,7 +200,7 @@
         if (u_night > 0.0) {
           float enamelSign = smoothstep(3.45, 3.75, v_position.y);
           vec3 tungsten = vec3(0.86, 0.53, 0.25) * (kitchenLight(v_position) + enamelSign*0.59);
-          vec3 evening = ink.rgb * v_color * (vec3(0.40, 0.48, 0.62) + tungsten + lamp*0.20);
+          vec3 evening = ink.rgb * v_color * (vec3(0.40, 0.48, 0.62) + tungsten);
           if (windowPane) evening = ink.rgb;
           color = mix(color, evening, u_night);
         }

@@ -44,7 +44,7 @@ test('shader pairs have balanced GLSL entry points, matched varyings and portabl
   for (const pass of ['pick','shadow','surface']) assert.match(shaders[pass].fragment,/discard;/);
   assert.match(shaders.pick.fragment,/v_id\s*\/\s*255\.0/);
 });
-test('all printed signs and eight different illustrations paint with balanced drawing state',()=>{
+test('all printed signs and ten different illustrations paint with balanced drawing state',()=>{
   const p=openPage();
   assert.deepEqual(p.errors,[]);
   const atlas=p.doc.elements.find(e=>e.tag==='canvas' && e.width===2048);
@@ -53,7 +53,7 @@ test('all printed signs and eight different illustrations paint with balanced dr
   assert.ok(atlas.paper.texts.includes('H A L F   P A S T   T E A'));
   assert.ok(atlas.paper.texts.includes('MILK TEA'));
   const index=p.$('object-list');
-  assert.equal(index.children.length,8);
+  assert.equal(index.children.length,10);
   const drawings=new Set();
   for (const c of index.children) {
     const art=c.children[0].paper;
@@ -105,7 +105,9 @@ test('actual model coordinates pick the correct slip through page offsets, fract
   const {width,height,left,top}=p.doc.rect;
   const camera=sim.camera(sim.createView(false),width,height);
   const samples=[[1.33,1.36,1.79],[-2.86,.98,2.88],[-2.82,1.24,1.39],
-    [3.49,2.615,-3.035],[3.27,1.76,-1.97],[3.43,.42,2.68],world.notes[6].anchor,world.notes[7].anchor];
+    [3.49,2.615,-3.035],[3.27,1.76,-1.97],[3.43,.42,2.68],
+    world.notes[6].anchor,world.notes[7].anchor,world.notes[8].anchor,world.notes[9].anchor];
+  assert.equal(samples.length,10);
   for (const [i,sample] of samples.entries()) {
     const position=M.project(sample,camera.matrix,width,height);
     tap(p,left+position.x,top+position.y);
@@ -277,7 +279,7 @@ test('hidden pages suspend animation and reduced motion holds steam and camera s
   assert.equal(p.$('orbit').getAttribute('aria-pressed'),'true');
   assert.notEqual(probes[0],p.gl.uploads.at(-1).probe);
 });
-test('a missing WebGL context leaves a readable fallback and eight fully usable slips',()=>{
+test('a missing WebGL context leaves a readable fallback and ten fully usable slips',()=>{
   const p=openPage({noWebGL:true});
   assert.equal(p.$('scene-error').hidden,false); assert.match(p.$('error-title').textContent,/WebGL is unavailable/);
   assert.match(p.$('error-copy').textContent,/hardware acceleration/);
@@ -287,7 +289,15 @@ test('a missing WebGL context leaves a readable fallback and eight fully usable 
   p.$('object-list').children[5].click(); assert.equal(p.$('note-title').textContent,'Shop cat');
   p.$('next').click(); assert.equal(p.$('note-title').textContent,'Counter fan');
   p.$('next').click(); assert.equal(p.$('note-title').textContent,'Booth radio');
+  p.$('next').click(); assert.equal(p.$('note-title').textContent,'French toast');
+  p.$('next').click(); assert.equal(p.$('note-title').textContent,'Counter till');
   p.$('next').click(); assert.equal(p.$('note-title').textContent,'House milk tea');
+  for (const [i,note] of world.notes.entries()) {
+    assert.equal(p.$('note-title').textContent,note.title);
+    assert.equal(p.$('note-number').textContent,String(i+1).padStart(2,'0'));
+    p.$('next').click();
+  }
+  assert.equal(p.$('note-title').textContent,'House milk tea');
   p.$('guide-open').click(); assert.ok(p.$('guide').open);
   p.$('guide-close').click(); assert.equal(p.$('guide').open,false); assert.equal(p.doc.activeElement,p.$('guide-open'));
 });

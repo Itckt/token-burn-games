@@ -73,13 +73,15 @@
 
     function syncControls() {
       const active = Boolean(enabled && route);
+      const real = !!world?.site?.real;
       for (const [kind, tool] of Object.entries(mapTools)) {
         const selected = draft?.kind === kind;
-        tool.button.disabled = !active || !sheet;
+        tool.button.disabled = !active || !sheet || (real && kind !== "transect");
+        tool.button.title = real && kind !== "transect" ? "東壩保留固定地貌；呢項實驗適用虛構地形" : "";
         tool.button.textContent = selected ? tool.cancel : tool.label;
         tool.button.setAttribute("aria-pressed", String(selected));
       }
-      chartButton.disabled = !active;
+      chartButton.disabled = !active || real;
       legend.hidden = !chart || !sheet;
       scope.disabled = !active || !sheet;
       scope.hidden = !!draft || !sheet;
@@ -89,7 +91,7 @@
       sail.hidden = course?.kind !== "passage";
       sail.disabled = launch.disabled || sail.hidden || !waterVisible;
       restore.hidden = !course || course.kind === "inlet";
-      restore.textContent = world?.id === "caldera" ? "Restore crater route" : "Restore inlet route";
+      restore.textContent = real ? "返回官方步道" : world?.id === "caldera" ? "Restore crater route" : "Restore inlet route";
       hint.hidden = !draft;
       map.tabIndex = draft ? 0 : -1;
       map.dataset.plotting = String(!!draft);
@@ -98,7 +100,7 @@
       courseChanged?.(grid, route, active, !!draft);
     }
     const inlet = () => ({ kind: "inlet", points: Q.inletPath(world) });
-    const defaultName = () => world.id === "caldera" ? "Crater crossing" : "Inlet traverse";
+    const defaultName = () => world.site?.real ? "東壩官方步道 · 示意高程" : world.id === "caldera" ? "Crater crossing" : "Inlet traverse";
     const runoff = source => ({ kind: "runoff", source, ...H.traceRunoff(grid, source, level, A.sim.FLIGHT_BOUND) });
     function passage(a, b) {
       const points = W.findPassage(grid, a, b, level, A.sim.FLIGHT_BOUND);
@@ -121,6 +123,8 @@
       grid = nextGrid;
       sheet = nextSheet;
       chartSheet = null;
+      if (world.site?.real) setChart(false);
+      byId("profile-water").style.display = byId("profile-datum").style.display = world.site?.real ? "none" : "";
       level = nextLevel;
       if (!keepCourse || !course) {
         draft = null;
@@ -157,9 +161,9 @@
     }
     function refresh(view, bearing) {
       camera = view;
-      const { hit, flight } = annotations?.() || {};
+      const { hit, flight, expedition } = annotations?.() || {};
       const pose = [Math.round(view.position[0] * 8), Math.round(view.position[2] * 8), bearing,
-        map.width, map.height, Math.round(distance * 10), flight?.splits.length,
+        map.width, map.height, Math.round(distance * 10), flight?.splits.length, expedition?.collected,
         hit && Math.round(hit.x * 8), hit && Math.round(hit.z * 8)].join("/");
       if (distance === displayedDistance && pose === mapPose) return;
       const s = Q.stationAt(route, distance);
@@ -179,7 +183,7 @@
       }
       if (sheet && pose !== mapPose) {
         if (chart && !chartSheet) chartSheet = art.depthChart(sheet, grid, level);
-        art.drawMap(map, chart ? chartSheet : sheet, view, { route, station: s, draft, overview, hit, flight,
+        art.drawMap(map, chart ? chartSheet : sheet, view, { route, station: s, draft, overview, hit, flight, expedition,
           runoff: course.kind === "runoff" });
       }
       mapPose = pose;
@@ -321,6 +325,7 @@
     return { setSurface, cancelPlot, seek, refresh, resize,
       setEnabled(value) { enabled = value; syncControls(); },
       setWaterVisible(value) { waterVisible = value; syncControls(); },
+      get onDefaultRoute() { return course?.kind === "inlet"; },
       get chart() { return chart; },
       get passage() { return course?.kind === "passage" ? course : null; },
       get runoffPoints() { return course?.kind === "runoff" ? course.points : null; },

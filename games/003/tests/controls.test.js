@@ -24,7 +24,7 @@ test('card clicks, hotkeys and lane buttons agree on the selection, placement, b
   const p = boot();
   p.byId('cards').children[3].click();
   assert.equal(p.byId('deploy-name').textContent, 'Coil Mortar');
-  assert.equal(p.byId('unit-info').textContent, B.CARD.mortar.info);
+  assert.equal(p.byId('unit-info').textContent, B.CARD.mortar.localInfo || B.CARD.mortar.info);
   p.click('lane-b');
   assert.equal(p.match.phase, 'playing');
   assert.equal(p.byId('phase-text').textContent, 'LIVE MATCH');

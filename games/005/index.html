@@ -1,21 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-HK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f7f1">
-  <meta name="description" content="An interactive 3D field study of the suspended block inside an instant-noodle cup.">
+  <meta name="theme-color" content="#214d43">
+  <meta name="description" content="Last Orders 最後一轉 · 揸住杯麵外賣車，喺香港五個真實街口煞車送餐。CURL CLUB 宵夜研究所離線 3D 小遊戲。">
   <link rel="icon" href="data:,">
-  <title>Inside the noodle cup · Object Atlas</title>
+  <title>Last Orders 最後一轉 · CURL CLUB 宵夜研究所</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="shift.css">
   <script defer src="js/math.js"></script>
   <script defer src="js/meshes.js"></script>
+  <script defer src="js/hk-geography.js"></script>
+  <script defer src="js/streetscape.js"></script>
+  <script defer src="js/hk-weather.js"></script>
   <script defer src="js/packing.js"></script>
   <script defer src="js/design.js"></script>
   <script defer src="js/strands.js"></script>
   <script defer src="js/slices.js"></script>
   <script defer src="js/lesson.js"></script>
   <script defer src="js/observations.js"></script>
+  <script defer src="js/gl-program.js"></script>
   <script defer src="js/renderer.js"></script>
   <script defer src="js/drawing.js"></script>
   <script defer src="js/bench-views.js"></script>
@@ -25,6 +30,14 @@
   <script defer src="js/bench.js"></script>
   <script defer src="js/lesson-tools.js"></script>
   <script defer src="js/playback-controls.js"></script>
+  <script defer src="js/challenges.js"></script>
+  <script defer src="js/arcade.js"></script>
+  <script defer src="js/guide.js"></script>
+  <script defer src="js/world.js"></script>
+  <script defer src="js/last-orders.js"></script>
+  <script defer src="js/van-scene.js"></script>
+  <script defer src="js/van-renderer.js"></script>
+  <script defer src="js/van-shift.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -57,23 +70,71 @@
     </defs>
   </svg>
   <header class="masthead"><div class="page mast-inner">
-    <div class="brand"><span class="brand-mark"><svg class="icon"><use href="#i-atlas"/></svg></span><span>Object Atlas</span></div>
-    <span class="brand-description">An interactive field guide</span>
-    <button id="help-open" class="help-button" aria-haspopup="dialog"><svg class="icon"><use href="#i-keys"/></svg>Controls</button>
+    <div class="brand"><span class="brand-mark"><svg class="icon"><use href="#i-steam"/></svg></span><span>CURL CLUB<small>宵夜研究所</small></span></div>
+    <span class="brand-description">香港 · Hong Kong</span>
+    <div class="header-actions"><a class="lab-link" id="lab-link" href="#cup-lab">Cup lab <span aria-hidden="true">↘</span></a><button id="guide-open" class="help-button" aria-controls="quick-start" aria-expanded="true">新手指引</button><button id="help-open" class="help-button" aria-haspopup="dialog"><svg class="icon"><use href="#i-keys"/></svg>操作</button></div>
   </div></header>
   <main class="page">
-    <section class="intro" aria-labelledby="page-title">
-      <div class="eyebrow"><span class="orange-rule"></span>Food engineering</div>
-      <h1 id="page-title">Inside the noodle cup<span>.</span></h1>
+    <section id="last-orders" class="shift" lang="en" aria-labelledby="shift-title">
+      <div class="shift-heading">
+        <div><h1 id="shift-title">Last <em>Orders</em> <span lang="zh-HK">最後一轉</span></h1>
+        <p>Deliver five hot noodle orders. Bring the van to a stop inside each striped bay.</p></div>
+        <div class="shift-totals"><div><small>Shift score</small><strong id="shift-score">000</strong></div><div><small id="shift-best-label">Best shift</small><strong id="shift-best">000</strong></div></div>
+      </div>
+      <div class="shift-board">
+        <div class="van-frame" id="van-frame" tabindex="0" aria-label="Delivery street. Space to brake, P to pause.">
+          <canvas id="van-view" role="img" aria-label="Noodle van on Lai Chi Kok Road in Mong Kok"></canvas>
+          <svg id="van-plan" role="img" aria-label="Plan view of the delivery street" hidden></svg>
+          <div class="van-place"><span id="van-district">Mong Kok · 旺角</span><strong id="van-street">荔枝角道</strong><small id="van-street-en">Lai Chi Kok Road</small></div>
+          <div class="van-time"><i></i><span id="van-clock">17:38 HKT</span></div>
+          <div class="van-camera"><span id="van-view-label">Street preview</span><button id="van-map-toggle" type="button" aria-pressed="false" aria-controls="van-plan">Street plan</button></div>
+          <div id="van-stamp" class="van-stamp" hidden><span id="van-stamp-zh"></span><strong id="van-stamp-en"></strong></div>
+        </div>
+        <section class="shift-ticket" aria-labelledby="shift-customer">
+          <div class="docket-no"><span>外賣單 / Delivery docket</span><b id="shift-number">01 / 05</b></div>
+          <h2 id="shift-customer">The herbalist</h2>
+          <p id="shift-address" class="shift-address">Lui Seng Chun · 雷生春</p>
+          <div class="drive-readings"><div><small id="shift-distance-label">Approach</small><strong id="shift-metres">52</strong> <span>m</span></div><div><small id="shift-speed-label">Cruise speed</small><strong id="shift-speed">27</strong> <span>km/h</span></div></div>
+          <div class="brake-scale" id="brake-scale" aria-hidden="true"><i id="bay-band"></i><i id="van-progress"></i><i id="brake-diamond"></i></div>
+          <div class="scale-key"><span><i class="diamond-key"></i> Predicted stop</span><span><i class="bay-key"></i> Delivery bay</span></div>
+          <p class="shift-feedback" id="shift-feedback" role="status">Tap the brake when the gold diamond enters the striped bay.</p>
+          <div class="shift-actions"><button id="shift-action" type="button"><span id="shift-action-text">Start shift · 開車</span><span aria-hidden="true">→</span></button><button id="shift-pause" type="button" hidden aria-pressed="false">Pause</button></div>
+          <div class="shift-options"><div class="shift-pace" role="group" aria-label="Shift difficulty"><button type="button" id="shift-regular" aria-pressed="true">Regular</button><button type="button" id="shift-easy" aria-pressed="false">Easy pace</button></div><button id="shift-sound" type="button" aria-pressed="false">Sound off</button></div>
+        </section>
+      </div>
+      <div class="shift-itinerary"><div class="shift-stock"><span>Shift sheet</span><strong id="shift-stock">2 spare orders</strong></div><ol id="shift-stops" aria-label="Delivery progress"></ol></div>
+      <div class="shift-foot"><span><kbd>Space</kbd> brake <i>·</i> <kbd>P</kbd> pause</span><span>Streets &amp; sites · Lands Department / AMO, Hong Kong SAR Government</span></div>
+      <p class="osm-note">OSM attribution reference · (c) OpenStreetMap contributors</p>
+    </section>
+    <section class="intro" id="cup-lab" aria-labelledby="page-title">
+      <div class="eyebrow"><span class="orange-rule"></span>今晚宵夜，你話事 <span class="edition-tag">VOL. 05 / 香港實景篇</span></div>
+      <div class="intro-heading"><div><h2 id="page-title">一杯麵，大有學問<span>。</span></h2><p class="english-title">Inside the noodle cup</p></div><button type="button" id="hero-play" class="hero-play"><span>開檔接單</span><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg><small>3 張訂單 · 隨時開始</small></button></div>
       <div class="intro-tools">
-        <p>Why is the noodle block suspended in the middle? Follow it from the packing line to the first pour.</p>
+        <p>拉闊麵餅、留好空位，再托穩杯麵穿過香港街頭。由一杯宵夜，玩明一個小設計。</p>
         <div class="mode-switch" role="group" aria-label="Study mode">
-          <button type="button" id="mode-lesson" aria-controls="lesson-panel" aria-pressed="true"><svg class="icon"><use href="#i-section"/></svg>Guided lesson</button>
-          <button type="button" id="mode-packing" aria-controls="packing-panel" aria-pressed="false"><svg class="icon"><use href="#i-caliper"/></svg>Packing bench</button>
+          <button type="button" id="mode-arcade" aria-controls="arcade-panel" aria-pressed="false"><svg class="icon"><use href="#i-steam"/></svg>宵夜挑戰</button>
+          <button type="button" id="mode-lesson" aria-controls="lesson-panel" aria-pressed="true"><svg class="icon"><use href="#i-section"/></svg>45 秒睇原理</button>
+          <button type="button" id="mode-packing" aria-controls="packing-panel" aria-pressed="false"><svg class="icon"><use href="#i-caliper"/></svg>自由實驗</button>
         </div>
       </div>
     </section>
+    <section id="quick-start" class="quick-start" aria-labelledby="guide-title">
+      <div class="guide-index"><span>新手開檔</span><strong id="guide-progress">01 / 03</strong></div>
+      <div class="guide-copy"><h2 id="guide-title">先睇杯底嘅空位</h2><p id="guide-copy">用三個小動作，認識你手上呢杯麵。</p></div>
+      <div class="guide-actions"><button type="button" id="guide-action" class="secondary-action">睇一眼杯底</button><button type="button" id="guide-next" class="text-action">下一步</button><button type="button" id="guide-skip" class="text-action">我識玩喇</button></div>
+    </section>
+    <section id="world-panel" class="world-panel" aria-labelledby="world-title">
+      <div class="world-heading"><div><span class="eyebrow">HONG KONG / 有根有據嘅街景</span><h2 id="world-title">由九龍塘，一路送到荃灣。</h2></div><span class="world-data-tag">離線地理資料 · 2026</span></div>
+      <div class="world-controls">
+        <label for="world-climate">氣候參考<select id="world-climate"><option value="autumn" selected>11 月 · 秋日</option><option value="summer">6 月 · 雨季</option></select></label>
+        <div class="world-clock"><label for="world-time">場景時間 <output id="world-time-value" for="world-time">19:30 HKT</output></label><input id="world-time" type="range" min="360" max="1380" step="1" value="1170" aria-describedby="world-solar"><div class="time-presets"><button type="button" id="world-noon">日中</button><button type="button" id="world-sunset">日落</button><button type="button" id="world-night">宵夜</button></div></div>
+        <button id="world-rain" class="secondary-action" type="button" aria-pressed="false">雨景示意：關</button>
+        <div class="world-weather"><strong id="world-temperature">22.2°C</strong><span id="world-humidity">相對濕度 72%</span><span id="world-rainfall">月平均雨量 39.3 mm</span></div>
+      </div>
+      <div class="world-context-note"><p id="world-solar">2026-11-26 · 日出 06:43 / 日落 17:38</p><span>天文台 1991–2020 氣候常值；非即時天氣。雨景由你選擇。</span></div>
+    </section>
     <div class="workspace">
+      <div class="stage-column">
       <section class="stage" id="stage" aria-label="Interactive noodle cup model">
         <canvas id="scene" tabindex="0" aria-label="Three-dimensional cup. Drag to orbit, scroll to zoom, or use the keyboard controls."></canvas>
         <svg id="callouts" aria-hidden="true"></svg>
@@ -86,18 +147,35 @@
         </div>
         <div class="stage-footer">
           <div class="gesture-help"><svg class="icon"><use href="#i-rotate"/></svg><span>Drag to orbit</span><i></i><span class="zoom-hint">Scroll to zoom</span></div>
-          <button class="reset-button" id="reset" title="Reset camera (R)" aria-label="Reset camera"><svg class="icon"><use href="#i-reset"/></svg></button>
+          <div class="camera-buttons"><button class="reset-button" id="zoom-out" title="Zoom out (−)" aria-label="縮小模型">−</button><button class="reset-button" id="zoom-in" title="Zoom in (+)" aria-label="放大模型">+</button><button class="reset-button" id="reset" title="Reset camera (R)" aria-label="Reset camera"><svg class="icon"><use href="#i-reset"/></svg></button></div>
         </div>
+        <div id="game-stage-hint" class="game-stage-hint" hidden><span class="status-dot"></span><span id="game-stage-copy">調校麵餅，睇實杯底空位</span></div>
+        <div id="street-stage-caption" class="street-stage-caption" hidden><strong id="street-stage-name">九龍塘</strong><span id="street-stage-detail">街區建築縮尺示意 · 杯麵放大觀察</span></div>
+        <div id="street-rain" class="street-rain" aria-hidden="true" hidden></div>
         <div id="model-error" class="model-error" hidden>
           <div role="status"><h2>3D view unavailable</h2><p id="error-detail">WebGL could not start. You can still use the lesson and the packing bench.</p></div>
           <div id="fallback-section" class="inset"><p id="fallback-reading" hidden></p></div>
         </div>
       </section>
-      <section class="notes" id="lesson-panel" aria-label="Current lesson step">
+      <section class="street-atlas" id="street-atlas" aria-labelledby="atlas-title">
+        <div class="atlas-heading"><div><span class="eyebrow">LANDS DEPARTMENT / 真實道路走向</span><h2 id="atlas-title">外賣路線地圖</h2></div><div class="atlas-view-switch" role="group" aria-label="地圖範圍"><button id="atlas-local" type="button" aria-pressed="true">街口</button><button id="atlas-overview" type="button" aria-pressed="false">全程</button></div></div>
+        <div id="world-stops" class="world-stops" role="group" aria-label="預覽沿途街區"></div>
+        <div class="atlas-canvas"><svg id="street-map" viewBox="0 0 760 320" role="img" aria-label="香港政府道路中心線繪製嘅離線地圖"></svg><span id="atlas-empty" hidden>地圖暫時不可用；街道同距離讀數仍然可用。</span></div>
+        <div class="atlas-status"><span id="atlas-location">九龍塘</span><button id="world-follow" type="button" aria-pressed="true">跟隨遊戲進度</button></div>
+        <div class="atlas-street-sign"><svg id="street-name-sign" viewBox="0 0 1500 324" role="img" aria-label="按香港路牌比例繪製嘅中英街名牌"><rect x="6" y="6" width="1488" height="312" rx="25" fill="#ffffff" stroke="#191919" stroke-width="12"></rect><text id="street-sign-zh" x="750" y="145" text-anchor="middle">聯合道</text><text id="street-sign-en" x="750" y="265" text-anchor="middle">Junction Road</text></svg><span>白底黑字 · 1500 × 324 mm 比例<br>路政署 H 2206D 參考；系統字型代替專用字型</span></div>
+        <div class="atlas-facts"><div><span>本段中心線長度</span><strong id="world-distance">—</strong></div><div><span>全程中心線長度</span><strong id="world-total">—</strong></div><div><span>路線起點座標</span><strong id="world-coordinate">—</strong></div></div>
+        <p id="world-roads" class="atlas-roads"></p><p id="world-landmark" class="atlas-landmark"></p>
+        <p class="atlas-legend"><span class="legend-route">遊戲中心線</span><span class="legend-building">已評級建築範圍</span><span class="legend-boundary">古蹟劃定地界</span><span>◆ 區內地標；未必位於主線旁</span></p>
+        <details class="world-source-details"><summary>資料來源、比例同示意範圍</summary><p>地圖採用地政總署道路中心線，北向朝上，同一座標比例；道路線寬用作分類，唔代表實際闊度。外賣路線只量度已選中心線幾何長度，唔係駕駛導航或車程估計。3 秒路測係壓縮咗嘅遊戲時間。</p><p>建築按有來源嘅層數、輪廓特徵重畫成縮尺示意，唔係實地測量模型。所有商店字樣均為原創，冇使用 Google Maps 或 Street View 圖片。</p><p id="world-data-credit">© 香港特別行政區政府。道路資料：地政總署／空間數據共享平台（CSDI）。</p><a href="SOURCES.md">完整來源、取得日期及資料處理說明</a></details>
+        <p class="atlas-credit">© 香港特別行政區政府 · 地政總署／古物古蹟辦事處 · CSDI</p>
+      </section>
+      </div>
+      <section class="notes" id="lesson-panel" aria-label="Current lesson step" lang="en">
         <div class="step-meta"><span id="step-label">Step 01 / 05</span><div class="step-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
         <div id="caption-region" aria-live="polite" aria-atomic="true">
           <h2 id="step-title">A deliberate gap</h2>
           <p id="step-caption">The dry noodle block sits partway up the cup. Look beneath it and you’ll find a pocket of air between the noodles and the base.</p>
+          <p id="step-cantonese" class="cantonese-caption" lang="zh-HK">麵餅懸喺杯中間，底下嗰格空氣唔係白留：一陣運輸同加水都用得着。</p>
         </div>
         <figure id="lesson-inset" class="inset">
           <canvas id="diagram" role="img" aria-label="Cup cross section showing the noodle block and the air gap below it."></canvas>
@@ -156,7 +234,7 @@
           </div>
         </div>
       </section>
-      <section class="notes packing-panel" id="packing-panel" aria-labelledby="packing-title" hidden>
+      <section class="notes packing-panel" id="packing-panel" aria-labelledby="packing-title" lang="en" hidden>
         <div class="bench-scale"><svg class="icon"><use href="#i-caliper"/></svg>Model cup depth · 100 mm</div>
         <div class="bench-instruments" role="group" aria-label="Packing bench instrument">
           <button type="button" id="tool-fit" aria-pressed="true" aria-controls="fit-controls"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg>Fit</button>
@@ -218,12 +296,45 @@
         </dl>
         <p class="bench-result" id="bench-result" aria-live="polite"></p>
       </section>
+      <section class="notes arcade-panel" id="arcade-panel" aria-labelledby="game-title" hidden>
+        <div class="arcade-topline"><span><i class="status-dot"></i>街坊小挑戰</span><button id="sound-toggle" type="button" class="text-action" aria-pressed="false" title="開關合成提示音">聲音：關</button></div>
+        <div class="game-tabs" role="group" aria-label="揀玩法"><button id="game-orders" type="button" aria-pressed="true">01 裝杯接單</button><button id="game-route" type="button" aria-pressed="false">02 外賣路測</button></div>
+        <h2 id="game-title">茶記裝杯接單</h2><p id="game-intro" class="game-intro">留得多空位，亦要放得落麵。調好直徑，交張靚單。</p>
+        <div id="orders-game">
+          <div class="game-stats"><span id="order-progress">訂單 1 / 3</span><span id="order-score">0 分</span><span id="order-best">最佳 0</span></div>
+          <div class="order-ticket"><div class="ticket-top"><span id="order-location">九龍塘</span><span>外賣單 / TAKEAWAY</span></div><h3 id="order-name">自修室加油餐</h3><p id="order-brief"></p><div class="ticket-stamp" id="order-stamp" hidden>收貨</div></div>
+          <div class="order-targets" aria-label="訂單要求及即時量度">
+            <div id="target-pocket" class="order-target"><span>麵底空間容量</span><strong id="order-pocket">0 mL</strong><small id="order-pocket-goal">目標 ≥ 70 mL</small><span id="pocket-status" class="target-status">未達標</span></div>
+            <div id="target-room" class="order-target"><span>麵頂剩餘空位</span><strong id="order-room">0 mm</strong><small id="order-room-goal">目標 ≥ 40 mm</small><span id="room-status" class="target-status">未達標</span></div>
+          </div>
+          <div class="bench-input order-slider"><label for="order-diameter">麵餅直徑</label><output id="order-diameter-value" for="order-diameter">80 mm</output><input id="order-diameter" type="range" min="72" max="94" step="1" value="80" aria-describedby="order-slider-note"><div class="range-ends" aria-hidden="true"><span>窄 · 坐得低</span><span>闊 · 坐得高</span></div></div>
+          <p id="order-slider-note" class="micro-copy">兩格都達標先交單。拖拉滑桿，或者用方向鍵逐 1 mm 微調。</p>
+          <details class="advanced-cup"><summary>杯壁角度（進階）</summary><div class="bench-input"><label for="order-taper">杯壁斜度</label><output id="order-taper-value" for="order-taper">8.8°</output><input id="order-taper" type="range" min="0" max="100" step="5" value="100"><div class="range-ends" aria-hidden="true"><span>直身杯</span><span>原裝斜壁</span></div></div><p class="micro-copy">入口闊度不變；改變斜度會重新計算麵餅停留位置。</p></details>
+          <p id="order-feedback" class="game-feedback" role="status">試下將麵餅拉闊，留意兩個數值點樣變。</p>
+          <div class="game-actions"><button id="order-submit" type="button" class="primary-action">交單驗收</button><button id="order-hint" type="button" class="secondary-action">俾個提示</button><button id="order-next" type="button" class="primary-action" hidden>接下一張單</button><button id="order-restart" type="button" class="secondary-action" hidden>重新開檔</button></div>
+          <div id="order-summary" class="game-summary" hidden><strong id="order-summary-title"></strong><p id="order-summary-copy"></p><button id="order-to-route" type="button" class="text-action">裝好杯，去外賣路測 →</button></div>
+        </div>
+        <div id="route-game" hidden>
+          <div class="game-stats"><span id="route-lives">耐心 ♥♥♥</span><span id="route-score">0 分</span><span id="route-best">最佳 0</span></div>
+          <div class="route-board"><span class="route-sign">九龍塘 → 旺角 → 荃灣</span><div class="route-stop"><span id="route-progress">路段 1 / 5</span><strong id="route-location">九龍塘出發</strong></div><p id="route-event">五段路，三次機會。準備好先出發。</p></div>
+          <p class="timing-instruction">指針去到中間，撳「托穩！」<br><span>金色區＝完美 · 綠色區＝穩住</span></p>
+          <div id="timing-track" class="timing-track" aria-hidden="true"><div class="timing-good"></div><div class="timing-perfect"></div><i id="timing-cursor"></i></div>
+          <div class="timing-legend"><span>太早</span><span>啱啱好</span><span>太遲</span></div>
+          <div class="game-stats route-combo"><span id="route-combo">連續穩住 ×0</span><span>空白鍵 / 按鈕</span></div>
+          <p id="route-feedback" class="game-feedback" role="status">呢個係節奏小挑戰；杯底空位嘅作用，可以喺自由實驗親手驗證。</p>
+          <div class="game-actions"><button id="route-start" type="button" class="primary-action">開始路測</button><button id="route-action" type="button" class="primary-action brace-button" hidden>托穩！</button><button id="route-pause" type="button" class="secondary-action" hidden>暫停</button></div>
+          <div id="route-summary" class="game-summary" hidden><strong id="route-summary-title"></strong><p id="route-summary-copy"></p></div>
+          <p class="micro-copy route-note">可隨時暫停；切換視窗會自動暫停。路測係遊戲化示意，分數唔代表真實包裝抗撞能力。</p>
+        </div>
+        <figure id="arcade-inset" class="inset arcade-inset"><canvas id="arcade-diagram" role="img" aria-label="杯麵剖面及杯底空位"></canvas><p id="arcade-reading" class="section-reading" aria-hidden="true" hidden></p></figure>
+        <p id="game-save-note" class="micro-copy save-note">最佳成績會留喺呢個瀏覽器。</p>
+      </section>
     </div>
-    <nav class="sequence" aria-label="Lesson sequence">
+    <nav class="sequence" id="lesson-sequence" aria-label="Lesson sequence" lang="en">
       <div class="sequence-heading"><h2>Lesson sequence</h2><span>5 steps</span></div>
       <ol id="chapters"></ol>
     </nav>
-    <section class="field-checks" aria-labelledby="checks-title">
+    <section class="field-checks" id="field-checks" aria-labelledby="checks-title" lang="en">
       <div class="checks-heading"><h2 id="checks-title">Check your understanding</h2><span id="check-count">0 of 3 correct</span></div>
       <div class="check-topics" id="check-topics" role="group" aria-label="Choose a question"></div>
       <h3 id="check-question"></h3>
@@ -235,11 +346,13 @@
         <button id="check-restart" type="button" hidden>Try all three again</button>
       </div>
     </section>
-    <footer class="page-footer"><span><svg class="icon"><use href="#i-pin"/></svg>HKBU field notes · Kowloon Tong</span><span class="key-hint"><kbd>←</kbd><kbd>→</kbd> Change step</span></footer>
+    <footer class="page-footer"><span><svg class="icon"><use href="#i-pin"/></svg>九龍塘 · 宵夜研究所 <span class="footer-origin">HKBU field notes · Kowloon Tong</span></span><span>原創 3D · 離線都玩得</span><span class="key-hint"><kbd>←</kbd><kbd>→</kbd> Change step</span></footer>
   </main>
   <dialog id="help" aria-labelledby="help-title">
     <div class="dialog-heading"><span class="eyebrow">Field guide</span><button id="help-close" class="reset-button" aria-label="Close controls"><svg class="icon"><use href="#i-close"/></svg></button></div>
-    <h2 id="help-title">Explore the model</h2>
+    <h2 id="help-title">操作小抄</h2>
+    <div class="shift-help" lang="en"><h3>Last Orders · 最後一轉</h3><p>Deliver to all five bays with two spare orders. At each street, press <kbd>Space</kbd> or tap <strong>Brake</strong> once as the gold stopping marker reaches the striped bay. <kbd>P</kbd> pauses the van.</p><p>Stop within 1 m of the centre for 100 points. The rest of the bay earns 70. Consecutive deliveries add 10 more per stop. Easy pace gives you a slower van and wider bays.</p><p lang="zh-HK">金色菱形係而家煞車會停嘅位置。菱形入咗條紋收貨位就撳一次「煞車」。五張單有兩份後備，停得太早就下一次遲啲撳。</p></div>
+    <div class="cantonese-help"><p><strong>裝杯接單：</strong>拉直徑滑桿，令「麵底容量」同「麵頂空位」都達標，再交單。未達標可以再試。</p><p><strong>外賣路測：</strong>指針去到金／綠區，按「托穩！」或空白鍵。3 次失手就要重跑；按暫停可停低休息。</p><p><strong>睇模型：</strong>拖拉旋轉；滾輪、雙指或者 + / − 縮放；R 還原。開呢張小抄會暫停計時。</p></div>
     <dl class="help-list">
       <div><dt>Orbit the cup</dt><dd>Drag or <kbd>A</kbd> <kbd>D</kbd> <kbd>W</kbd> <kbd>S</kbd></dd></div>
       <div><dt>Zoom</dt><dd>Scroll, pinch, or <kbd>−</kbd> <kbd>+</kbd></dd></div>
@@ -268,6 +381,6 @@
     </dl>
     <p class="help-note">The bench holds your place in the lesson. After a field question, use its evidence button to inspect the cup.</p>
   </dialog>
-  <noscript><div class="no-script">Enable JavaScript to run the interactive WebGL lesson.</div></noscript>
+  <noscript><div class="no-script">Enable JavaScript to play Last Orders and explore the cup lab.</div></noscript>
 </body>
 </html>

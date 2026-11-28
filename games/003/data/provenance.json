@@ -1,0 +1,132 @@
+{
+  "title": "Kowloon Tong / HKBU bounded offline geometry",
+  "retrievedAt": "2026-11-26",
+  "sourceURL": "https://api.openstreetmap.org/api/0.6/map?bbox=114.1778,22.3358,114.1858,22.3425",
+  "source": "OpenStreetMap contributors",
+  "license": "ODbL 1.0",
+  "licenseURL": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "copyrightURL": "https://www.openstreetmap.org/copyright",
+  "attribution": "© OpenStreetMap contributors",
+  "modelBBoxWGS84": [
+    114.1783,
+    22.3363,
+    114.1842,
+    22.342
+  ],
+  "originWGS84": [
+    114.18145,
+    22.33915
+  ],
+  "metersPerUnit": 20,
+  "projection": "Local equirectangular: R=6378137 m; x=(lon-lon0)*pi/180*R*cos(lat0*pi/180)/20; z=(lat0-lat)*pi/180*R/20. +X east, +Z south; north is -Z.",
+  "extentMeters": {
+    "eastWest": 607.4934271612578,
+    "northSouth": 634.521097521367
+  },
+  "rawCounts": {
+    "bounds": 1,
+    "node": 2428,
+    "way": 409,
+    "relation": 1
+  },
+  "featureCounts": {
+    "crossing": 47,
+    "stop": 16,
+    "road": 124,
+    "sports": 1,
+    "path": 140,
+    "bridge": 12,
+    "building": 107,
+    "track": 1,
+    "infield": 1,
+    "area": 20,
+    "campus": 2,
+    "plaza": 1
+  },
+  "renderFilter": "Only above-ground outdoor streets are rendered: exclude tunnel=yes, layer<0 and indoor=yes. Source lines are clipped to the model boundary. Building outlines are complete source ways within the boundary. No indoor rooms, entrances or passage access are inferred.",
+  "labelReference": "HKBU Estates Office campus map, August 2026; current WYS name and Oen Hall East Wing correct stale/mistaken OSM labels. Reference PDF is not bundled.",
+  "track": {
+    "relation": 2352074,
+    "outerWay": 176184919,
+    "innerWay": 176184921,
+    "pitchWay": 176184944,
+    "derivedPitchDimensionsMeters": [
+      100.52150018604036,
+      63.79710634987404
+    ],
+    "dimensionMethod": "Local projected lengths of source pitch edges; approximate mapped dimensions, not field survey measurements."
+  },
+  "heightMethod": "OSM height tags are used where present but not independently verified. Otherwise source building:levels is multiplied by an illustrative 3.4 metres. Missing height/floor tags use disclosed artistic model heights. Flat terrain; no surveyed elevations.",
+  "illustrativeElements": [
+    "building heights where no measured height tag",
+    "paving and facade colours",
+    "procedural window divisions and illumination",
+    "street widths without width tags",
+    "bridge deck elevations, widths and rails",
+    "lane dash and crossing stripe dimensions",
+    "signal fixtures and stop furniture",
+    "individual garden trees",
+    "sport-field white marking widths and centre-circle styling"
+  ],
+  "sourceSelection": "Selected public road, building, campus, park, sports, path, bridge, stop and crossing features from the bounded OSM API extract. Generic context building footprints southwest of Junction Road are included without gameplay labels. This is a selected schematic district, not a complete access or navigation map.",
+  "files": [
+    {
+      "name": "osm-hkbu-selected.osm",
+      "sha256": "4e2cd0fe068d2352c427928f664ae18e971386de975ecf30026727fde696cca2"
+    },
+    {
+      "name": "osm-hkbu-selected.json",
+      "sha256": "190d99e1a5145e04f7b6d4c93a19f3e0787274e4fc34cdf7310f5cfa9bbd5665"
+    }
+  ],
+  "sources": [
+    {
+      "name": "OpenStreetMap — selected HKBU district geometry",
+      "url": "https://api.openstreetmap.org/api/0.6/map?bbox=114.1778,22.3358,114.1858,22.3425",
+      "accessedAt": "2026-11-26",
+      "notes": "Roads, building footprints, BU Bridge, sports ground and crossing positions. A selected raw extract is bundled; lines are clipped to the model boundary."
+    },
+    {
+      "name": "HKBU Estates Office — campus map, August 2026",
+      "url": "https://eo.hkbu.edu.hk/content/dam/eo-assets/campus-map/kowloon-tong-campus.pdf",
+      "accessedAt": "2026-11-26",
+      "notes": "Campus names and current landmark labels, including Dr Wu Yee Sun Building. The copyrighted map is a reference only and is not bundled."
+    },
+    {
+      "name": "HKBU — Kowloon Tong campus directions",
+      "url": "https://www.hkbu.edu.hk/en/quick-links/campus-map.html",
+      "accessedAt": "2026-11-26",
+      "notes": "Confirms Waterloo Road / Junction Road campus arrangement and the relationship of Ho Sin Hang and Shaw campuses."
+    },
+    {
+      "name": "Lands Department — Road Centreline metadata",
+      "url": "https://portal.csdi.gov.hk/csdi-webpage/metadata/landsd_rcd_1637310758814_80061/html",
+      "accessedAt": "2026-11-26",
+      "notes": "Official street-name cross-check. Its geographic dataset is not included or merged with the OSM geometry."
+    },
+    {
+      "name": "Transport Department — pedestrian crossing facilities",
+      "url": "https://www.td.gov.hk/en/transport_in_hong_kong/pedestrians/pedestrian_crossing_facilities/at_grade_pedestrian_crossings/index_t.html",
+      "accessedAt": "2026-11-26",
+      "notes": "Yellow-striped signal crossings inform the procedural markings. Positions come only from OSM crossing tags; stripe dimensions and signal furniture are illustrative."
+    },
+    {
+      "name": "Transport Department — information signs",
+      "url": "https://www.td.gov.hk/en/road_safety/road_users_code/index/chapter_8_the_language_of_the_road/signs_giving_information_/?print=1",
+      "accessedAt": "2026-11-26",
+      "notes": "Black-on-white local direction signs inform the interface palette, without claiming sign locations or copying sign artwork."
+    },
+    {
+      "name": "Hong Kong government Film Promotion and Facilitation — HKBU location photographs",
+      "url": "https://fpf.ccidahk.gov.hk/en/location/detail.php?id=1109",
+      "accessedAt": "2026-11-26",
+      "notes": "Archival visual reference for restrained warm-grey, dusty-pink and muted-green Ho Sin Hang campus colours. No photographs or textures are bundled, and present-day facade colours are not verified."
+    },
+    {
+      "name": "OpenStreetMap copyright and license",
+      "url": "https://www.openstreetmap.org/copyright",
+      "accessedAt": "2026-11-26",
+      "notes": "The bundled geographic database is attributed to OpenStreetMap contributors and distributed under ODbL 1.0."
+    }
+  ]
+}

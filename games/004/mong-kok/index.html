@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172b2c">
+  <title>旺角夜更 · Mong Kok Night Shift | Nightferry 夜渡</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="shift.css">
+  <script defer src="../js/math.js"></script>
+  <script defer src="../js/mesh.js"></script>
+  <script defer src="../js/real-conditions.js"></script>
+  <script defer src="../data/osm-mong-kok.js"></script>
+  <script defer src="map.js"></script>
+  <script defer src="models.js"></script>
+  <script defer src="shift.js"></script>
+  <script defer src="renderer.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <a class="brand" href="../index.html"><i class="bus-icon" aria-hidden="true"></i>Nightferry <span>夜渡</span></a>
+    <a class="return" href="../index.html">← 返維港 <span>Harbour</span></a>
+  </header>
+  <main class="layout">
+    <section class="stage" aria-label="旺角小巴駕駛場景">
+      <canvas id="district" tabindex="0" aria-label="3D Mong Kok. Hold Up to drive, hold Down to brake and press Space to board passengers inside the amber bay."></canvas>
+      <div class="street-blind"><span class="location-dot"></span><div><b id="street-han">聯運街</b><span id="street-en">Luen Wan Street</span></div></div>
+      <div class="watch"><time id="hkt-clock">17:33 HKT</time><span>26 NOV 2026</span></div>
+      <div id="stop-marker" class="stop-marker" hidden></div>
+      <div class="screen-controls"><button id="map-view" aria-pressed="false" title="Switch camera (V)">鳥瞰 Overview <kbd>V</kbd></button><button id="pause" disabled>暫停 Pause <kbd>P</kbd></button></div>
+      <div id="curtain" class="curtain" hidden>
+        <div class="notice" role="region" aria-labelledby="notice-title"><p id="notice-label"></p><h2 id="notice-title"></h2><p id="notice-detail"></p><button id="notice-action" class="primary" aria-describedby="notice-title notice-detail"></button></div>
+      </div>
+      <p class="credit">(c) OpenStreetMap contributors · ODbL <span> / </span> 日照 © HKSAR Government / HKO · <a href="../THIRD_PARTY_NOTICES.md">資料告示</a></p>
+      <noscript><div class="notice">需要 JavaScript。Enable JavaScript to drive the minibus.</div></noscript>
+    </section>
+    <aside class="ticket" aria-label="Minibus shift sheet">
+      <section class="dispatch">
+        <p class="ticket-head"><i aria-hidden="true"></i> KOWLOON PUBLIC LIGHT BUS</p>
+        <h1>旺角夜更 <span>Mong Kok Night Shift</span></h1>
+        <p class="brief">揸紅頂小巴，喺三個黃框內停定開門。<span>Serve three stops. Stop inside each amber bay and open the doors.</span></p>
+        <div id="setup" class="setup">
+          <label for="difficulty">班次 <span>Shift</span></label>
+          <select id="difficulty"><option value="practice">練習 Practice · 冇限時</option><option value="express">夜更 Express · 95 s</option></select>
+          <button class="primary" id="start">開車 <span>Start shift →</span></button>
+        </div>
+        <div id="destination" class="destination" hidden>
+          <div class="next-label">下一站 <span>NEXT STOP</span><b id="stop-count">0 / 3</b></div>
+          <div class="next-name"><strong id="next-name">旺角東站</strong><span id="distance">59 m</span></div>
+          <div class="track"><i id="distance-bar"></i></div>
+          <p id="signal" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+      <section class="run-sheet">
+        <div class="section-title"><h2>停站紀錄 <span>Stop sheet</span></h2><span id="run-score">0 pt</span></div>
+        <ol class="stops">
+          <li id="stop-row-0"><i>1</i><div>旺角東站 <small>Mong Kok East</small></div><b id="grade-0">—</b></li>
+          <li id="stop-row-1"><i>2</i><div>通菜街 <small>Tung Choi Street</small></div><b id="grade-1">—</b></li>
+          <li id="stop-row-2"><i>3</i><div>朗豪坊 <small>Langham Place</small></div><b id="grade-2">—</b></li>
+        </ol>
+        <div class="map-title"><h2>旺角街圖 <span>Route map</span></h2><span>N ↑</span></div>
+        <canvas id="street-map" width="560" height="300" role="img" aria-label="North-up map of Mong Kok. Amber line is the route, white arrow is the minibus."></canvas>
+        <div class="records"><span id="route-length"></span><span id="best">最佳 Best 0</span></div>
+      </section>
+    </aside>
+    <section class="cab" aria-label="Driving controls">
+      <div class="instruments">
+        <div class="speed"><b id="speed">00</b><span>km/h</span></div>
+        <div class="shift-clock"><small id="timer-label">練習 PRACTICE</small><b id="timer">無時限</b></div>
+      </div>
+      <div class="pedals">
+        <button id="gas" disabled><kbd>↑</kbd><span>油門 <small>Hold drive</small></span></button>
+        <button id="brake" disabled><kbd>↓</kbd><span>煞車 <small>Hold brake</small></span></button>
+        <button id="doors" disabled><kbd>Space</kbd><span>開門 <small>Doors</small></span></button>
+      </div>
+      <details id="shift-help" class="help"><summary>操作 How to play</summary><p>小巴自動轉彎。按住 ↑ / W 加速，鬆手滑行，按住 ↓ / S 煞車。停喺黃框中央後按 Space 開門，越準分數越高。P 暫停，V 換鏡。</p><p>Steering follows the route. Hold Drive or Brake, then release to coast. Stop near the centre for up to 100 points. A missed stop can be retried from 38 m back. Express has narrower bays, a 95-second clock and a time bonus.</p><p>街道、樓宇位置同已知樓高取自本地 OSM 資料。Building footprints and minibus stops are modelled estimates.</p></details>
+    </section>
+  </main>
+</body>
+</html>

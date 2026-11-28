@@ -74,10 +74,10 @@ class Element extends Events {
 }
 
 // Load controls from the actual markup so a missing ID or changed nesting breaks the test.
-function controls(doc) {
+function controls(doc,markup=html) {
   const ids=new Map(), stack=[];
   const voids=new Set(['meta','link','br','hr','img','input']);
-  for (const token of html.match(/<[^>]+>|[^<]+/g)) {
+  for (const token of markup.match(/<[^>]+>|[^<]+/g)) {
     const tag=token.match(/^<(\/?)([\w-]+)([^>]*)>/);
     if (!tag) {
       if (!token.startsWith('<') && stack.length) stack.at(-1).textContent+=token;
@@ -122,14 +122,16 @@ function page(options={}) {
   if (options.audio) win.AudioContext=class extends RecordingAudio {
     constructor() { super(options.audio); audioContexts.push(this); }
   };
-  const ids=controls(doc);
+  const markup=options.entry ? fs.readFileSync(path.join(root,options.entry),'utf8') : html;
+  const pageScripts=options.entry ? [...markup.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1]) : scripts;
+  const ids=controls(doc,markup);
   const id=key=>ids.get(key);
   doc.getElementById=id;
   doc.activeElement=doc.body;
-  const canvas=id('campus');
+  const canvas=id('campus') || id('bus-view');
   Object.assign(canvas,{clientWidth:1280,clientHeight:700});
-  Object.assign(id('mini-map'),{clientWidth:195,clientHeight:130});
-  Object.assign(id('guide-map'),{clientWidth:330,clientHeight:246,left:100,top:80});
+  if (id('mini-map')) Object.assign(id('mini-map'),{clientWidth:195,clientHeight:130});
+  if (id('guide-map')) Object.assign(id('guide-map'),{clientWidth:330,clientHeight:246,left:100,top:80});
   let lockRequests=0;
   canvas.requestPointerLock=()=>{
     lockRequests++;
@@ -183,7 +185,7 @@ function page(options={}) {
   return {doc,win,gl,canvas,id,frames,context,errors,tick,settle,encodings,urls,audioContexts,
     get locks(){return lockRequests;},
     boot(){
-      for (const file of scripts) vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+      for (const file of pageScripts) vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
       return this;
     },
     key(code,fields={}){

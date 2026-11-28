@@ -2,6 +2,8 @@
 
 var TwistSession = (function (cube, trials) {
   const SPEEDS = [0.5, 0.75, 1, 1.5, 2];
+  const MANUAL_QUARTER_MS = 190;
+  const MAX_MANUAL_QUEUE = 4;
   const BOUNDARY_EPSILON_MS = 1e-9;
   class Session {
     constructor(initial = cube.STARTER, now = () => performance.now()) {
@@ -19,6 +21,7 @@ var TwistSession = (function (cube, trials) {
       this.source = label;
       this.solved = cube.isSolved(this.pieces);
       this.trial = null;
+      this.exercise = null;
       this.clearPlan();
       this.revision++;
     }
@@ -33,7 +36,8 @@ var TwistSession = (function (cube, trials) {
     }
     reset() { this.load([], "Free play"); }
     get trialActive() { return this.trial !== null && this.trial.finishedAt === null; }
-    get canStartSequence() { return this.mode === "idle" && !this.trialActive; }
+    get exerciseActive() { return !!this.exercise; }
+    get canStartSequence() { return this.mode === "idle" && !this.trialActive && !this.exerciseActive; }
     startTrial(code) {
       if (!this.canStartSequence) return false;
       const challenge = trials.challenge(code);
@@ -78,14 +82,15 @@ var TwistSession = (function (cube, trials) {
     }
     manual(move) {
       cube.describe(move);
-      if (this.mode === "manual" && this.plan.length - this.cursor < 16) {
+      if (this.mode === "manual" && this.plan.length - this.cursor < MAX_MANUAL_QUEUE) {
         this.plan.push(move);
+        this.revision++;
         return true;
       }
       if (this.mode !== "idle") return false;
       if (this.trialActive) {
         if (this.trial.startedAt === null) this.trial.startedAt = this.now();
-      } else this.source = "Free play";
+      } else if (!this.exerciseActive) this.source = "Free play";
       this.start("manual", [move]);
       return true;
     }
@@ -193,8 +198,11 @@ var TwistSession = (function (cube, trials) {
       let remaining = milliseconds;
       while (this.active && !this.paused && remaining > 0) {
         const turn = this.active;
-        // A trial always animates at the same pace, regardless of playback speed.
-        const quarterMs = this.trialActive ? 160 : (this.mode === "scrambling" ? 85 : 530) / this.speed;
+        // Manual turns stay responsive while the speed slider remains useful
+        // for studying algorithms. Trials retain their own fixed, comparable pace.
+        const quarterMs = this.trialActive ? 160 :
+          this.mode === "manual" || this.mode === "undo" ? MANUAL_QUARTER_MS :
+          (this.mode === "scrambling" ? 85 : 530) / this.speed;
         const duration = quarterMs * (turn.turns === 2 ? 1.25 : 1);
         const excess = remaining - (1 - turn.progress) * duration;
         // Fractional frames can sum just either side of an exact boundary.
@@ -221,7 +229,7 @@ var TwistSession = (function (cube, trials) {
       return true;
     }
   }
-  return { Session, SPEEDS };
+  return { Session, SPEEDS, MANUAL_QUARTER_MS, MAX_MANUAL_QUEUE };
 })(typeof module !== "undefined" && module.exports ? require("./cube.js") : TwistCube,
    typeof module !== "undefined" && module.exports ? require("./trials.js") : TwistTrials);
 

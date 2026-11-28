@@ -56,7 +56,7 @@ test("the lighting dial relights water, deck, billboard normals and rain while a
     assert.deepEqual(cloud.uIncident, light.incident);
     assert.deepEqual(deck.uLightDir, light.direction); close(deck.uContrast, light.contrast);
     [view.right, view.up, view.back].forEach((v, i) => close(cloud.uSun[i], math.dot(light.direction, v) * light.contrast));
-    assert.equal(p.get("light-time").getAttribute("aria-valuetext"), lighting.clock(minute) + ", " + light.period);
+    assert.equal(p.get("light-time").getAttribute("aria-valuetext"), lighting.clock(minute) + ", " + ({ Night: "夜晚", Daylight: "日間", Dawn: "清晨", Dusk: "黃昏" })[light.period]);
     assert.equal(p.last().time, before.time); assert.equal(p.last().phase, before.phase);
     assert.equal(p.last().rainTravel, before.rainTravel);
     assert.deepEqual(["wind", "rain", "pressure"].map(name => p.get(name + "-value").textContent), values);

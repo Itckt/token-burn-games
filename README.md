@@ -42,4 +42,16 @@ Windows：雙擊 `play.bat`，揀號碼，然後撳 Enter。
 
 如果唔用選單，就喺遊戲資料夾裡面執行上面嗰行指令。每個資料夾都有自己嘅 `README.md`。
 
+## 3D 遊戲升級（1–12）
+
+1–12 號嘅 3D 遊戲之後再經過幾輪升級：
+
+1. ChatGPT（GPT-6 Pro）修 bug、改善手感，再改成真實香港場景（真實地點、地標、天氣、天文數據）。
+2. Codex（gpt-6.2-astra）再改進一輪。
+3. 用 OpenAI API（gpt-6.2-astra）修好被中斷嘅改動。
+
+每一輪之後都要測試全部通過，先會保留改動。
+
+部分遊戲用咗真實地圖資料：© OpenStreetMap contributors，以 ODbL 授權。
+
 All code is AI-generated and hasn't been fully reviewed by a human, so expect rough edges.

@@ -26,13 +26,14 @@ class Events {
 function make2D() {
   const ctx = { calls: 0 };
   for (const name of ["setTransform", "clearRect", "beginPath", "closePath", "moveTo", "lineTo", "stroke", "fill",
-    "arc", "ellipse", "fillRect", "strokeRect", "bezierCurveTo", "save", "restore", "translate", "rotate", "fillText", "setLineDash"]) {
+    "arc", "ellipse", "rect", "fillRect", "strokeRect", "bezierCurveTo", "save", "restore", "translate", "rotate", "fillText", "setLineDash"]) {
     ctx[name] = (...args) => {
       assert.ok(args.filter(v => typeof v === "number").every(Number.isFinite), name + " received a nonfinite coordinate");
       ctx.calls++;
     };
   }
   ctx.createLinearGradient = () => ({ addColorStop() {} });
+  ctx.measureText = text => ({ width: Array.from(String(text)).length * 7 });
   return ctx;
 }
 
@@ -50,13 +51,20 @@ class Element extends Events {
     this.classes = new Set();
     this.classList = { contains: name => this.classes.has(name), add: name => this.classes.add(name), remove: name => this.classes.delete(name) };
     for (const [, name, value] of attributes.matchAll(/([:\w-]+)(?:="([^"]*)")?/g)) this.setAttribute(name, value ?? "");
-    this.clientWidth = this.id === "stage" ? 900 : this.classes.has("spark") ? 120 : 18;
-    this.clientHeight = this.id === "stage" ? 420 : this.classes.has("spark") ? 38 : 18;
+    const stage = this.id === "stage" || this.id === "harbour-stage";
+    const chart = this.id === "harbour-chart-box" || this.id === "harbour-chart";
+    this.clientWidth = stage ? 900 : chart ? 174 : this.classes.has("spark") ? 120 : 18;
+    this.clientHeight = stage ? 420 : chart ? 105 : this.classes.has("spark") ? 38 : 18;
     if (this.tagName === "CANVAS") {
       this.width = 300; this.height = 150;
       const context = make2D();
       this.getContext = name => name === "2d" ? context : gl;
-      this.setPointerCapture = id => { this.captured = id; };
+    }
+    if (this.tagName === "CANVAS" || this.tagName === "BUTTON") {
+      const captures = new Set();
+      this.setPointerCapture = id => { this.captured = id; captures.add(id); };
+      this.hasPointerCapture = id => captures.has(id);
+      this.releasePointerCapture = id => captures.delete(id);
     }
   }
   setAttribute(name, value) {
@@ -99,6 +107,7 @@ class Element extends Events {
 
 function createPage(options = {}) {
   const gl = options.actualGraphics ? new TestGL(options.failure) : null;
+  const harbourGL = options.actualGraphics ? new TestGL(options.failure) : null;
   const doc = new Events(), win = new Events(), elements = [], ids = new Map(), stack = [];
   const voidTags = new Set(["meta", "link", "input", "br", "img", "hr"]);
   // Read the project's own markup so a missing ID, renamed data attribute or
@@ -106,7 +115,7 @@ function createPage(options = {}) {
   for (const match of html.matchAll(/<(\/?)([\w-]+)([^>]*)>|([^<]+)/g)) {
     if (match[4] !== undefined) { if (stack.length) stack.at(-1).textContent += match[4]; continue; }
     if (match[1]) { assert.equal(stack.pop().tagName, match[2].toUpperCase()); continue; }
-    const el = new Element(match[2], match[3], doc, gl);
+    const el = new Element(match[2], match[3], doc, match[3].includes('id="harbour-canvas"') ? harbourGL : gl);
     if (stack.length) stack.at(-1).children.push(el);
     elements.push(el);
     if (el.id) ids.set(el.id, el);
@@ -172,12 +181,15 @@ function createPage(options = {}) {
     }
     new vm.Script(fs.readFileSync(path.join(root, name), "utf8"), { filename: name }).runInContext(context);
   }
+  // Legacy instrument regressions enter the sandbox. Onboarding-specific
+  // tests leave the real first-visit dialog open with { welcome: true }.
+  if (!options.welcome && ids.get("welcome-dialog")?.open) ids.get("welcome-explore").click();
   function step(ms = 1000 / 60) {
     time += ms;
     const pending = [...frames.values()]; frames.clear();
     pending.forEach(callback => callback(time));
   }
-  return { doc, win, gl, log, warnings, frames, step, get: id => ids.get(id),
+  return { doc, win, gl, harbourGL, log, warnings, frames, step, get: id => ids.get(id),
     input(id, value) { const control = ids.get(id); control.value = String(value); control.fire("input"); },
     data: (key, value) => elements.find(el => el.dataset[key] === value),
     key: (key, other = {}) => doc.fire("keydown", { key, target: doc.body, ...other }),

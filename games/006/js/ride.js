@@ -37,6 +37,7 @@
     if (s.berth === null) return 'Choose a duty while berthed at a station.';
     if (typeof card !== 'string' || !Object.hasOwn(duties.cards, card)) return 'Choose a listed duty.';
     s.duty = card;
+    if (card === 'mark') s.manual = true;
     return '';
   }
 
@@ -61,6 +62,7 @@
     if (action === 'mode') {
       if (s.berth === null) return 'Change stopping mode while berthed at a station.';
       s.manual = !s.manual;
+      if (!s.manual && s.duty === 'mark') s.duty = 'free';
       return '';
     }
     if (s.alignment) return 'Levelling at the stop board. Doors and traction are locked.';

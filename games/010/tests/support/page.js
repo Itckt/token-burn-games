@@ -91,6 +91,10 @@ class Element extends Events {
     for (let n=this;n;n=n.parent) if (n.inert || n.hidden) return;
     this.emit('click');
   }
+  contains(node) {
+    for (let n=node;n;n=n.parent) if (n===this) return true;
+    return false;
+  }
   focus() { this.ownerDocument.activeElement=this; }
   setPointerCapture(id) { this.captures.add(id); }
   hasPointerCapture(id) { return this.captures.has(id); }
@@ -115,12 +119,15 @@ class Element extends Events {
     if (type==='2d') { this.paper ||= new Paper(); return this.paper; }
     assert.equal(type,'webgl');
     const doc=this.ownerDocument;
+    if (doc.options.denyWebGL) throw new Error('Graphics context access denied');
     if (doc.options.noWebGL) return null;
-    doc.gl ||= new RecordingGL(this,doc.options);
-    return doc.gl;
+    this.gl ||= new RecordingGL(this,doc.options);
+    return this.gl;
   }
 }
 class Document extends Events {
+  get gl() { return this.getElementById('scene').gl; }
+  set gl(value) { this.getElementById('scene').gl=value; }
   constructor(options) {
     super(); this.options=options; this.ids=new Map(); this.elements=[]; this.encodings=[];
     this.rect={left:37,top:178,width:810,height:455,right:847,bottom:633};
@@ -174,6 +181,10 @@ class Window extends Events {
     this.motion=Object.assign(new Events(),{matches:Boolean(options.reduced)});
     this.compact=Object.assign(new Events(),{matches:Boolean(options.compact)});
     this.ResizeObserver=class { constructor(fn){this.fn=fn;} observe(target){target.resize=this.fn;} };
+    if (options.intersections) this.IntersectionObserver=class {
+      constructor(callback) { this.callback=callback; }
+      observe(target) { target.intersect=isIntersecting=>this.callback([{target,isIntersecting}]); }
+    };
   }
   matchMedia(query) { return query.includes('reduced-motion') ? this.motion : this.compact; }
   requestAnimationFrame(fn) { const id=++this.serial; this.frames.set(id,fn); return id; }
@@ -194,7 +205,13 @@ function pointer(page,type,x,y,id=1,device='mouse') {
 }
 function tap(page,x,y) { pointer(page,'pointerdown',x,y); pointer(page,'pointerup',x,y); }
 function ticks(page,n=12) { for (let i=0;i<n;i++) page.win.tick(); }
-function key(page,key,extra={}) { return page.$('scene').emit('keydown',{key,...extra}); }
+// This helper represents one complete key press. Sustained-input tests emit
+// keydown and keyup separately so animation frames can run between them.
+function key(page,key,extra={}) {
+  const event=page.$('scene').emit('keydown',{key,...extra});
+  page.$('scene').emit('keyup',{key,...extra});
+  return event;
+}
 function surface(page) {
   return page.doc.gl.resources.find(r=>r.kind==='program' && r.name==='surface' && !r.deleted).uniforms;
 }

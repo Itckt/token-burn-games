@@ -1,107 +1,277 @@
-# Isobar Storm Lab
+# 等壓線｜九龍風場
 
-An offline, interactive 3D typhoon visualizer set in Kowloon Tong. Raise the warning signal from **1** to **10**: three spiral cloud bands tighten around an open eye, rotation accelerates, and rain becomes denser, faster and more slanted. Wind speed, rainfall rate and central pressure track the simulated storm. The ten levels are a teaching scale, **not official warnings or live weather data**.
+**Isobar Storm Lab · 香港實景檔案版** — 一個可以完全離線玩嘅香港颱風觀測遊戲。今版加入真實尖沙咀街道、建築輪廓、香港海岸、官方測站參考位置，同 2018 年山竹嘅歷史時間軸。原有三維風場、兩個觀測任務、雷達、氣壓地形、剖面、漂流、觀測站同筆記全部保留。
 
-## Run it
+首次開啟會進入 **「維港測候艇」航測台**。可以出航、進入「香港實景檔案」讀歷史紀錄，或者開始原有 3D 風場任務。航測台使用實際尖沙咀地理，配模擬船隻同漂流。原有風場嘅 1–10 表示教學模型強度。歷史檔案嘅風球號碼及時間來自 2018 年當時嘅警告紀錄。
 
-Double-click **`index.html`** in a modern browser with JavaScript and WebGL enabled. Keep `styles.css` and the `js/` folder alongside it. No installation, server, build step or internet connection is needed; Node is only for the tests.
+## 點開即玩
 
-The storm starts at signal 5 in Orbit view. If your device requests reduced motion, it starts paused; select **Resume simulation** to animate it. If WebGL cannot start, the viewport explains the problem instead of leaving a blank canvas. The controls guide and signal readouts remain available.
+1. 將成個 ZIP 解壓縮。
+2. 雙擊 `index.html`，用支援 JavaScript 同 Canvas 2D 嘅瀏覽器開啟香港檔案；原有 3D 玩法另外需要 WebGL。
+3. 保持全部 CSS 同 `js/` 資料夾喺 `index.html` 旁邊。`data/` 保存來源及數值核對資料。
 
-## Controls
+**唔使安裝、唔使 build、唔使開 server、唔使上網，亦冇新增第三方 dependency。** 唔好只抽走 HTML，亦唔好喺 ZIP 預覽入面直接開檔案。
 
-| To… | Use… |
+Node.js 只供開發者跑測試，正常遊玩唔需要。所有圖像、雲粒、海面紋理同圖示都由專案內程式繪製，冇 CDN 或外部圖片載入。
+
+## 今版：香港實景檔案
+
+首次教學可直接揀 **「去香港實景檔案」**；之後用畫面上方嘅 **「香港實景檔案／原有 3D 風場」** 切換。進入檔案會暫停原有風場，返回時還原原本播放狀態。若正在玩原有觀測任務或追雨挑戰，先完成或退出該任務，避免切換令計時或分數失真。
+
+### 三個真實比例
+
+| 地圖範圍 | 睇到乜 | 真實細節 |
+| --- | --- | --- |
+| 尖沙咀街區 | 彌敦道、梳士巴利道、廣東道、漆咸道南等街道；鐘樓、文化中心、太空館、天星碼頭同九龍公園。 | 地政總署道路中線及建築多邊形，依官方經緯度投影；並非隨機生成嘅街口或大廈。 |
+| 香港觀測站 | 九龍、港島、離島、新界，以及四個歷史紀錄嘅參考站位。 | 官方海岸資料與測站座標；正北向上，比例尺隨縮放更新。 |
+| 華南路徑 | 山竹由南中國海移向廣東嘅路徑、距天文台嘅距離及 100 km 輔助圈。 | 天文台六小時最佳路徑估算點；中間時刻清楚標成線性插值。 |
+
+滑鼠／單指拖動平移、滾輪／雙指縮放；亦有放大、縮小、重設同全螢幕按鈕。聚焦地圖後可用方向鍵平移、`+`／`−` 縮放、`R`／`Home` 重設；下方測站按鈕可用鍵盤選站，唔需要精準點中細標記。
+
+本地圖採用以香港天文台為中心嘅球面方位等距投影，以公里計距離；唔係測量級 GIS。道路中線同建築佔地保持資料內嘅位置及比例，**道路顯示線寬、地標圖示同文字會為閱讀而放大**。香港海岸源自 1:50,000 概化資料，華南背景則用 Natural Earth 1:10,000,000；放大唔會增加來源本身精度。
+
+### 2018 年 9 月 16 日時間軸
+
+全部時間明確標示 **HKT（UTC+8）**，可以逐分鐘拖動或跳到重要節點：01:10 八號東北、07:40 九號、09:40 十號、約 13:00 最接近香港、19:40 八號東南。滑桿最後一點係翌日 00:00，日期會同步轉為 17/9。
+
+路徑點保留官方原表嘅 UTC 時間、0.1 度座標、中心氣壓，以及近中心最高持續風速（10 分鐘平均）。非六小時資料點嘅位置、氣壓同風速只作線性插值；介面會列出兩個相鄰資料時間。官方報告「約 13:00，西南偏南約 100 km」係約數，唔會硬插入一個假精確座標；稀疏路徑插值得出嘅距離可能有差異。
+
+地圖日夜配色參考當日天文台日出 **06:10**、日落 **18:26** 天文預算。雨線、海色同光影屬原創視覺示意，唔代表當刻測得嘅雨量、能見度或實際陽光。
+
+### 四個測站、七項歷史紀錄
+
+| 測站 | 2018 年 9 月 16 日紀錄 | HKT |
+| --- | --- | --- |
+| 香港天文台總部 | 最低瞬時海平面氣壓 **977.0 hPa**。 | 13:28 |
+| 橫瀾島 | 最大陣風 **220 km/h**；最高整點小時平均風速 **158 km/h**。 | 10:14；11:00 |
+| 鰂魚涌 | 最高總水位 **3.88 m CD**；最大風暴潮增水 **2.35 m**。 | 14:42 |
+| 大埔滘 | 最高總水位 **4.71 m CD**；最大風暴潮增水 **3.40 m**。 | 12:34 |
+
+資料卡係整次風暴期間嘅**歷史極值**，只對應列出嘅時刻，唔會隨時間滑桿冒充連續量測。總水位由海圖基準面（CD）起計；風暴潮增水相對天文潮，兩者都唔係岸上水浸深度。來源：[天文台山竹報告](https://www.hko.gov.hk/en/publica/tc/tc2018/section3_5rpt.html)、[風速表 3.5.1](https://www.hko.gov.hk/en/publica/tc/tc2018/table351.html)、[潮位表 3.5.5](https://www.hko.gov.hk/en/publica/tc/tc2018/table355.html)。
+
+### 新玩法：山竹歷史觀測員
+
+三關依次核對天文台氣壓、橫瀾島陣風、鰂魚涌總水位。先選正確測站，再將時間移到記錄時刻（容許前後 5 分鐘），最後按「提交答案」。卡上嘅「跳到記錄時刻」可輔助操作。每關 100 分、合共 300 分，唔限時、試錯唔扣分；睇完回饋先去下一項，重複提交唔會重複計分。
+
+歷史任務進度只保留喺今次頁面，切返 3D 再返嚟可以繼續；重新載入會重設。原有兩個遊戲嘅最佳成績保存方式不變。
+
+### 資料年代、原創與鳴謝
+
+今版係 **2018 年歷史氣象，配 2026-11-26 取得嘅現行地理底圖與官方參考站位**，唔聲稱重建 2018 年全部街道、填海或大廈。HKO／橫瀾島位置依 2018 年報；兩個潮汐站依現行官方參考表，未額外假設歷年位置完全冇變。
+
+**道路、建築及香港海岸資料 © 香港特別行政區政府地政總署；設施及古蹟位置資料 © 康樂及文化事務署、發展局古物古蹟辦事處，經 CSDI 提供。華南陸地背景：Made with Natural Earth（public domain）。歷史氣象及站位資料：香港天文台。** 地圖畫面及來源面板亦有鳴謝。
+
+今版冇使用 OpenStreetMap 資料，亦冇使用 Google Maps、Street View 圖片、地圖瓦片或街景截圖。地標同路牌全部以本專案 Canvas 程式原創繪畫：參考鐘樓紅磚／白色裝飾、太空館蛋形圓頂、文化中心屋頂形態，以及香港白底黑字雙語街名牌；冇複製照片或打包商業字體。
+
+完整資料網址、擷取方法、來源精度、版權及轉換限制見 **`SOURCES.md`**；可機讀嘅核對清單喺 **`data/geography-sources.json`** 同 **`data/history-sources.json`**。外部連結只係玩家主動開啟嘅參考資料，遊戲運行唔會連線下載佢哋。
+
+## 第一次玩
+
+首次開啟會見到維港航測台。揀「出航」就可以揸測候艇，下面嘅「風場點玩」介紹點樣轉鏡頭同落探針。亦可以直接進入實景檔案、開始觀測員任務或自由探索。之後按「維港測候艇」任務卡或者頁首「新手教學」可以再返航測台。
+
+建議先做「九龍塘見習觀測員」。任務會幫你揀合適嘅觀測圖、俯瞰角度同風暴快照；跟住目標移動探針，讀清楚風速、雨量同氣壓，再按確認。每關有即時回饋，睇完先按下一關。
+
+初始介面保留最常用嘅操作。想研究深入啲，按 **「探索進階儀器」**，就可以使用剖面、比較、氣團漂流、定點觀測站同觀測筆記；亦可以再收起進階介面。
+
+## 保留嘅兩個 3D 玩法
+
+### 九龍塘見習觀測員 — 唔限時・可重試
+
+| 任務 | 要做到乜 | 學到乜 |
+| --- | --- | --- |
+| 入風眼，量低壓 | 將探針放喺距風眼 6 km 以內。 | 模型中心風較弱、氣壓最低，周圍仍然可以有強風。 |
+| 搵出最強風圈 | 搵到風速達本場最高值 90% 嘅位置。 | 最強風喺眼壁形成一個環，唔喺中心。 |
+| 捕捉外圍雨帶 | 喺距風眼 45–100 km，量到本場雨量基準 50% 或以上。 | 離中心較遠嘅螺旋雨帶一樣可以有強降雨。 |
+
+用「風眼」、「眼壁」、「外圍雨帶」快捷定位都可以；想攞更高分，就自己微調落點同比較讀數。三關每關最多 100 分，總分 300。分數按最後成功讀數嘅準確度計，**試錯同重新量度唔會扣分**。
+
+### 維港追雨挑戰 — 60 秒・三個測站
+
+你有合共 60 秒操作時間，喺三張唔同模擬雷達快照落測站：
+
+| 回合 | 測站故事 | 合法距離（由風眼起計） |
+| --- | --- | --- |
+| 1 | 碼頭測站 | 45–75 km |
+| 2 | 維港測站 | 60–95 km |
+| 3 | 離島測站 | 75–110 km |
+
+先開探針，比較位置同雨量，再按 **「鎖定測站」**。每輪只計一次合法範圍內嘅正式落點；範圍外會提示你改位置。合法落點即使雨勢偏弱，都會顯示得分及改善建議，然後進入下一輪。
+
+每輪最多 100 分：90 分按落點雨量相對該圈最強雨勢計，另外最多 10 分按剩餘時間計。各輪按自己可觀測嘅最強雨勢評分，唔會因為外圍雨帶本身較弱而天然食虧。
+
+**每關用凍結快照，鏡頭同探針仍然可以自由操作。** 計時器計實際有效操作秒數，唔跟 0.5×／1×／2× 模擬速度。按暫停、切到其他分頁、打開教學／操作說明、閱讀關卡回饋，或者圖像暫時失去連線時，都唔會消耗挑戰時間。想繼續調整風暴強度或時間軸，先退出任務返自由探索。
+
+時間到只會保留已鎖定嘅測站，未完成嘅回合唔會當完成。完成三輪後可以重玩，固定快照方便比較自己有冇進步。
+
+計時暫停時會遮住風場，並鎖定探針及剖面取樣，避免停鐘期間繼續瞄準。全螢幕都有確認、下一關、重玩及自由探索按鈕；退出任務會還原之前嘅鏡頭、風暴、圖層同儀器設定。
+
+### 分數同稱號
+
+兩種模式各自記錄最佳成績；完成三關後，總分會決定稱號。
+
+| 完成時總分 | 稱號 |
 | --- | --- |
-| Raise or lower the signal | The slider, its − / + buttons, or ↑ / ↓. A slider also stays within reach in expanded view. |
-| Orbit or tilt the camera | Drag with a mouse or one finger; use A / D to orbit and W / S to tilt. |
-| Zoom toward or away from the eye | Scroll, pinch, or press + / −. |
-| Compare camera angles | Select **Top-down** (T) or **Orbit** (O). **Reset view** (R) restores the starting camera without resetting the storm. |
-| Freeze or slow the storm | Use the pause button or Space. Select 0.5×, 1× or 2× for playback. You can still change the signal and camera while paused. |
-| Isolate a layer | Toggle **Cloud bands**, **Rain streaks** or **Reference grid** independently. Hiding a layer does not change the readings. |
-| Expand or leave the viewport | Use the expand button or F; Esc also exits. If native fullscreen is unavailable, the viewport expands within the page instead. |
-| See the shortcuts | Select **Controls** or press **?**; dismiss with Esc. |
+| 260–300 | 金章觀測員 |
+| 180–259 | 銀章觀測員 |
+| 0–179 | 新晉觀測員 |
 
-**HKBU study-break drill:** Try a three-card “deck” of signal settings: 1, 5 and 10. Pause in Top-down view and compare them at the same instant. Then switch to Orbit, hide the clouds and resume at 0.5× to see how the wind bends each rain streak.
+未完成或者挑戰逾時會顯示實際進度，唔會獲派完成稱號。最佳成績嘅保存限制見「本機保存」。
 
-## How the scene works
+## 操作
 
-- `js/storm.js` generates two seeded particle populations. Changing the signal brings more particles into view without reshuffling the existing bands. From the lowest to the highest level, the cloud count rises from 740 to 1,800 and the rain count from 140 to 2,800. During playback, strength eases toward the new level; while paused it changes immediately for comparison.
-- `js/math.js` and `js/geometry.js` implement the camera, projection and meshes. `js/textures.js` generates the water noise and four cloud sprites. Each sprite encodes surface normals and translucent edges so the billows catch light as the camera orbits.
-- `js/shaders.js` and `js/renderer.js` draw the sea, rain lines, lower cloud sheet and depth-sorted cloud billboards with raw WebGL 1. Four batched draws, reused buffers and a roughly 1.5-megapixel render cap target smooth 60 fps playback; actual frame rate depends on the device.
-- `js/app.js` handles input and animation; `js/ui.js` draws the compass, icons and telemetry traces. Animation stops in hidden tabs, so returning to the page does not fast-forward the storm. Classic scripts work directly from a local file; the logic modules also export to Node for testing.
+| 想做乜 | 滑鼠／觸控／按鈕 | 鍵盤 |
+| --- | --- | --- |
+| 轉鏡頭 | 拖動畫面；單指拖動。 | `A`／`D` 左右轉，`W`／`S` 改傾角。 |
+| 縮放 | 滾輪或者雙指縮放。 | `+`／`−`。 |
+| 揀斜角／俯瞰 | 「斜角」／「俯瞰」。 | `O`／`T`。 |
+| 重設鏡頭 | 「重設視角」。 | `R`。 |
+| 暫停／繼續 | 畫面上嘅暫停按鈕；挑戰時控制挑戰暫停。 | `Space`。 |
+| 改模擬強度 | 1–10 滑桿或兩旁 `−`／`+`；自由探索可用。 | `↑`／`↓`。 |
+| 改播放速度 | 0.5×、1×、2×；自由探索可用。 | 用 `Tab` 移到按鈕，再按 `Enter`。 |
+| 開關探針 | 「探針」。 | `P`。 |
+| 放探針 | 開咗探針後點畫面表面，或者選快捷位置。 | 先聚焦三維畫面，再用 `Shift`＋方向鍵，每步 5 km。 |
+| 雨量雷達／雲圖 | 觀測圖層「雷達」／「雲圖」。 | `V`。 |
+| 風場／雲圖 | 「風場」。 | `G`。 |
+| 氣壓地形／雲圖 | 「氣壓」。 | `I`。 |
+| 多普勒風速／雲圖 | 進階介面：雷達 → 多普勒風速。 | `B`。 |
+| 比較雲圖同儀器圖 | 進階介面：「比較」。 | `C`。 |
+| 改比較比例 | 拖動分界線。 | 聚焦分界滑桿後用方向鍵；`Home`／`End` 到兩端。 |
+| 開關眼壁剖面 | 進階介面：「剖面」。 | `X`。 |
+| 確認任務／前進下一關 | 任務卡上嘅確認或下一關按鈕。 | `Tab` 選按鈕，再按 `Enter`。 |
+| 放大／縮返畫面 | 放大按鈕；原生全螢幕不可用時改為頁內放大。 | `F`；`Esc` 離開。 |
+| 操作說明 | 頁首「操作說明」。 | `?`；`Esc` 關閉。 |
+| 重看新手教學 | 頁首「新手教學」。 | 用 `Tab` 選按鈕，再按 `Enter`。 |
 
-## Run the tests
+單指／滑鼠有 5 px 容錯區，輕按時少量手震唔會即刻拉郁鏡頭；超過距離先開始拖動。開咗探針仍然可以拖動轉鏡頭，輕按先係放探針。雙指手勢用嚟縮放，唔會意外落探針。
 
-With Node.js 22 installed, run this from the project folder:
+## 自由探索同原有儀器
+
+### 圖層同模擬強度
+
+強度由 1 去到 10，雲帶會收緊，旋轉同雨勢會增強。播放中改強度會平滑過渡；暫停時即時改到目標強度，方便同一時刻比較。雲帶、雨線、參考網格可以分別顯示或隱藏，唔會改變模型讀數。
+
+「颱風一生」用 60 模擬秒展示形成、增強、最強、減弱四期。拖時間軸或者選階段會停喺該刻；改強度就由嗰刻返回手動控制。呢個 60 秒時間軸，同追雨挑戰嘅 60 秒操作計時係兩樣獨立嘅設定。
+
+### 地面探針
+
+有效取樣範圍係風眼周圍 120 km。讀數包括當地風速、雨量、氣壓、距離同流向；按「風眼」、「眼壁」、「外圍雨帶」可快速定位。
+
+風眼正中心嘅方向無法定義，會顯示「—」。氣壓圖會取樣你睇到嘅三維表面，包括遮住風眼嘅近側邊緣；比較模式就按你點左邊定右邊嘅可見表面取樣。
+
+### 風場、雨量雷達同氣壓地形
+
+- **風場：** 顏色顯示地面風速，箭嘴顯示空氣流動方向。模型採用逆時針、向中心內流嘅風場。
+- **雨量雷達：** 顏色同圖例顯示 mm/h，圓環間距 30 km。雨量圖、探針同雲雨使用同一個風場座標系。
+- **氣壓地形：** 壓力較低嘅位置下陷成盆，淺色等壓線相隔 10 hPa。高度代表壓力差，唔係真實山勢或者海面高度。
+
+海面細波同反光會隨模擬時間流動；暫停時細波保持喺同一時刻，轉鏡頭仍然可以睇到角度帶來嘅光澤變化。
+
+### 多普勒風速
+
+進階介面揀「雷達 → 多普勒風速」。青綠色代表空氣吹向模擬天線，琥珀色代表遠離天線。喺「校園天台」、「維港碼頭」或者探針位置設天線，可以比較同一風場由唔同角度量到嘅徑向速度。
+
+風同雷達射線垂直時，徑向讀數可以接近零，即使當地風速好高。風眼或天線中心十米內，方向未能定義，會顯示「—」。
+
+### 眼壁剖面、比較同光照
+
+開剖面會切走靠鏡頭嗰半邊雲雨，海面嘅琥珀色線顯示同一條直徑。調整方向，再沿風速、雨量或氣壓曲線取樣；「喺度放探針」會將探針移去曲線所選位置。
+
+比較模式左邊係雲圖，右邊係所選儀器圖；兩邊共用同一時刻同鏡頭。光照控制以 15 分鐘步幅改理想化太陽／月亮角度，唔會更改儀器色階或量度結果。
+
+### 氣團漂流
+
+開探針，揀 15、30 或 60 分鐘，再按「由探針追蹤」。珊瑚色圓環係起點、菱形係終點。軌跡使用**放出一刻固定嘅風場**估算；接近中心 1 km 內就停止。
+
+「查看終點」會量度目前風場喺終點嘅讀數。「清除軌跡」或者關探針可以移除路線。呢條路線係理想化氣團追蹤，唔係現實航行路線。
+
+### 定點觀測站同 CSV
+
+喺探針位置開始記錄；未開探針就會喺當時眼壁設站。觀測站固定喺嗰個位置，即使你再移動探針都唔會跟住走。開始時立即取樣，之後每模擬秒一次，最多兩分鐘；停止時亦會包含最後不足一秒嘅部分。
+
+圖表顯示當地雨量，並記錄最高風速、最低氣壓同累積雨量。累積 mm 按實際模型時間，將相鄰 mm/h 讀數用梯形法積分。停止後可下載 CSV，包含時間、東／北座標、強度、讀數同累積雨量。
+
+暫停、隱藏分頁或者失去圖像連線會暫停取樣。時間軸跳轉、重看筆記、生命週期完結或達兩分鐘上限會結束記錄；開新記錄會替換頁面上上一份記錄。
+
+### 觀測筆記
+
+「保存 A」同「保存 B」記低完整模擬時刻同探針位置；未開探針時記錄風眼。比較表顯示兩組讀數同 **B − A** 差異。「重看」會回到嗰個時刻、暫停同放回探針；各組可以獨立替換或清除。
+
+一個實用練習：自由探索揀「最強」，暫停後先將風眼存入 A，再將眼壁存入 B，比較同一個時刻兩個位置嘅風速同氣壓。
+
+## 本機保存同相容性
+
+最佳成績、教學狀態同觀測筆記使用瀏覽器 `localStorage`，冇帳戶、雲端同步或者上傳。瀏覽器容許本機檔案保存資料時，下次用同一瀏覽器、同一路徑開啟可保留；移動或重新命名資料夾、轉瀏覽器、無痕模式或清除網站資料，都可能令舊紀錄讀唔返。
+
+儲存被拒或空間不足時，遊戲仍然可以玩，資料會退回今次頁面嘅暫存；介面會提示保存限制。需要留低定點觀測數據，就下載 CSV。
+
+如果系統啟用「減少動態效果」，自由探索起始會暫停，按繼續即可播放。圖像啟動失敗時會顯示原因同提示，唔會只得空白畫面；請確認瀏覽器允許 JavaScript、WebGL 同硬件加速。實際速度視乎裝置，程式有繪圖像素上限，唔保證所有裝置都達到同一幀率。
+
+香港實景檔案使用 Canvas 2D，**WebGL 啟動唔到時仍然可以睇地圖、核對資料同完成三關歷史任務**；WebGL 提示只影響原有 3D 風場。切返檔案就可以繼續。
+
+## 開發者架構
+
+程式保持 classic scripts，直接 `file://` 開啟都可以運行；邏輯模組亦支援 Node 嘅 CommonJS 載入。唔需要 bundler、套件安裝或者外部引擎。
+
+| 檔案／模組 | 負責內容 |
+| --- | --- |
+| `index.html`、`styles.css`、`play.css` | 香港主題介面、響應式排版、教學對話框同遊戲卡。 |
+| `reality.css`、`js/reality-panel.js` | 香港檔案介面、歷史時間軸、站位選擇、資料核對任務、地圖操作及模式切換。 |
+| `js/geography.js`、`js/reality-map.js` | 內置地理數據、正北公里投影、街道／建築／海岸 Canvas 繪圖、縮放及選點。 |
+| `js/history.js`、`data/`、`SOURCES.md` | 有來源嘅山竹資料、UTC／HKT 換算、插值與觀測分界、資料出處及來源快照。 |
+| `js/app.js`、`js/gestures.js` | 模擬／鏡頭更新、鍵盤與手勢、全螢幕、暫停、分頁同 WebGL 生命週期。 |
+| `js/challenges.js`、`js/play-panel.js` | 兩種玩法、固定快照、取樣判定、分數、計時、回饋、結算及最佳成績。純規則同 DOM 介面分開。 |
+| `js/storm.js`、`js/lifecycle.js` | 可重現雲雨粒子、平滑強度變化、時間積分同生命週期。 |
+| `js/field.js`、`js/doppler.js`、`js/relief.js` | 地面風雨氣壓讀數、雷達徑向風速、氣壓網格同三維選點。 |
+| `js/math.js`、`js/geometry.js`、`js/textures.js`、`js/lighting.js` | 鏡頭與投影、網格、程式紋理同光照。 |
+| `js/shaders.js`、`js/renderer.js` | 原生 WebGL 1 繪圖、粒子排序、雨線、海面、比較畫面與圖像資源管理。 |
+| `js/ui.js`、`js/instruments.js`、各 `*-panel.js` | 圖示、儀器讀數、圖例、探針及各工具介面。 |
+| `js/section.js`、`js/drift.js`、`js/recorder.js`、`js/notebook.js` | 剖面、氣團積分、定點記錄／CSV、觀測快照與儲存。 |
+| `tests/` | Node 內置測試、DOM／WebGL 測試替身。 |
+
+### 執行測試
+
+如已安裝 Node.js 22 或以上，喺專案資料夾執行：
 
 ```sh
 node tests/run.cjs
 ```
 
-The runner discovers every `tests/*.test.js` suite and uses only Node's built-in test runner, assertions and standard library. It prints a TAP summary and exits nonzero on failure. To run just the storm-model tests, use `node tests/storm.test.js`.
+只測第一輪兩個 3D 玩法嘅規則可以執行：
 
-Tests cover all ten signal levels, seeded geometry, rotation and rain motion, frame-rate independence, camera projection, procedural textures, shader interfaces and local script loading. DOM and WebGL test doubles exercise the real entry point, draw calls and buffer bounds, keyboard and touch controls, fullscreen, reduced motion, pause/resume and context loss/restoration. They do **not** open a browser, compile shaders on a GPU or measure GPU frame rate.
+```sh
+node tests/challenges.test.js
+```
 
-## Round 2
+只測今輪香港實景同歷史任務可以執行：
 
-| Instrument | How to use it |
-| --- | --- |
-| **Wind field** | Select **Wind field** or press **G**. Colour gives surface wind speed in km/h. Arrows trace counterclockwise flow angled toward the eye, with beads travelling toward each arrowhead during playback. The probe reports the flow bearing clockwise from north. At the exact centre the bearing is undefined and displays as a dash. Press **G** again for clouds, or **V** for rain radar. |
-| **Eyewall section** | Select **Section** or press **X**. In Cloud view the cut removes the half of the clouds and rain facing the camera. An amber line marks the same diameter on the sea, wind map and radar. Rotate **Axis bearing** and choose wind, rain or pressure to plot the surface reading every 2 km, from 120 km on one side of the eye to 120 km on the other. Drag the graph or focus it and use the arrow keys. **Place probe here** moves the probe to the ring on the line. |
-| **Field notebook** | **Capture A** and **Capture B** save the current storm instant and probe location. Closing the probe selects the eye for capture. The table shows both local readings and the signed difference, B minus A, at the displayed precision. **Inspect** pauses at the saved instant and places the probe there. Life-cycle observations reopen at their stage. Manual observations preserve their actual strength, even partway through a signal change. |
+```sh
+node --test tests/geography.test.js tests/history.test.js tests/reality-map.test.js tests/reality-panel.test.js
+```
 
-Each notebook slot can be replaced or cleared independently. Observations survive reopening the file when the browser allows local storage. If storage is blocked or full, the status line identifies the save as temporary and both slots work until the page closes.
+測試使用 Node 內置 test runner、assert 同標準函式庫，唔需要加套件。測試涵蓋模型、相機與投影、圖形資源、取樣一致性、手勢／鍵盤、生命週期、筆記、CSV、新玩法計分及暫停／中斷行為；亦核對真實街口／建築／海陸位置、歷史時間／量度單位、地圖操作同新舊場景狀態隔離。
 
-**Kowloon Tong field practical.** Jump to **Peak** on the life-cycle curve and open **Section**. Capture the eye in A, then drag the wind profile to either crest and choose **Place probe here**. Capture B. The two wind readings now compare locations at exactly the same storm time.
+Node 測試替身本身唔會開真實瀏覽器、喺 GPU 編譯 shader 或量度顯示卡幀率。視覺驗收亦應直接開 `index.html`，核對桌面及窄螢幕、新手教學、三維圖層、任務完成、追雨倒數、暫停、全螢幕同重新載入。
 
-The wind map uses one WebGL draw. It shares the probe's eyewall radius, wind falloff and inflow angle. The cut clips the existing particle geometry in the shaders. Moving its cursor or orbiting a paused storm reuses the profile samples. Context restoration also reuses the procedural cloud and sea pixels.
+上一版實景檔案嘅改動記錄見 `CHANGELOG.md`，當時嘅驗證結果見 `TEST_REPORT.md`。
 
-The Node suite now checks wind direction and speed, the cut from opposite camera angles, all 121 profile samples against the probe, and exact notebook replay after reload or context loss. Regression cases cover damaged notebook entries, blocked storage, degenerate camera up vectors, interrupted fullscreen exits and invalid life-cycle times. Renderer cleanup releases its vertex attribute bindings before another renderer uses the canvas. Run the full suite with `node tests/run.cjs`.
+## Round 1 (Codex)
 
-## Round 3
+**維港測候艇 / Harbour Soundings** 由天星碼頭對出啟航，沿尖沙咀海旁依次去天星碼頭、鐘樓及香港藝術館對出嘅練習浮標。方向鍵或 WASD 控制油門、減速同左右舵。觸控可以同時按住加速同轉舵，亦可以點正北向上海圖設定船頭方向。「俯瞰街區」可以睇到梳士巴利道、各個平台及塔樓同航線嘅相對位置。
 
-### Pressure relief
+| 浮標 | 取樣半徑 | 要連續穩定幾耐 |
+| --- | --- | --- |
+| 天星碼頭 | 29 m | 1.4 秒 |
+| 尖沙咀鐘樓 | 22 m | 1.8 秒 |
+| 香港藝術館 | 16 m | 2.2 秒 |
 
-Select **Pressure** or press **I** to see the storm’s pressure field as a shaded 3D bowl. Its depth represents the pressure drop below 1012 hPa. Pale contour lines are 10 hPa apart. Raise the signal, then tilt the camera to see the eye deepen. With **Probe** open, tapping samples the visible surface, including the near rim when it hides the eye. The section line and its cursor follow the terrain. Press **I** again to return to clouds.
+駛入黃圈、對地航速降至 **6 節**或以下就會自動取樣。1 節等於每小時 1 海里，即 1,852 米／小時。離圈或超速會重設今次取樣進度。每站最高 100 分，平均離標距離佔 60 分、取樣時平均航速佔 30 分，餘下 10 分每次獨立碰岸或觸及航區邊界扣 2 分，最低 0 分。後兩段模擬漂流逐步加強。完成每站後可以讀返自己嘅定位誤差、得分，同一份有真實站名、日期、時間及單位嘅山竹歷史電文。
 
-### Parcel drift
+揀無時限練習，或者用 **90 秒**完成當值航程。`P` 暫停／繼續，收聽電文期間停鐘。切走分頁、視窗失焦或圖像中斷時會保留船位同取樣進度，按「繼續航行」再接手。兩個模式各自保存完整航程最高分。儲存受限時，紀錄喺今次頁面仍然有效。
 
-Open **Probe**, choose **15**, **30** or **60 min**, then **Trace from probe**. The coral ring marks release and the diamond marks arrival. The trail follows the local wind speed and inward flow angle, holding the storm at its release conditions for the projected journey. If the parcel comes within 1 km of the centre, the trace ends there. The readout gives elapsed travel time and distance travelled.
+**地理資料**取自遊戲內置嘅香港地政總署／CSDI 數字向量。以尖沙咀鐘樓為局部原點，將原有經緯度投影換算成向東、向南嘅米數。航區附近顯示 449 段地面道路同 1,763 個建築／結構多邊形。已知底高、頂高沿用來源高程，74 個欠完整有效高程嘅結構以平面輪廓表示。海岸、碼頭同泊岸渡輪參與碰撞判定。地面係簡化平面，鐘樓圓頂、文化中心弧頂、外牆窗格、船隻、天色、浮標及漂流屬遊戲示意。歷史電文取自天文台 2018 年記錄，附有原測站及量度時間。詳見 [SOURCES.md](SOURCES.md)。
 
-Tracing from Cloud view opens the wind map. Change the travel time to compare journeys from the same release. **Probe arrival** samples the destination in the current storm. **Clear trail** or closing the probe removes the trace.
+本資料夾嘅道路、建築同海岸來源係香港特別行政區政府地政總署，地標參考位置另由康文署及古蹟辦提供。來源清單收錄喺 `data/geography-sources.json`，本地快照冇 OpenStreetMap 圖層。開放地圖社群鳴謝 **(c) OpenStreetMap contributors**。
 
-### Station recorder
+**繪圖**用原生 WebGL 1。近岸建築輪廓採用 0.85 m 簡化容差，較遠建築用 3.2 m，屋面保留凹位同庭院。城市、艇及浮標幾何只上載一次，倒影重用近岸部分嘅頂點。一般一幀 8 次繪圖、約 5.6 萬個三角形。WebGL 未能使用時可以用同一幅正北向上海圖完成航程。雙擊 `index.html` 直接遊玩，所有資源均已隨附。
 
-Start a recording at the open probe or at the current eyewall with the probe closed. The station stays at those coordinates as the storm rotates. It samples immediately and once per model second, plots local rainfall, and tracks peak wind, lowest pressure and accumulated rain. Rain depth in mm integrates successive rates in mm/h over their actual time interval.
-
-**Stop recording** includes the final partial second. A two-minute limit, the end of the life cycle, a timeline seek or inspecting a notebook entry also finishes the log. Pausing, hiding the page or losing the graphics context suspends sampling. **Save CSV** downloads timestamps, signed east/north coordinates in km, signal, all three local readings and accumulated rain. A new recording replaces the previous log on the page.
-
-**Between classes at HKBU.** Pause at Peak, place the probe in an outer band and start a recording. Trace a 30-minute journey, choose **Probe arrival**, then resume. Compare the rain passing the fixed station with the reading at the parcel’s destination.
-
-The relief mesh uses one depth-tested WebGL draw and reuses its buffers. The parcel trail shares the existing surface draw. Picking and rendering use the same mesh triangles, and the maps share their colour scales with their legends. Stationary pointer events now preserve Top-down view, and the life-cycle curve, chapter marks and cursor align with the slider thumb at both ends.
-
-Run `node tests/run.cjs` for the complete offline suite. Round 3 checks terrain occlusion and picking, drift against an independent integration of the wind vectors, and station timestamps and CSV totals through signal changes, pauses, seeks and graphics interruptions.
-
-## Round 4
-
-### Doppler wind
-
-Choose **Radar → Doppler wind**, or press **B**. The map shows how fast the surface wind moves along the line from a simulated antenna. Teal indicates motion toward the antenna and amber indicates motion away. Wind blowing across the beam gives a reading near zero even when the wind itself is strong.
-
-Choose **Campus roof**, **Ferry pier**, or open the surface probe and select **Use probe** to put the antenna there. The white ring marks the antenna. The 30 km grid rings are centred on it. Move the probe again to read radial wind at another point. A dash marks an undefined direction within ten metres of the antenna or storm centre. **Rain rate** returns to the rainfall map.
-
-### Compare clouds with a map
-
-Select **Compare** or press **C**. Clouds appear on the left and the selected map on the right. Starting from Cloud view opens rain radar. Drag the handle, use the arrow keys for 1% steps, or press Home or End to see either view at full width. Orbit, zoom, change signal or scrub the life cycle to inspect both views at the same instant.
-
-The probe samples the visible surface on the side you tap, including the sloping terrain in Pressure. Each side places its eye and probe markers at its own surface height. Turning Compare off fills the viewport with the selected map. Choosing **Cloud view** closes the comparison and returns to the clouds.
-
-### Sky lighting
-
-Use **Sky lighting** under Display layers to set an idealized local solar time in 15-minute steps. Light rises in the east, warms at the horizon and gives way to cool moonlight. Turn the camera to see the glint move across the water and the highlights shift over the cloud billows. The dial also works with playback paused. Instrument colours and measured values keep their calibrated scales throughout the day.
-
-**HKBU rooftop practical.** Choose **Peak**, open **Doppler wind** and place the probe on **Eyewall**. The campus roof measures 169 km/h away. Switch to the ferry pier and the same air moves 62 km/h toward the antenna. The local wind speed beside the radial reading stays the same.
-
-Both halves share one camera and one simulation clock. WebGL clips draws and depth clears at the divider and skips a fully covered side. Lighting changes reuse the particle buffers. The two wind maps share a shader implementation of the surface flow. Repeated expand commands now share one pending fullscreen transition, so leaving native fullscreen restores the page layout.
-
-Run `node tests/run.cjs` for the complete suite. The new Node tests check radial speed against changes in antenna range, sunlight through midnight and both horizons, the drawing-buffer split at different pixel densities, probe placement on either side, keyboard controls and graphics restoration.
+執行 `node tests/run.cjs` 可以核對全套測試。新增測試涵蓋地理比例、樓層高程、三角網同庭院、海岸碰撞、可航路線、取樣及計分、兩個難度、觸控、失焦停鐘、圖像恢復同重玩。Node 測試替身檢查每幀繪圖量同緩衝區，實機幀率仍待量度。

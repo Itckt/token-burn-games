@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142d30">
+<title>西環實景貨場 · 參考資料與比例</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#112a2e;color:#e7e6d5;font:15px/1.85 system-ui,"Noto Sans CJK TC","Microsoft JhengHei",sans-serif}main{max-width:1040px;margin:auto;padding:40px 24px 65px}header{border-top:4px solid #dbb377;padding:25px 0 24px;border-bottom:1px solid #718c7b}h1{font-size:clamp(28px,5vw,46px);line-height:1.3;margin:10px 0 12px;letter-spacing:2px}h2{font-size:22px;color:#f5d293;margin:0 0 16px}h3{font-size:17px;color:#d0e7cf;margin:16px 0 6px}p{margin:9px 0}a{color:#a8dec8;text-underline-offset:4px}a:hover{color:#ffd89b}nav{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}nav a{border:1px solid #7b9b85;padding:7px 13px;border-radius:3px;text-decoration:none;font-size:13px}.kicker{font:700 11px/1.4 monospace;letter-spacing:2px;color:#b9c6af}.intro{color:#ccd7c5;max-width:760px}section{margin-top:24px;padding:25px;background:#1c3535;border:1px solid #69857566;border-radius:4px}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.fact{padding:15px;background:#28423a;border-left:3px solid #d8b27a}.fact b{display:block;font-size:22px;color:#f1d59f}.fact span{font-size:12px;color:#c3d4c2}.note{background:#283e34;border-left:3px solid #d3b074;padding:12px 16px;color:#d5dbc6;font-size:13px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:570px;font-size:13px}th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #7e95805c}th{color:#efd29d;font-weight:700;background:#223d37}code{color:#ecd8aa;background:#152d2e;padding:2px 5px;border-radius:2px;overflow-wrap:anywhere}ul{padding-left:22px}li+li{margin-top:9px}.source-url{font:12px/1.65 monospace;overflow-wrap:anywhere}.license{font-size:13px;color:#c1d3c1}footer{margin-top:28px;border-top:1px solid #7a9478;padding-top:18px;color:#b8cdbb;font-size:12px}@media(max-width:680px){main{padding:24px 14px 40px}section{padding:18px}.facts{grid-template-columns:1fr}.fact{padding:11px 14px}.fact b{display:inline;margin-right:9px;font-size:19px}h2{font-size:19px}}
+</style>
+</head>
+<body><main>
+<nav><a href="index.html">← 打開遊戲</a><a href="START_HERE.html">開場指南</a><a href="README.md">README</a><a href="QA_REPORT.md">測試紀錄</a></nav>
+<header><span class="kicker">SLIPWAKE · SAI WAN FIELD NOTES · 2026-11-26</span><h1>西環，唔止一個地名。</h1><p class="intro">今版以西區公眾貨物裝卸區西南岸段做場景基礎：真實岸線、街道同附近建築用離線 OpenStreetMap 節點；碼頭設備參考政府場地資料；光照按香港日期、時間同方向計算。對戰規則同角色保持原創。</p><div class="facts"><div class="fact"><b>2 米／單位</b><span>3D 地理背景縮尺</span></div><div class="fact"><b>64 段道路</b><span>原始 OSM 節點，離線內置</span></div><div class="fact"><b>12:00 ／ 16:30</b><span>2026-11-26 香港時間</span></div></div></header>
+
+<section><h2>01 · 實景做到邊度</h2><div class="table-wrap"><table><thead><tr><th>內容</th><th>實際資料</th><th>遊戲呈現</th></tr></thead><tbody>
+<tr><td>岸線與陸地</td><td>西區貨物裝卸區、港池、岸線原始 WGS84 節點。</td><td>消除地塊／港池共邊後取得真實陸地輪廓，水域保持係水。近景係連續岸地，海在西北側。</td></tr>
+<tr><td>街道</td><td>城西道、干諾道西及天橋、山道及天橋、豐物道、西祥街北。</td><td>跟原始折線位置建模；按「望闊啲」睇城西道、天橋同陸側泳池。實景地圖顯示整個範圍。</td></tr>
+<tr><td>附近地標</td><td>西區副食品批發市場、屈地街電車廠、行政大樓、堅尼地城游泳池、青洲。</td><td>地圖用實際用地／建築形狀。較遠地標保持真實相對位置，唔會搬到場地旁邊。</td></tr>
+<tr><td>工業細節</td><td>政府場地照片中的流動吊機、躉船、拖船、叉車、繫纜柱及護舷。</td><td>全部係原創幾何模型；設備擺位、細部尺寸、貨物編號同船隻路線屬美術演繹。</td></tr>
+<tr><td>街名牌</td><td>路政署 H 2206D：白底、黑字黑框、中英雙語；實物牌高 324 mm。</td><td>用本機字體重畫雙語樣式，介面因可讀性放大；冇打包或複製商業字款。</td></tr>
+<tr><td>日照、風、水色</td><td>太陽方向由經緯度及 UTC 時刻計算；東風數值取天文台十一月平均。</td><td>切換時間會改真正光源、靜態陰影、海水、霧色；水紋順東風由東向西流動。光色、波浪大小及霧濃度屬美術設定。</td></tr>
+</tbody></table></div><p class="note">原創對戰區仍係 27.4 × 16.3 遊戲單位，地圖對應切片為 54.8 × 32.6 米。人物同掩體係遊戲造型，唔代表全部物件都按實物 1:1 還原。主場地中心係設計定位，唔係政府公告嘅正式場地座標。</p></section>
+
+<section><h2>02 · 地理資料與來源紀錄</h2><p><strong>© OpenStreetMap contributors</strong>。資料以 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License（ODbL）1.0</a> 提供。參見 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 版權及署名說明</a>。</p><p>下載日期：<strong>2026-11-26</strong>。呢個係資料快照日期，唔代表每個物件都喺當日更新；每個物件嘅版本同更新時間保留喺資料檔。</p>
+<div class="table-wrap"><table><thead><tr><th>來源物件</th><th>OSM 編號／版本</th><th>用途</th></tr></thead><tbody>
+<tr><td><a href="https://www.openstreetmap.org/way/343471180" target="_blank" rel="noopener">貨物裝卸區</a></td><td>way 343471180 · v19</td><td>用地外圍；包括港池，唔可整片當陸地。</td></tr>
+<tr><td><a href="https://www.openstreetmap.org/way/867550293" target="_blank" rel="noopener">香港島岸線</a></td><td>way 867550293 · v6</td><td>海堤折線、場景方位。</td></tr>
+<tr><td><a href="https://www.openstreetmap.org/way/912162259" target="_blank" rel="noopener">碼頭水域</a></td><td>way 912162259 · v3</td><td>分開水面同陸地。</td></tr>
+<tr><td><a href="https://www.openstreetmap.org/way/184798478" target="_blank" rel="noopener">西區副食品批發市場</a></td><td>way 184798478 · v13</td><td>地標用地；建築另有 way 184705829。</td></tr>
+<tr><td><a href="https://www.openstreetmap.org/way/343405532" target="_blank" rel="noopener">屈地街電車廠</a></td><td>way 343405532 · v7</td><td>真實用地輪廓。</td></tr>
+<tr><td><a href="https://www.openstreetmap.org/way/557673787" target="_blank" rel="noopener">堅尼地城游泳池</a></td><td>way 557673787</td><td>真實建築輪廓；高度及屋頂曲面為簡化。</td></tr>
+<tr><td><a href="https://www.openstreetmap.org/relation/16171714" target="_blank" rel="noopener">青洲</a></td><td>relation 16171714 · v2</td><td>由 ways 9559553、1195595963 拼合原始岸線。</td></tr>
+<tr><td><a href="https://www.openstreetmap.org/node/5701459927" target="_blank" rel="noopener">青洲燈塔</a>／<a href="https://www.openstreetmap.org/node/9573479758" target="_blank" rel="noopener">青洲頂</a></td><td>nodes 5701459927／9573479758</td><td>OSM 標記分別為塔高 17.5 m、山頂海拔 89 m；兩者量度基準不同。</td></tr>
+</tbody></table></div>
+<p>原始選取資料：<a href="data/osm-western-source.json">data/osm-western-source.json</a>（724 個 OSM elements，保留節點／way／relation 參照、版本同時間）；遊戲可直接讀嘅衍生資料：<a href="src/site-data.js">src/site-data.js</a>。抽取範圍、原下載檔 SHA-256 同處理方法見 <a href="data/README.md">資料說明</a>。</p>
+<p class="license">以上原始抽取資料及衍生地理資料同樣以 ODbL 1.0 提供；<a href="data/LICENSE-OSM.txt">授權聲明及完整授權文字連結</a>隨 ZIP 附上。遊戲冇下載任何地圖圖磚，冇用 Google Maps 或 Street View 圖像。</p></section>
+
+<section><h2>03 · 香港政府場地、地圖同路牌</h2><ul>
+<li><a href="https://www.mardep.gov.hk/filemanager/en/share/pub-services/pdf/pcwa_west.pdf" target="_blank" rel="noopener">海事處《西區公眾貨物裝卸區停泊位位置圖》</a>：圖則 2021MAR004，2021 年 2 月；核對城西道、西祥街北、豐物道、出入口、辦事處及泊位關係。原圖比例只供大概泊位位置，遊戲亦唔作航行用途。</li>
+<li><a href="https://fpf.ccidahk.gov.hk/en/location/detail.php?id=148" target="_blank" rel="noopener">文創產業發展處電影服務統籌科場地資料</a>：提供貨物裝卸區、流動岸吊、拖船、躉船、叉車及青洲視線背景。照片只作造型／色彩參考，冇裁圖、貼圖或打包原相。頁面列 32,700 平方米、880 米；呢啲係該來源嘅場地數值，唔當成最新測量。遊戲唔提供現場入場建議。</li>
+<li><a href="https://www.hyd.gov.hk/en/technical_references/standard_drawings/hyd_standard_drawings/doc/section_2/pdf/h2206d.pdf" target="_blank" rel="noopener">路政署標準圖 H 2206D — Street Name Plate with Building Numbers</a>：採用白底、黑框黑字、中英文分行嘅視覺原則。正式字體同精確製造尺寸沒有照搬成介面規格。</li>
+<li><a href="https://www.info.gov.hk/gia/general/201702/03/P2017020300378.htm" target="_blank" rel="noopener">政府新聞公報：堅尼地城游泳池新室內暖水泳池</a>（2017-02-03）：核對西祥街北 2 號位置、透光屋頂同維港海旁背景；遊戲只作建築造型參考，冇引用現時開放時間。</li>
+</ul></section>
+
+<section><h2>04 · 天氣係氣候參考，時間係固定場景</h2><p>來源：<a href="https://www.hko.gov.hk/en/cis/normal/1991_2020/normals.htm" target="_blank" rel="noopener">香港天文台 1991–2020 氣候平均值</a>，十一月、天文台總部資料。</p><div class="table-wrap"><table><thead><tr><th>項目</th><th>數值</th><th>意思</th></tr></thead><tbody>
+<tr><td>平均氣溫</td><td>22.2°C</td><td>十一月平均；唔係 2026-11-26 當日氣溫。</td></tr>
+<tr><td>平均相對濕度／雲量</td><td>72%／58%</td><td>環境資料板顯示參考；霧色唔係實測能見度。</td></tr>
+<tr><td>平均每月總雨量</td><td>39.3 mm</td><td>整個十一月總雨量平均，唔係每小時雨量；場景冇因此強制落雨。</td></tr>
+<tr><td>盛行風向／平均風速</td><td>090°／9.9 km/h</td><td>天文台參考站；風由東吹向西。唔當成碼頭本身實測。</td></tr>
+</tbody></table></div><p class="note">兩個日照設定共用同一氣候基準。光色、陰影柔和程度、水面色調、波速同朦朧感係原創美術設計；只有太陽方向按天文公式推算。</p>
+<h3>日照算法與獨立核對</h3><ul>
+<li><a href="https://aa.usno.navy.mil/faq/sun_approx" target="_blank" rel="noopener">US Naval Observatory — Computing Approximate Solar Coordinates</a>：由 Julian Date 推算太陽黃經、赤經、赤緯同 equation of time；程式以原生 <code>Date.UTC</code>／<code>Math</code> 重寫，冇添天文 library。</li>
+<li><a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF" target="_blank" rel="noopener">NOAA — General Solar Position Calculations</a>：將時刻、經緯度轉成太陽高度及方位；測試日出日落採中心高度 −0.833° 作標準近似。</li>
+<li><a href="https://www.hko.gov.hk/en/gts/astron2026/files/2026cal11.pdf" target="_blank" rel="noopener">天文台 2026 年 11 月天文月曆</a>：26 日香港時間日出 06:43、中天 12:10、日落 17:38，作獨立測試參考。核對使用<a href="https://www.hko.gov.hk/en/gts/astronomy/SunPathDay3_ue.htm" target="_blank" rel="noopener">天文台天文參考點</a> 22.3020°N、114.1743°E；遊戲光照則用實際場景中心。</li>
+<li><a href="https://www.hko.gov.hk/en/gts/astronomy/Sun_Transit.htm" target="_blank" rel="noopener">天文台時間說明</a>：香港時間為 UTC+8。玩家電腦時區、實際開遊戲日期都唔會改變固定場景。</li>
+</ul></section>
+
+<section><h2>05 · 使用同改編界線</h2><p>真實地理以經緯度資料為準。場景中心約 22.287231°N、114.131434°E，沿來源岸線向內陸移 18 米；場地 +X 約朝 226.095°，海向約 316.095°。遊戲內地圖用北向上；雷達保留場地座標並額外顯示真北。上一版嘅 East／West／North 係場區舊名稱，唔係新場景嘅地理方向。</p><p>四個模式、AI、掩體碰撞、戰術牌、新手教學、連攜同回放保留。真實地點作創作參考，並非政府、OSM 或相關機構授權／認可嘅比賽場地。</p><p>所有資料同程式已內置；雙擊 <code>index.html</code> 可以離線玩，雙擊本頁可以離線睇來源摘要。只有你主動按外部來源連結先需要上網。</p></section>
+<footer><strong>© OpenStreetMap contributors</strong> · 地理資料 ODbL 1.0 · 原創遊戲與程序幾何 · 參考資料核對日期 2026-11-26</footer>
+</main></body></html>

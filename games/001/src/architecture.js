@@ -113,8 +113,8 @@
     for(let i=0;i<5;i++) stair.piece((i-2)*.61,6.5,.11,.24,4.9,.23,'#865741');
     m.box(x-5.8,10.32,z+8.4,5.85,.26,6.65,C.sand);
     const front=facade(world,x,z+d/2+.94,0,1);
-    front.piece(1.9,3.55,-.08,8.2,.74,.26,'#466863');
-    front.sign(1.9,3.56,.066,7.4,.53,'JADE  LIBRARY','light');
+    front.piece(1.9,3.55,-.08,8.2,.94,.26,'#365e59');
+    front.sign(1.9,3.56,.066,7.4,.76,'翡翠圖書館|JADE  LIBRARY','light');
     world.block(x-5.8,z+8.4,5.5,6.3);
   }
   function arcade(world) {
@@ -135,8 +135,38 @@
     m.frustum(x,7.57,z,w+1.16,d+1.16,w-5.6,d-5.6,1.72,'#b97653');
     m.box(x,9.34,z,w-5.44,.16,d-5.44,'#ecd0a0');
     const f=facade(world,x,z+d/2+.5,0,1);
-    f.piece(0,4.0,-.03,7.6,.55,.19,'#976145');
-    f.sign(0,4.02,.08,7.15,.44,'LANTERN  ARCADE','light');
+    f.piece(0,4.0,-.03,7.6,.91,.19,'#8e543d');
+    f.sign(0,4.02,.08,7.15,.73,'燈籠長廊|LANTERN  ARCADE','light');
+    teaWindow(world);
+  }
+  // A made-up campus tea window, built flush to the existing south wall.
+  // The counter stays inside the room collider's walking clearance and the
+  // striped canopy is above head height, so all arcade routes remain open.
+  function teaWindow(world) {
+    const m=world.mesh, x=26.5, z=8.025;
+    const f=facade(world,x,z,0,1);
+    f.piece(0,1.83,.045,3.05,1.81,.07,'#244e48');
+    f.piece(0,1.68,.091,2.68,1.26,.025,'#a77952');
+    f.piece(0,2.29,.123,2.74,.49,.035,'#f0d8ac');
+    f.sign(0,2.29,.145,2.59,.40,'凍奶茶 · 少甜|MILK TEA · LESS SWEET','ink');
+    f.piece(0,1.06,.10,3.05,.18,.25,'#d9b77b');
+    f.piece(0,1.18,.134,2.68,.06,.17,'#efdfbd');
+    for (const u of [-1.42,1.42]) f.piece(u,1.72,.12,.08,1.27,.08,'#e2c598');
+    for (let i=0;i<9;i++) {
+      const left=x-1.72+i*3.44/9, right=left+3.44/9;
+      const color=i%2?'#f0dfbc':'#ab5946';
+      m.face([[left,3.07,z+.01],[left,2.82,z+1.03],
+        [right,2.82,z+1.03],[right,3.07,z+.01]],color,MAT.stone,[0,1,0]);
+      m.box((left+right)/2,2.72,z+1.02,right-left,.20,.035,color);
+    }
+    for (const [u,tint] of [[-.63,'#bf8c51'],[-.13,'#d2a56a'],[.37,'#b9834b']]) {
+      const cx=x+u, cz=z+.13;
+      m.beam([cx,1.22,cz],[cx,1.55,cz],.09,.115,10,tint);
+      m.beam([cx,1.55,cz],[cx,1.58,cz],.125,.125,10,'#ede2c9');
+      m.beam([cx+.035,1.58,cz],[cx+.07,1.82,cz],.012,.012,5,'#c9594c');
+    }
+    // A chalk-colour card adds a local voice without a real-world shop logo.
+    f.sign(.98,1.65,.145,.53,.54,'飲啖茶|抖一抖','light');
   }
   function dial(f,y) {
     for (const [o,rad,col] of [[.23,1.55,'#775d47'],[.32,1.45,'#e9c687'],[.37,1.33,'#fcf0ce']]) {
@@ -270,8 +300,8 @@
     for (const side of [-1,0,1]) m.box(x+side*.41,y+.43,z+.68,.21,.055,.03,'#f7cd86',MAT.light);
     const sign = facade(world,14.5,ramp.south+.08,0,1);
     const signY = heightOn(ramp,14.5)+.69;
-    sign.piece(0,signY,0,2.1,.43,.06,C.frame);
-    sign.sign(0,signY,.034,1.94,.32,'Kite Terrace  →','light');
+    sign.piece(0,signY,0,2.5,.59,.06,C.frame);
+    sign.sign(0,signY,.034,2.32,.47,'紙鳶台  →|Kite Terrace','light');
   }
   function studio(world,x,z,w,d) {
     const m=world.mesh;

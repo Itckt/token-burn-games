@@ -1,0 +1,196 @@
+{
+  "title": "Hong Kong Observatory 1991–2020 climate normals",
+  "retrieved": "2026-11-26",
+  "attribution": "Hong Kong Observatory",
+  "definitions": {
+    "period": "1991–2020",
+    "climateStation": "Hong Kong Observatory headquarters",
+    "rainDayThresholdMm": 0.1,
+    "temperature": "Monthly mean temperature and monthly means of daily minimum/maximum temperature, in °C.",
+    "rainfall": "Mean monthly rainfall total, in mm; not rainfall for the selected date.",
+    "rainDays": "Mean number of days per month with at least 0.1 mm of rain; not a forecast probability.",
+    "relativeHumidity": "Monthly mean relative humidity, in percent.",
+    "cloud": "Monthly mean cloud amount, in percent; the selected clear/shower scene is a separate artistic preset.",
+    "solar": "Approximate geometric Sun centre; east/up/south unit vector. Buildings, terrain and variable atmospheric refraction are not modelled.",
+    "sunrise": "Calculated for a flat horizon using a 90.833° zenith, including the standard approximate refraction/solar-disc allowance.",
+    "nightMix": "Rendering blend only: smooth from daylight at +6° elevation to night at −6°. It is not a measured brightness.",
+    "offline": "離線情境；氣候平均值唔係即時天氣，太陽位置係按所選日期時間計算嘅近似值。"
+  },
+  "solarReference": {
+    "name": "尖沙咀天星碼頭海旁",
+    "reference": "HKO Star Ferry (Kowloon) wind station",
+    "latitude": 22.293055555555558,
+    "longitude": 114.16861111111112,
+    "utcOffsetMinutes": 480,
+    "timeZone": "Asia/Hong_Kong",
+    "timeZoneLabel": "HKT · UTC+8"
+  },
+  "months": [
+    {
+      "month": 1,
+      "meanTempC": 16.5,
+      "meanMaxTempC": 18.7,
+      "meanMinTempC": 14.6,
+      "rainfallMm": 33.2,
+      "rainDays": 5.7,
+      "relativeHumidityPct": 74,
+      "cloudPct": 62
+    },
+    {
+      "month": 2,
+      "meanTempC": 17.1,
+      "meanMaxTempC": 19.4,
+      "meanMinTempC": 15.3,
+      "rainfallMm": 38.9,
+      "rainDays": 7.97,
+      "relativeHumidityPct": 79,
+      "cloudPct": 72
+    },
+    {
+      "month": 3,
+      "meanTempC": 19.5,
+      "meanMaxTempC": 21.9,
+      "meanMinTempC": 17.6,
+      "rainfallMm": 75.3,
+      "rainDays": 10.5,
+      "relativeHumidityPct": 82,
+      "cloudPct": 77
+    },
+    {
+      "month": 4,
+      "meanTempC": 23,
+      "meanMaxTempC": 25.6,
+      "meanMinTempC": 21.1,
+      "rainfallMm": 153,
+      "rainDays": 11.37,
+      "relativeHumidityPct": 83,
+      "cloudPct": 77
+    },
+    {
+      "month": 5,
+      "meanTempC": 26.3,
+      "meanMaxTempC": 28.8,
+      "meanMinTempC": 24.5,
+      "rainfallMm": 290.6,
+      "rainDays": 15.37,
+      "relativeHumidityPct": 83,
+      "cloudPct": 76
+    },
+    {
+      "month": 6,
+      "meanTempC": 28.3,
+      "meanMaxTempC": 30.7,
+      "meanMinTempC": 26.5,
+      "rainfallMm": 491.5,
+      "rainDays": 19.33,
+      "relativeHumidityPct": 82,
+      "cloudPct": 77
+    },
+    {
+      "month": 7,
+      "meanTempC": 28.9,
+      "meanMaxTempC": 31.6,
+      "meanMinTempC": 26.9,
+      "rainfallMm": 385.8,
+      "rainDays": 18.43,
+      "relativeHumidityPct": 81,
+      "cloudPct": 72
+    },
+    {
+      "month": 8,
+      "meanTempC": 28.7,
+      "meanMaxTempC": 31.3,
+      "meanMinTempC": 26.7,
+      "rainfallMm": 453.2,
+      "rainDays": 17.5,
+      "relativeHumidityPct": 81,
+      "cloudPct": 70
+    },
+    {
+      "month": 9,
+      "meanTempC": 27.9,
+      "meanMaxTempC": 30.5,
+      "meanMinTempC": 26.1,
+      "rainfallMm": 321.4,
+      "rainDays": 14.9,
+      "relativeHumidityPct": 78,
+      "cloudPct": 66
+    },
+    {
+      "month": 10,
+      "meanTempC": 25.7,
+      "meanMaxTempC": 28.1,
+      "meanMinTempC": 23.9,
+      "rainfallMm": 120.3,
+      "rainDays": 7.83,
+      "relativeHumidityPct": 73,
+      "cloudPct": 58
+    },
+    {
+      "month": 11,
+      "meanTempC": 22.2,
+      "meanMaxTempC": 24.5,
+      "meanMinTempC": 20.3,
+      "rainfallMm": 39.3,
+      "rainDays": 5.7,
+      "relativeHumidityPct": 72,
+      "cloudPct": 58
+    },
+    {
+      "month": 12,
+      "meanTempC": 18.2,
+      "meanMaxTempC": 20.4,
+      "meanMinTempC": 16.2,
+      "rainfallMm": 28.8,
+      "rainDays": 5.3,
+      "relativeHumidityPct": 70,
+      "cloudPct": 57
+    }
+  ],
+  "annual": {
+    "meanTempC": 23.5,
+    "meanMaxTempC": 26,
+    "meanMinTempC": 21.6,
+    "rainfallMm": 2431.2,
+    "rainDays": 139.9,
+    "relativeHumidityPct": 78,
+    "cloudPct": 68
+  },
+  "sources": [
+    {
+      "id": "climate",
+      "title": "香港天文台：1991–2020 每月氣象平均值",
+      "url": "https://www.hko.gov.hk/en/cis/normal/1991_2020/normals.htm",
+      "retrieved": "2026-11-26",
+      "use": "Tables 2, 4, 5 and 6: rainfall, rain days, temperature, relative humidity and cloud amount."
+    },
+    {
+      "id": "location",
+      "title": "香港天文台：氣象站資料",
+      "url": "https://www.weather.gov.hk/en/cis/stn.htm",
+      "retrieved": "2026-11-26",
+      "use": "Star Ferry (Kowloon) wind station: 22°17′35″N, 114°10′07″E; coordinate reference for the waterfront."
+    },
+    {
+      "id": "time",
+      "title": "香港天文台：本地時間",
+      "url": "https://www.hko.gov.hk/en/gts/time/basicterms-localtime.htm",
+      "retrieved": "2026-11-26",
+      "use": "Hong Kong Standard Time is UTC + 8 hours."
+    },
+    {
+      "id": "solar",
+      "title": "NOAA：General Solar Position Calculations",
+      "url": "https://gml.noaa.gov/grad/solcalc/solareqns.PDF",
+      "retrieved": "2026-11-26",
+      "use": "Fractional-year approximation for equation of time, declination and solar position; 90.833° sunrise/sunset zenith."
+    },
+    {
+      "id": "almanac",
+      "title": "香港天文台：2026 年曆",
+      "url": "https://www.hko.gov.hk/en/gts/astron2026/almanac2026_index.htm",
+      "retrieved": "2026-11-26",
+      "use": "Independent published sunrise, transit and sunset samples used to verify the approximation."
+    }
+  ]
+}

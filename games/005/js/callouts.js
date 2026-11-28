@@ -92,14 +92,17 @@
     }
     update(renderer, scene, view, exterior) {
       const w = renderer.width, h = renderer.height, narrow = w < 515, fit = scene.fit;
-      const key = [scene.index, exterior, narrow, fit?.diameter, fit?.taper, !!scene.scan, !!scene.meter, !!scene.press, !!scene.contactMap, !!scene.forces, !!scene.gap, scene.tracked?.strand.key].join('/');
+      const key = [scene.index, exterior, narrow, !!scene.street, fit?.diameter, fit?.taper, !!scene.scan, !!scene.meter, !!scene.press, !!scene.contactMap, !!scene.forces, !!scene.gap, scene.tracked?.strand.key].join('/');
       if (key !== this.key) {
         this.overlay.classList.toggle('scanning',!!scene.scan && !exterior);
         this.overlay.classList.toggle('tracking',!!scene.tracked && !exterior);
         this.overlay.classList.toggle('gap-study',!!scene.gap && !exterior);
         const defs = exterior ? exteriorTags : fit ? packingTags(scene) : scene.gap ? gapTags : scene.tracked ? trackTags : chapters[scene.index];
         const guide = fit ? !fit.onFloor && !scene.scan && !scene.contactMap && !scene.forces : scene.index === 0 || scene.index === 2 || scene.gap;
-        this.rebuild(narrow && defs.length > 2 ? defs.filter(d => !d.secondary) : defs, !exterior && guide, !exterior && scene.tracked, !exterior && scene.forces);
+        // Street captions occupy the lower-left corner. Keep the two useful
+        // gameplay probes; restore the secondary construction label in study.
+        const compact=(narrow && defs.length>2) || !!scene.street;
+        this.rebuild(compact ? defs.filter(d => !d.secondary) : defs, !exterior && guide, !exterior && scene.tracked, !exterior && scene.forces);
         this.key = key;
       }
       const angle = view.yaw - (exterior ? -0.8 : 0);
@@ -125,13 +128,34 @@
         const d = head.length ? 'M '+a.join(' ')+' L '+b.join(' ')+' M '+head.map(p => p.join(' ')).join(' L ') : '';
         path.setAttribute('d',d);
       });
-      for (const {def,group,path,spot,rect,txt,width} of this.labels) {
+      const placed = [];
+      for (const label of this.labels) {
+        const {def,group,width} = label;
         const visible = def.visible(scene);
         group.style.display = visible ? '' : 'none';
         if (!visible) continue;
         const [x,y] = def.anchor(renderer,scene), side = def.side;
         const edge = side > 0 ? Math.max(w*0.72,x+30) : Math.min(w*0.28-width,x-width-33);
         const tagX = M.clamp(edge,8,w-width-8), tagY = M.clamp(y+def.dy,58,h-44);
+        placed.push({...label,x,y,side,tagX,tagY});
+      }
+      // Near the floor, clamping both labels to the footer used to put the
+      // underside and waterline on top of one another. Keep projected anchors
+      // exact, but reserve a separate row for horizontally overlapping tags.
+      const overlaps = (a,b) => a.tagX < b.tagX+b.width+4 && a.tagX+a.width+4 > b.tagX;
+      placed.sort((a,b) => a.tagY-b.tagY);
+      for (let i=0;i<placed.length;i++) {
+        for (let j=0;j<i;j++) if (overlaps(placed[i],placed[j])) {
+          placed[i].tagY=Math.max(placed[i].tagY,placed[j].tagY+28);
+        }
+      }
+      for (let i=placed.length-1;i>=0;i--) {
+        placed[i].tagY=Math.min(placed[i].tagY,h-44);
+        for (let j=i+1;j<placed.length;j++) if (overlaps(placed[i],placed[j])) {
+          placed[i].tagY=Math.min(placed[i].tagY,placed[j].tagY-28);
+        }
+      }
+      for (const {path,spot,rect,txt,width,x,y,side,tagX,tagY} of placed) {
         const end = side > 0 ? tagX : tagX+width, elbow = x+side*Math.min(Math.abs(end-x)*0.60,27);
         path.setAttribute('d',`M ${x} ${y} L ${elbow} ${tagY} L ${end} ${tagY}`);
         spot.setAttribute('cx',x); spot.setAttribute('cy',y);

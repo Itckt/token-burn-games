@@ -9,7 +9,7 @@
   const driftPanel = common ? require("./drift-panel.js") : root.Isobar.driftPanel;
   const ui = common ? require("./ui.js") : root.Isobar.ui;
 
-  function mount({ doc, get, all, listen, state, schedule, resize }) {
+  function mount({ doc, get, all, listen, state, schedule, resize, canInteract = () => true }) {
     const toggle = get("probe-toggle"), tray = get("probe-tray"), placements = all("[data-probe]");
     const eye = get("eye-marker"), marker = get("probe-marker"), hint = get("probe-hint");
     const cloudEye = get("cloud-eye"), cloudProbe = get("cloud-probe");
@@ -29,20 +29,21 @@
       get("probe-pressure").textContent = local.pressure.toFixed(0);
       get("probe-flow").textContent = local.flowBearing === null ? "—" : ui.degrees(local.flowBearing);
       if (state.imagery === "doppler") {
-        get("probe-radial").textContent = doppler.reading(doppler.velocity(point, doppler.site(state), local.wind));
+        get("probe-radial").textContent = doppler.reading(doppler.velocity(point, doppler.site(state), local.wind))
+          .replace(/ toward$/, " 朝向雷達").replace(/ away$/, " 遠離雷達");
       }
     }
 
     function placementHint() {
-      hint.textContent = !online ? "Use a placement button to sample the storm." : state.comparing ?
-        "Tap either view to sample its surface." : state.imagery === "pressure" ?
-        "Tap the pressure surface to move the probe." : "Tap the sea to move the probe.";
+      hint.textContent = !online ? "用下方位置按鈕，查看風暴讀數。" : state.comparing ?
+        "點選左右任一畫面，量度該處嘅表面讀數。" : state.imagery === "pressure" ?
+        "點選氣壓地形，移動測點。" : "點選海面，移動測點。";
     }
 
     function place(next) {
-      if (!active) return;
+      if (!active || !canInteract()) return;
       if (!field.inRange(next)) {
-        hint.textContent = "Choose a point within 120 km of the eye.";
+        hint.textContent = "請揀風眼周圍 120 km 範圍內嘅位置。";
         return;
       }
       point = next;
@@ -58,6 +59,7 @@
     }
 
     function setProbe(open, next = point) {
+      if (!canInteract()) return;
       active = open;
       point = next;
       if (!active) {
@@ -115,6 +117,7 @@
     listen(toggle, "click", toggleProbe);
     return { probing: () => active, toggleProbe, openAt: next => setProbe(true, next),
       observationPoint: () => active ? point : { x: 0, z: 0 },
+      driftHorizon: drift.horizon, restoreDrift: drift.restore,
       imagery: maps.select, syncImagery: maps.sync, toggleCompare: maps.toggleCompare, availability, place, pick, nudge, readings, project };
   }
 

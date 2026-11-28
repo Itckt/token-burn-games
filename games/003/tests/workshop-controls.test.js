@@ -44,9 +44,9 @@ test('setup previews edits, swaps keys, cancels or applies atomically and rememb
   rosterButton(p,'splitpin').click();
   p.byId('setup-slots').children[3].click();
   rosterButton(p,'ram').click();
-  assert.match(p.byId('setup-intel').textContent,/Slot 4 · Kiln Ram/);
+  assert.match(p.byId('setup-intel').textContent,/卡位 4 · Kiln Ram/);
   chooseFormat(p,'escort');
-  assert.match(p.byId('setup-brief').textContent,/green arch/);
+  assert.match(p.byId('setup-brief').textContent,/綠色運貨機穿過送貨門/);
   p.click('dialog-done');
   p.frame();
   const expected = ['splitpin','mortar','wasp','ram'];

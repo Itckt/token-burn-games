@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="zh-hk" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <title>香港氣象要素之月平均值 (1991-2020)｜香港天文台(HKO)｜氣候平均值及極端值 </title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="keywords" content=" 香港 氣象 要素">
+    <meta name="description" content="香港氣象要素">
+    <meta name="recordId" content="2021012213493143388">
+    <meta name="lang" content="tc">
+	<meta property="fb:app_id" content="468280339992518" />
+	<meta property="og:type" content="website" />
+	<meta property="og:title" content="香港氣象要素之月平均值 (1991-2020)" />
+	<meta property="og:description" content="1991-2020 年香港發出熱帶氣旋警告信號及強烈季候風信號日數的月平均值 1991-2020 年香港降雨量的月平均值 1991-2020 年天文台有閃電、雷暴及有霧日數的月平均值 1991-202" />
+	<meta property="og:image" content="" />
+	<meta property="og:url" content="https://www.hko.gov.hk/tc/cis/normal/1991_2020/normals.htm" />
+	<meta property="og:image:width" content="600" />
+	<meta property="og:image:height" content="314" />
+
+    <!-- Bootstrap -->
+    <link id="styleSheet0" href="/css/bootstrap.css" rel="stylesheet" media="screen" type="text/css">
+    <link id="styleSheet1" href="/css/bsplus.css" rel="stylesheet" media="all" type="text/css">
+    <link id="styleSheet2" href="/css/default.css" rel="stylesheet" media="screen" type="text/css">
+    <link id="styleSheet3" href="/css/layout.css" rel="stylesheet" media="all" type="text/css">
+    <link href="/css/flexslider.css" rel="stylesheet" media="all" type="text/css">
+    <link href="/css/jquery-ui.min.css" rel="stylesheet" media="all" type="text/css">
+    <style type="text/css">
+		<style type="text/css">
+.data_table{width: 100%;}
+.rowodd{background-color:#F0F0F0;color:#4B4B4B;text-align:center;vertical-align:middle}
+.roweven{background-color:#FFFFFF;color:#4B4B4B;text-align:center;vertical-align:middle}
+</style>
+    </style>
+    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:/ -->
+    <!--[if lt IE 9]>
+    <script type="text/javascript" src="js/html5shiv.js"></script>
+    <script type="text/javascript" src="js/respond.min.js"></script>
+    <![endif]-->
+    <script type="text/javascript" src="/js/jquery.min.js"></script>
+    <script type="text/javascript" src="/js/jquery-ui.min.js"></script>
+    <script type="text/javascript" src="/js/jquery.cookie.js"></script>
+    <script type="text/javascript" src="/js/jquery.easing.js"></script>
+    <script type="text/javascript" src="/js/jquery.flexslider.js"></script>
+    <script type="text/javascript" src="/js/menu.js"></script>
+    <script type="text/javascript" src="/js/bootstrap.js"></script>
+	
+	<script type="text/javascript" src="/js/moment.js"></script>
+	<script type="text/javascript" src="/js/vue.min.js"></script>
+	<script type="text/javascript" src="/js/vue-router.js"></script>
+	<script type="text/javascript" src="/js/vue-extend.js"></script>
+	<script type="text/javascript" src="/js/tmp.js"></script>
+	<script type="text/javascript" src="/js/jquery.rwdImageMaps.min.js"></script>
+
+    <script type="text/javascript">
+		
+var menu_id = '';
+var section_id = '2021012211350528750';
+
+                                              
+
+	</script>
+</head>
+<body id="page_bg">
+<div id="skipwrapper">
+    <a id="top" title="page top"></a>
+    <a id="skiptocontent" href="#mainContentSkip" class="access">跳至主要內容</a>
+</div>
+<div id="wrap">
+    <div id="header" class="headerArea">
+        <div class="container">
+            <div class="headerTool">
+				<script type="text/javascript">createHeader();</script>
+            </div>
+        </div>
+    </div>
+    <div class="bodyArea">
+        <div class="container">
+            <div class="contentArea">
+                <a id="mainContentSkip"></a>
+                <div class="mainHeader"></div>
+                <div class="breadcrumb"></div>
+				<script type="text/javascript">pageTop();</script>
+				<div id="mainContent" class="mainContent">
+                <!--Begin Content-->
+                <h1>香港氣象要素之月平均值 (1991-2020)</h1>
+                <div class="border_blank">
+                    <!--Content Start--> <a id="title"></a>
+<ol>
+<li><a href="#table1">1991-2020 年香港發出熱帶氣旋警告信號及強烈季候風信號日數的月平均值</a></li>
+<li><a href="#table2">1991-2020 年香港降雨量的月平均值</a></li>
+<li><a href="#table3">1991-2020 年天文台有閃電、雷暴及有霧日數的月平均值</a></li>
+<li><a href="#table4">1991-2020 年天文台錄得日最高、平均及最低氣溫的月平均值</a></li>
+<li><a href="#table5">1991-2020 年天文台錄得相對濕度、露點溫度、濕球溫度及水汽壓的月平均值</a></li>
+<li><a href="#table6">1991-2020 年天文台觀測雲量和京士柏錄得日照時間及日太陽總輻射的月平均值</a></li>
+<li><a href="#table7">1991-2020 年天文台和橫瀾島錄得盛行風向及平均風速的月平均值</a></li>
+<li><a href="#table8">1991-2020 年天文台錄得氣壓的月平均值</a></li>
+<li><a href="#table9">1991-2020 年北角和橫瀾島錄得海面溫度、京士柏錄得蒸發量及可能蒸散量的月平均值</a></li>
+<li><a href="#table10">1991-2020 年天文台錄得土壤溫度的月平均值</a></li>
+</ol>
+<!-- Start of table 1 -->
+<div><hr /></div>
+<p></p>
+<a name="table1"></a>
+<table class="data_table table_border_1"><caption>表 1. 1991-2020 年香港<span>發出熱帶氣旋警告信號及強烈季候風信號日數的月平均值</span></caption>
+<tbody>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th style="text-align: center; padding: 2px; border: 1px solid;" rowspan="2" scope="col" id="month_1"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />月 份</th>
+<th id="c1" style="text-align: center; padding: 2px; border: 1px solid;" colspan="4" scope="col"><span>發出</span>熱帶氣旋警告信號日數</th>
+<th id="a5" style="text-align: center; padding: 2px; border: 1px solid;" rowspan="2" scope="col"><span>發出</span>強烈季候風<br />信號日數</th>
+</tr>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th id="a1" style="text-align: center; padding: 2px; border: 1px solid;" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />1 號或更高</th>
+<th id="a2" style="text-align: center; padding: 2px; border: 1px solid;" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />3 號或更高</th>
+<th id="a3" style="text-align: center; padding: 2px; border: 1px solid;" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />8 號或更高</th>
+<th id="a4" style="text-align: center; padding: 2px; border: 1px solid;" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />9 號或 10 號</th>
+</tr>
+<tr>
+    <td class="rowodd">一月</td>
+    <td class="rowodd">-</td>
+    <td class="rowodd">-</td>
+    <td class="rowodd">-</td>
+    <td class="rowodd">-</td>
+    <td class="rowodd">3.63 </td>
+  </tr>
+  <tr>
+    <td class="roweven">二月</td>
+    <td class="roweven">-</td>
+    <td class="roweven">-</td>
+    <td class="roweven">-</td>
+    <td class="roweven">-</td>
+    <td class="roweven">3.90 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">三月</td>
+    <td class="rowodd">-</td>
+    <td class="rowodd">-</td>
+    <td class="rowodd">-</td>
+    <td class="rowodd">-</td>
+    <td class="rowodd">4.93 </td>
+  </tr>
+  <tr>
+    <td class="roweven">四月</td>
+    <td class="roweven">0.20 </td>
+    <td class="roweven">0.13 </td>
+    <td class="roweven">-</td>
+    <td class="roweven">-</td>
+    <td class="roweven">2.37 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">五月</td>
+    <td class="rowodd">0.27 </td>
+    <td class="rowodd">0.13 </td>
+    <td class="rowodd">0.03 </td>
+    <td class="rowodd">-</td>
+    <td class="rowodd">1.50 </td>
+  </tr>
+  <tr>
+    <td class="roweven">六月</td>
+    <td class="roweven">2.00 </td>
+    <td class="roweven">1.00 </td>
+    <td class="roweven">0.27 </td>
+    <td class="roweven">0.03 </td>
+    <td class="roweven">0.90 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">七月</td>
+    <td class="rowodd">3.13 </td>
+    <td class="rowodd">1.53 </td>
+    <td class="rowodd">0.53 </td>
+    <td class="rowodd">0.10 </td>
+    <td class="rowodd">0.90 </td>
+  </tr>
+  <tr>
+    <td class="roweven">八月</td>
+    <td class="roweven">4.17 </td>
+    <td class="roweven">1.90 </td>
+    <td class="roweven">0.80 </td>
+    <td class="roweven">0.17 </td>
+    <td class="roweven">0.37 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">九月</td>
+    <td class="rowodd">3.83 </td>
+    <td class="rowodd">1.87 </td>
+    <td class="rowodd">0.67 </td>
+    <td class="rowodd">0.10 </td>
+    <td class="rowodd">2.03 </td>
+  </tr>
+  <tr>
+    <td class="roweven">十月</td>
+    <td class="roweven">1.70 </td>
+    <td class="roweven">0.73 </td>
+    <td class="roweven">0.13 </td>
+    <td class="roweven">-</td>
+    <td class="roweven">4.10 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">十一月</td>
+    <td class="rowodd">0.57 </td>
+    <td class="rowodd">0.13 </td>
+    <td class="rowodd">-</td>
+    <td class="rowodd">-</td>
+    <td class="rowodd">4.30 </td>
+  </tr>
+  <tr>
+    <td class="roweven">十二月</td>
+    <td class="roweven">-</td>
+    <td class="roweven">-</td>
+    <td class="roweven">-</td>
+    <td class="roweven">-</td>
+    <td class="roweven">5.13 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">年 值</td>
+    <td class="rowodd">15.87 </td>
+    <td class="rowodd">7.43 </td>
+    <td class="rowodd">2.43 </td>
+    <td class="rowodd">0.40 </td>
+    <td class="rowodd">34.07 </td>
+  </tr>
+</tbody>
+</table>
+<br /><img class="imgsize img-center" alt="圖 1.1.    1991-2020 年香港發出熱帶氣旋警告信號日數的月平均值" src="../../../../tc/cis/normal/1991_2020/images/fig1a.jpg" />
+<div class="title self_align_center" style="text-align: center;">圖 1.1. 1991-2020 年<span>香港<span>發出</span>熱帶氣旋警告信號日數<span>的</span>月平均<span>值</span></span><br /><br /><img class="imgsize img-center" alt="圖 1.2.    1991-2020 年香港發出強烈季候風信號日數的月平均值" src="../../../../tc/cis/normal/1991_2020/images/fig1b.jpg" /></div>
+<div class="title self_align_center" style="text-align: center;">圖 1.2. 1991-2020 年<span>香港發出強烈季候風信號日數的月平均值<br /></span><br /><a href="#title">返回標題</a></div>
+<div><hr /></div>
+<p></p>
+<a name="table2"></a>
+<table class="data_table table_border_1"><caption>表 2. 1991-2020 <span>年香港降雨量的月平均值</span></caption>
+<tbody>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th style="text-align: center; padding: 2px; border: 1px solid;" rowspan="2" scope="col" id="month_2"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />月 份</th>
+<th id="a1a" style="text-align: center; padding: 2px; border: 1px solid;" rowspan="2" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />總雨量<br />(毫米)</th>
+<th id="a2a" style="text-align: center; padding: 2px; border: 1px solid;" rowspan="2" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />降雨時間<br />(小時)</th>
+<th id="b1a" colspan="3" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />降雨日數</th>
+</tr>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th id="a3a" style="text-align: center; padding: 2px; border: 1px solid;" scope="col">日雨量<br />0.1毫米<br />或以上</th>
+<th id="a4a" style="text-align: center; padding: 2px; border: 1px solid;" scope="col">日雨量<br />25毫米<br />或以上</th>
+<th id="a5a" style="text-align: center; padding: 2px; border: 1px solid;" scope="col">日雨量<br />50毫米<br />或以上</th>
+</tr>
+<tr>
+    <td class="rowodd">一月</td>
+    <td class="rowodd">33.2 </td>
+    <td class="rowodd">55</td>
+    <td class="rowodd">5.70 </td>
+    <td class="rowodd">0.43 </td>
+    <td class="rowodd">0.00 </td>
+  </tr>
+  <tr>
+    <td class="roweven">二月</td>
+    <td class="roweven">38.9 </td>
+    <td class="roweven">87</td>
+    <td class="roweven">7.97 </td>
+    <td class="roweven">0.33 </td>
+    <td class="roweven">0.07 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">三月</td>
+    <td class="rowodd">75.3 </td>
+    <td class="rowodd">108</td>
+    <td class="rowodd">10.50 </td>
+    <td class="rowodd">0.77 </td>
+    <td class="rowodd">0.30 </td>
+  </tr>
+  <tr>
+    <td class="roweven">四月</td>
+    <td class="roweven">153.0 </td>
+    <td class="roweven">98</td>
+    <td class="roweven">11.37 </td>
+    <td class="roweven">1.87 </td>
+    <td class="roweven">0.87 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">五月</td>
+    <td class="rowodd">290.6 </td>
+    <td class="rowodd">112</td>
+    <td class="rowodd">15.37 </td>
+    <td class="rowodd">3.93 </td>
+    <td class="rowodd">1.63 </td>
+  </tr>
+  <tr>
+    <td class="roweven">六月</td>
+    <td class="roweven">491.5 </td>
+    <td class="roweven">118</td>
+    <td class="roweven">19.33 </td>
+    <td class="roweven">6.03 </td>
+    <td class="roweven">2.90 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">七月</td>
+    <td class="rowodd">385.8 </td>
+    <td class="rowodd">93</td>
+    <td class="rowodd">18.43 </td>
+    <td class="rowodd">4.83 </td>
+    <td class="rowodd">2.10 </td>
+  </tr>
+  <tr>
+    <td class="roweven">八月</td>
+    <td class="roweven">453.2 </td>
+    <td class="roweven">103</td>
+    <td class="roweven">17.50 </td>
+    <td class="roweven">5.83 </td>
+    <td class="roweven">2.63 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">九月</td>
+    <td class="rowodd">321.4 </td>
+    <td class="rowodd">77</td>
+    <td class="rowodd">14.90 </td>
+    <td class="rowodd">3.77 </td>
+    <td class="rowodd">1.97 </td>
+  </tr>
+  <tr>
+    <td class="roweven">十月</td>
+    <td class="roweven">120.3 </td>
+    <td class="roweven">50</td>
+    <td class="roweven">7.83 </td>
+    <td class="roweven">1.33 </td>
+    <td class="roweven">0.77 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">十一月</td>
+    <td class="rowodd">39.3 </td>
+    <td class="rowodd">45</td>
+    <td class="rowodd">5.70 </td>
+    <td class="rowodd">0.40 </td>
+    <td class="rowodd">0.13 </td>
+  </tr>
+  <tr>
+    <td class="roweven">十二月</td>
+    <td class="roweven">28.8 </td>
+    <td class="roweven">48</td>
+    <td class="roweven">5.30 </td>
+    <td class="roweven">0.17 </td>
+    <td class="roweven">0.03 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">年值</td>
+    <td class="rowodd">2431.2 </td>
+    <td class="rowodd">993</td>
+    <td class="rowodd">139.90 </td>
+    <td class="rowodd">29.70 </td>
+    <td class="rowodd">13.40 </td>
+  </tr>
+</tbody>
+</table>
+<br /><img alt="圖 2. 1991-2020 年香港降雨量的月平均值" src="../../../../tc/cis/normal/1991_2020/images/fig2.jpg" class="imgsize img-center" />
+<div class="title self_align_center" style="text-align: center;">圖 2. 1991-2020 年<span>香港降雨量的月平均值<br /></span><br /><a href="#title">返回標題</a></div>
+<div><hr /></div>
+<p></p>
+<a name="table3"></a>
+<table class="data_table table_border_1"><caption>表 3. 1991-2020 年<span>天文台有閃電、雷暴<span>及</span><br />有霧日數的月平均值</span></caption>
+<tbody>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th id="month_3" style="text-align: center; padding: 2px; border: 1px solid;" scope="col" ><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />月 份</th>
+<th id="a1b" style="text-align: center; padding: 2px; border: 1px solid;" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />閃 電 日 數</th>
+<th id="a2b" style="text-align: center; padding: 2px; border: 1px solid;" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />雷 暴 日 數</th>
+<th id="a3b" style="text-align: center; padding: 2px; border: 1px solid;" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />霧 日 數<br />(能見度低於一千米)</th>
+</tr>
+<tr>
+    <td class="rowodd">一月</td>
+    <td class="rowodd">0.23 </td>
+    <td class="rowodd">0.23 </td>
+    <td class="rowodd">0.20 </td>
+  </tr>
+  <tr>
+    <td class="roweven">二月</td>
+    <td class="roweven">0.60 </td>
+    <td class="roweven">0.60 </td>
+    <td class="roweven">1.10 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">三月</td>
+    <td class="rowodd">1.53 </td>
+    <td class="rowodd">1.37 </td>
+    <td class="rowodd">1.47 </td>
+  </tr>
+  <tr>
+    <td class="roweven">四月</td>
+    <td class="roweven">3.77 </td>
+    <td class="roweven">3.13 </td>
+    <td class="roweven">0.83 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">五月</td>
+    <td class="rowodd">7.70 </td>
+    <td class="rowodd">5.87 </td>
+    <td class="rowodd">0.07 </td>
+  </tr>
+  <tr>
+    <td class="roweven">六月</td>
+    <td class="roweven">10.70 </td>
+    <td class="roweven">8.13 </td>
+    <td class="roweven">-</td>
+  </tr>
+  <tr>
+    <td class="rowodd">七月</td>
+    <td class="rowodd">10.80 </td>
+    <td class="rowodd">7.97 </td>
+    <td class="rowodd">-</td>
+  </tr>
+  <tr>
+    <td class="roweven">八月</td>
+    <td class="roweven">11.53 </td>
+    <td class="roweven">8.90 </td>
+    <td class="roweven">-</td>
+  </tr>
+  <tr>
+    <td class="rowodd">九月</td>
+    <td class="rowodd">7.07 </td>
+    <td class="rowodd">5.07 </td>
+    <td class="rowodd">-</td>
+  </tr>
+  <tr>
+    <td class="roweven">十月</td>
+    <td class="roweven">1.17 </td>
+    <td class="roweven">0.83 </td>
+    <td class="roweven">-</td>
+  </tr>
+  <tr>
+    <td class="rowodd">十一月</td>
+    <td class="rowodd">0.23 </td>
+    <td class="rowodd">0.17 </td>
+    <td class="rowodd">-</td>
+  </tr>
+  <tr>
+    <td class="roweven">十二月</td>
+    <td class="roweven">0.03 </td>
+    <td class="roweven">-</td>
+    <td class="roweven">0.03 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">年 值</td>
+    <td class="rowodd">55.37 </td>
+    <td class="rowodd">42.27 </td>
+    <td class="rowodd">3.70 </td>
+  </tr>
+</tbody>
+</table>
+<br /><img alt="圖 3. 1991-2020 年天文台有閃電、雷暴及有霧日數的月平均值" src="../../../../tc/cis/normal/1991_2020/images/fig3.jpg" class="imgsize img-center" />
+<div class="title self_align_center" style="text-align: center;">圖 3. 1991-2020 年<span>天文台有閃電、雷暴<span>及</span>有霧日數的月平均值<br /></span><br /><a href="#title">返回標題</a></div>
+<hr />
+<p></p>
+<a name="table4"></a>
+<table class="data_table table_border_1"><caption>表 4. 1991-2020 年<span>天文台錄得日最高、平均及<br />最低氣溫的月平均值</span></caption>
+<tbody>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th style="text-align: center; padding: 2px; border: 1px solid;" scope="col" id="month_4">月 份</th>
+<th id="a1c" style="text-align: center; padding: 2px; border: 1px solid;" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />平均日最高<br />(攝氏度)</th>
+<th id="a2c" style="text-align: center; padding: 2px; border: 1px solid;" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />平 均<br />(攝氏度)</th>
+<th id="a3c" style="text-align: center; padding: 2px; border: 1px solid;" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />平均日最低<br />(攝氏度)</th>
+</tr>
+  <tr>
+    <td class="rowodd">一月</td>
+    <td class="rowodd">18.7</td>
+    <td class="rowodd">16.5 </td>
+    <td class="rowodd">14.6 </td>
+  </tr>
+  <tr>
+    <td class="roweven">二月</td>
+    <td class="roweven">19.4</td>
+    <td class="roweven">17.1 </td>
+    <td class="roweven">15.3 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">三月</td>
+    <td class="rowodd">21.9</td>
+    <td class="rowodd">19.5 </td>
+    <td class="rowodd">17.6 </td>
+  </tr>
+  <tr>
+    <td class="roweven">四月</td>
+    <td class="roweven">25.6</td>
+    <td class="roweven">23.0 </td>
+    <td class="roweven">21.1 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">五月</td>
+    <td class="rowodd">28.8</td>
+    <td class="rowodd">26.3 </td>
+    <td class="rowodd">24.5 </td>
+  </tr>
+  <tr>
+    <td class="roweven">六月</td>
+    <td class="roweven">30.7</td>
+    <td class="roweven">28.3 </td>
+    <td class="roweven">26.5 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">七月</td>
+    <td class="rowodd">31.6</td>
+    <td class="rowodd">28.9 </td>
+    <td class="rowodd">26.9 </td>
+  </tr>
+  <tr>
+    <td class="roweven">八月</td>
+    <td class="roweven">31.3</td>
+    <td class="roweven">28.7 </td>
+    <td class="roweven">26.7 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">九月</td>
+    <td class="rowodd">30.5</td>
+    <td class="rowodd">27.9 </td>
+    <td class="rowodd">26.1 </td>
+  </tr>
+  <tr>
+    <td class="roweven">十月</td>
+    <td class="roweven">28.1</td>
+    <td class="roweven">25.7 </td>
+    <td class="roweven">23.9 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">十一月</td>
+    <td class="rowodd">24.5</td>
+    <td class="rowodd">22.2 </td>
+    <td class="rowodd">20.3 </td>
+  </tr>
+  <tr>
+    <td class="roweven">十二月</td>
+    <td class="roweven">20.4</td>
+    <td class="roweven">18.2 </td>
+    <td class="roweven">16.2 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">年值</td>
+    <td class="rowodd">26.0 </td>
+    <td class="rowodd">23.5 </td>
+    <td class="rowodd">21.6 </td>
+  </tr>
+</tbody>
+</table>
+<!-- end of table 4 --><!-- start of table 5 --><br /><img alt="圖 4. 1991-2020 年天文台錄得日最高、平均及最低氣溫的月平均值" src="../../../../tc/cis/normal/1991_2020/images/fig4.jpg" class="imgsize img-center" />
+<div class="title self_align_center" style="text-align: center;">圖 4. 1991-2020 年<span>天文台錄得日最高、平均及最低氣溫的月平均值</span><br /><br /><a href="#title">返回標題</a></div>
+<div><hr /></div>
+<p></p>
+<a name="table5"></a>
+<table class="data_table table_border_1"><caption>表 5. 1991-2020 年<span>天文台錄得相對濕度、露點溫度、濕球溫度<span>及</span><br />水汽壓的月平均值</span></caption>
+<tbody>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th style="text-align: center; padding: 2px; border: 1px solid;" rowspan="2" scope="col" id="month_5">月 份</th>
+<th id="a4d" style="text-align: center; padding: 2px; border: 1px solid;" colspan="3" scope="col">相 對 濕 度 (%)</th>
+<th id="a5d" style="text-align: center; padding: 2px; border: 1px solid;" rowspan="2" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />露點溫度<br />(攝氏度)</th>
+<th id="a6d" style="text-align: center; padding: 2px; border: 1px solid;" rowspan="2" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />濕球溫度<br />(攝氏度)</th>
+<th id="a7d" style="text-align: center; padding: 2px; border: 1px solid;" rowspan="2" scope="col"><br />水汽壓<br />(百帕斯卡)</th>
+</tr>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th id="a1d" style="text-align: center; padding: 2px; border: 1px solid;" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />平 均</th>
+<th id="a2d" style="text-align: center; padding: 2px; border: 1px solid;" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />上午二時<br />平均</th>
+<th id="a3d" style="text-align: center; padding: 2px; border: 1px solid;" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />下午二時<br />平均</th>
+</tr>
+<tr>
+    <td class="rowodd">一月</td>
+    <td class="rowodd">74</td>
+    <td class="rowodd">78</td>
+    <td class="rowodd">67</td>
+    <td class="rowodd">11.7 </td>
+    <td class="rowodd">14.0 </td>
+    <td class="rowodd">14.2 </td>
+  </tr>
+  <tr>
+    <td class="roweven">二月</td>
+    <td class="roweven">79</td>
+    <td class="roweven">83</td>
+    <td class="roweven">72</td>
+    <td class="roweven">13.2 </td>
+    <td class="roweven">15.0 </td>
+    <td class="roweven">15.7 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">三月</td>
+    <td class="rowodd">82</td>
+    <td class="rowodd">86</td>
+    <td class="rowodd">75</td>
+    <td class="rowodd">16.1 </td>
+    <td class="rowodd">17.5 </td>
+    <td class="rowodd">18.7 </td>
+  </tr>
+  <tr>
+    <td class="roweven">四月</td>
+    <td class="roweven">83</td>
+    <td class="roweven">87</td>
+    <td class="roweven">75</td>
+    <td class="roweven">19.7 </td>
+    <td class="roweven">20.9 </td>
+    <td class="roweven">23.4 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">五月</td>
+    <td class="rowodd">83</td>
+    <td class="rowodd">87</td>
+    <td class="rowodd">76</td>
+    <td class="rowodd">23.0 </td>
+    <td class="rowodd">24.0 </td>
+    <td class="rowodd">28.2 </td>
+  </tr>
+  <tr>
+    <td class="roweven">六月</td>
+    <td class="roweven">82</td>
+    <td class="roweven">86</td>
+    <td class="roweven">76</td>
+    <td class="roweven">24.9 </td>
+    <td class="roweven">25.9 </td>
+    <td class="roweven">31.6 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">七月</td>
+    <td class="rowodd">81</td>
+    <td class="rowodd">85</td>
+    <td class="rowodd">74</td>
+    <td class="rowodd">25.2 </td>
+    <td class="rowodd">26.3 </td>
+    <td class="rowodd">32.1 </td>
+  </tr>
+  <tr>
+    <td class="roweven">八月</td>
+    <td class="roweven">81</td>
+    <td class="roweven">86</td>
+    <td class="roweven">74</td>
+    <td class="roweven">25.1 </td>
+    <td class="roweven">26.1 </td>
+    <td class="roweven">31.8 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">九月</td>
+    <td class="rowodd">78</td>
+    <td class="rowodd">82</td>
+    <td class="rowodd">71</td>
+    <td class="rowodd">23.6 </td>
+    <td class="rowodd">25.0 </td>
+    <td class="rowodd">29.4 </td>
+  </tr>
+  <tr>
+    <td class="roweven">十月</td>
+    <td class="roweven">73</td>
+    <td class="roweven">77</td>
+    <td class="roweven">65</td>
+    <td class="roweven">20.2 </td>
+    <td class="roweven">22.2 </td>
+    <td class="roweven">24.1 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">十一月</td>
+    <td class="rowodd">72</td>
+    <td class="rowodd">77</td>
+    <td class="rowodd">65</td>
+    <td class="rowodd">16.7 </td>
+    <td class="rowodd">19.0 </td>
+    <td class="rowodd">19.6 </td>
+  </tr>
+  <tr>
+    <td class="roweven">十二月</td>
+    <td class="roweven">70</td>
+    <td class="roweven">75</td>
+    <td class="roweven">63</td>
+    <td class="roweven">12.4 </td>
+    <td class="roweven">15.1 </td>
+    <td class="roweven">15.0 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">年值</td>
+    <td class="rowodd">78</td>
+    <td class="rowodd">82</td>
+    <td class="rowodd">71</td>
+    <td class="rowodd">19.3 </td>
+    <td class="rowodd">20.9 </td>
+    <td class="rowodd">23.7 </td>
+  </tr>
+</tbody>
+</table>
+<!-- end of table 5 --><!-- start of table 6 --><br /><img alt="圖 5.1. 1991-2020 年天文台錄得相對濕度的月平均值" src="../../../../tc/cis/normal/1991_2020/images/fig5a.jpg" class="imgsize img-center" />
+<p class="title self_align_center" style="text-align: center;">圖 5.1. 1991-2020 年天文台錄得相對濕度的月平均值</p>
+<img alt="圖 5.2. 1991-2020 年天文台錄得露點溫度、濕球溫度及水汽壓的月平均值" src="../../../../tc/cis/normal/1991_2020/images/fig5b.jpg" class="imgsize img-center" />
+<div class="title self_align_center" style="text-align: center;">圖 5.2. 1991-2020 年天文台錄得露點溫度、濕球溫度<span>及</span>水汽壓的月平均值</div>
+<p style="text-align: center;"><a href="#title">返回標題</a></p>
+<div><hr /></div>
+<p></p>
+<a name="table6"></a>
+<table class="data_table table_border_1"><caption>表 6. 1991-2020 年<span>天文台觀測雲量和京士柏錄得日照時間及<br />日太陽總輻射的月平均值</span></caption>
+<tbody>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th style="text-align: center; padding: 2px; border: 1px solid;" rowspan="2" scope="col" id="month_6">月 份</th>
+<th id="a1e" style="text-align: center; padding: 2px; border: 1px solid;" rowspan="2" scope="col">雲量 (%)</th>
+<th id="a2e" style="text-align: center; padding: 2px; border: 1px solid;" colspan="2" scope="col">日 照</th>
+<th id="a5e" style="text-align: center; padding: 2px; border: 1px solid;" rowspan="2" scope="col">日太陽總輻射<br />(兆焦耳/平方米)</th>
+</tr>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th id="a3e" style="text-align: center; padding: 2px; border: 1px solid;" scope="col">時間 (小時)</th>
+<th id="a4e" style="text-align: center; padding: 2px; border: 1px solid;" scope="col">百分率 (%)</th>
+</tr>
+<tr>
+    <td class="rowodd">一月</td>
+    <td class="rowodd">62</td>
+    <td class="rowodd">145.8 </td>
+    <td class="rowodd">43</td>
+    <td class="rowodd">10.55</td>
+  </tr>
+  <tr>
+    <td class="roweven">二月</td>
+    <td class="roweven">72</td>
+    <td class="roweven">101.7 </td>
+    <td class="roweven">32</td>
+    <td class="roweven">10.24</td>
+  </tr>
+  <tr>
+    <td class="rowodd">三月</td>
+    <td class="rowodd">77</td>
+    <td class="rowodd">100.0 </td>
+    <td class="rowodd">27</td>
+    <td class="rowodd">10.71</td>
+  </tr>
+  <tr>
+    <td class="roweven">四月</td>
+    <td class="roweven">77</td>
+    <td class="roweven">113.2 </td>
+    <td class="roweven">30</td>
+    <td class="roweven">12.52</td>
+  </tr>
+  <tr>
+    <td class="rowodd">五月</td>
+    <td class="rowodd">76</td>
+    <td class="rowodd">138.8 </td>
+    <td class="rowodd">34</td>
+    <td class="rowodd">14.46</td>
+  </tr>
+  <tr>
+    <td class="roweven">六月</td>
+    <td class="roweven">77</td>
+    <td class="roweven">144.3 </td>
+    <td class="roweven">36</td>
+    <td class="roweven">14.61</td>
+  </tr>
+  <tr>
+    <td class="rowodd">七月</td>
+    <td class="rowodd">72</td>
+    <td class="rowodd">197.3 </td>
+    <td class="rowodd">48</td>
+    <td class="rowodd">17.22</td>
+  </tr>
+  <tr>
+    <td class="roweven">八月</td>
+    <td class="roweven">70</td>
+    <td class="roweven">182.1 </td>
+    <td class="roweven">46</td>
+    <td class="roweven">15.73</td>
+  </tr>
+  <tr>
+    <td class="rowodd">九月</td>
+    <td class="rowodd">66</td>
+    <td class="rowodd">174.4 </td>
+    <td class="rowodd">47</td>
+    <td class="rowodd">14.99</td>
+  </tr>
+  <tr>
+    <td class="roweven">十月</td>
+    <td class="roweven">58</td>
+    <td class="roweven">197.8 </td>
+    <td class="roweven">55</td>
+    <td class="roweven">14.52</td>
+  </tr>
+  <tr>
+    <td class="rowodd">十一月</td>
+    <td class="rowodd">58</td>
+    <td class="rowodd">172.3 </td>
+    <td class="rowodd">52</td>
+    <td class="rowodd">12.26</td>
+  </tr>
+  <tr>
+    <td class="roweven">十二月</td>
+    <td class="roweven">57</td>
+    <td class="roweven">161.6 </td>
+    <td class="roweven">48</td>
+    <td class="roweven">10.91</td>
+  </tr>
+  <tr>
+    <td class="rowodd">年 值</td>
+    <td class="rowodd">68</td>
+    <td class="rowodd">1829.3 </td>
+    <td class="rowodd">41</td>
+    <td class="rowodd">13.23</td>
+  </tr>
+</tbody>
+</table>
+<br /><img alt="圖 6.1.    1991-2020 年天文台觀測雲量的月平均值" src="../../../../tc/cis/normal/1991_2020/images/fig6a.jpg" class="imgsize img-center" /> <br />
+<p class="self_align_center">圖 6.1. 1991-2020 年天文台觀測雲量的月平均值</p>
+<img alt="圖 6.2.    1991-2020 年京士柏錄得日照時間的月平均值" src="../../../../tc/cis/normal/1991_2020/images/fig6b.jpg" class="imgsize img-center" />
+<div class="title self_align_center" style="text-align: center;">圖 6.2. 1991-2020 年<span>京士柏錄得日照時間的月平均值<br /><br /></span><img alt="圖 6.3.    1991-2020 年在京士柏錄得日太陽總輻射的月平均值" src="../../../../tc/cis/normal/1991_2020/images/fig6c.jpg" class="imgsize img-center" /></div>
+<div class="title self_align_center" style="text-align: center;">圖 6.3. 1991-2020 年<span>京士柏錄得日太陽總輻射的月平均值</span></div>
+<p style="text-align: center;"><a href="#title">返回標題</a></p>
+<div><hr /></div>
+<p></p>
+<a name="table7"></a>
+<table class="data_table table_border_1"><caption>表 7. 1991-2020 年<span>天文台</span><span>和</span><span>橫瀾島</span><span>錄得</span><span>盛行風向及<br />平均風速</span><span>的月平均值</span></caption>
+<tbody>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th style="text-align: center; padding: 2px; border: 1px solid;" rowspan="2" scope="col" id="month_7">月 份</th>
+<th id="a1f" style="text-align: center; padding: 2px; border: 1px solid;" colspan="2" scope="col">香 港 天 文 台</th>
+<th id="a4f" style="text-align: center; padding: 2px; border: 1px solid;" colspan="2" scope="col">橫 瀾 島</th>
+</tr>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th id="a2f" style="text-align: center; padding: 2px; border: 1px solid;" scope="col">盛行風向<br />(度)</th>
+<th id="a3f" style="text-align: center; padding: 2px; border: 1px solid;" scope="col">平均風速<br />(公里/小時)</th>
+<th id="a5f" style="text-align: center; padding: 2px; border: 1px solid;" scope="col">盛行風向<br />(度)</th>
+<th id="a6" scope="col">平均風速<br />(公里/小時)</th>
+</tr>
+<tr>
+    <td class="rowodd">一月</td>
+    <td class="rowodd">090</td>
+    <td class="rowodd">9.4 </td>
+    <td class="rowodd">60</td>
+    <td class="rowodd">25.1 </td>
+  </tr>
+  <tr>
+    <td class="roweven">二月</td>
+    <td class="roweven">090</td>
+    <td class="roweven">10.7 </td>
+    <td class="roweven">60</td>
+    <td class="roweven">24.2 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">三月</td>
+    <td class="rowodd">090</td>
+    <td class="rowodd">11.1 </td>
+    <td class="rowodd">60</td>
+    <td class="rowodd">23.0 </td>
+  </tr>
+  <tr>
+    <td class="roweven">四月</td>
+    <td class="roweven">090</td>
+    <td class="roweven">9.7 </td>
+    <td class="roweven">70</td>
+    <td class="roweven">20.5 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">五月</td>
+    <td class="rowodd">090</td>
+    <td class="rowodd">9.3 </td>
+    <td class="rowodd">80</td>
+    <td class="rowodd">19.8 </td>
+  </tr>
+  <tr>
+    <td class="roweven">六月</td>
+    <td class="roweven">260</td>
+    <td class="roweven">9.2 </td>
+    <td class="roweven">220</td>
+    <td class="roweven">21.6 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">七月</td>
+    <td class="rowodd">260</td>
+    <td class="rowodd">9.9 </td>
+    <td class="rowodd">230</td>
+    <td class="rowodd">21.3 </td>
+  </tr>
+  <tr>
+    <td class="roweven">八月</td>
+    <td class="roweven">260</td>
+    <td class="roweven">9.1 </td>
+    <td class="roweven">230</td>
+    <td class="roweven">18.8 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">九月</td>
+    <td class="rowodd">090</td>
+    <td class="rowodd">10.1 </td>
+    <td class="rowodd">80</td>
+    <td class="rowodd">21.4 </td>
+  </tr>
+  <tr>
+    <td class="roweven">十月</td>
+    <td class="roweven">090</td>
+    <td class="roweven">10.6 </td>
+    <td class="roweven">80</td>
+    <td class="roweven">26.3 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">十一月</td>
+    <td class="rowodd">090</td>
+    <td class="rowodd">9.9 </td>
+    <td class="rowodd">70</td>
+    <td class="rowodd">26.6 </td>
+  </tr>
+  <tr>
+    <td class="roweven">十二月</td>
+    <td class="roweven">090</td>
+    <td class="roweven">9.2 </td>
+    <td class="roweven">10</td>
+    <td class="roweven">26.4 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">年值</td>
+    <td class="rowodd">090</td>
+    <td class="rowodd">9.9 </td>
+    <td class="rowodd">70</td>
+    <td class="rowodd">22.9 </td>
+  </tr>
+</tbody>
+</table>
+<br /><img alt="圖 7. 1991-2020 年天文台和橫瀾島錄得盛行風向及平均風速的月平均值" src="../../../../tc/cis/normal/1991_2020/images/fig7.jpg" class="imgsize img-center" />
+<div class="title self_align_center" style="text-align: center;">圖 7. 1991-2020 年<span>天文台</span><span>和</span><span>橫瀾島</span><span>錄得</span><span>盛行風向及平均風速</span><span>的月平均值</span><br /><br /><a href="#title">返回標題</a></div>
+<hr />
+<p></p>
+<a name="table8"></a>
+<table class="data_table table_border_1"><caption>表 8. 1991-2020 年天文台錄得<br />氣壓<span>的</span>月平均值</caption>
+<tbody>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th style="text-align: center; padding: 2px; border: 1px solid;" scope="col" id="month_8">月 份</th>
+<th id="a1g" style="text-align: center; padding: 2px; border: 1px solid;" scope="col">平均<br />(百帕斯卡)</th>
+<th id="a2g" style="text-align: center; padding: 2px; border: 1px solid;" scope="col">平均日較差<br />(百帕斯卡)</th>
+</tr>
+<tr>
+    <td class="rowodd">一月</td>
+    <td class="rowodd">1020.1 </td>
+    <td class="rowodd">4.5 </td>
+  </tr>
+  <tr>
+    <td class="roweven">二月</td>
+    <td class="roweven">1018.7 </td>
+    <td class="roweven">4.5 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">三月</td>
+    <td class="rowodd">1016.1 </td>
+    <td class="rowodd">4.7 </td>
+  </tr>
+  <tr>
+    <td class="roweven">四月</td>
+    <td class="roweven">1013.0 </td>
+    <td class="roweven">4.3 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">五月</td>
+    <td class="rowodd">1009.3 </td>
+    <td class="rowodd">3.8 </td>
+  </tr>
+  <tr>
+    <td class="roweven">六月</td>
+    <td class="roweven">1006.1 </td>
+    <td class="roweven">3.5 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">七月</td>
+    <td class="rowodd">1005.6 </td>
+    <td class="rowodd">3.7 </td>
+  </tr>
+  <tr>
+    <td class="roweven">八月</td>
+    <td class="roweven">1005.2 </td>
+    <td class="roweven">4.0 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">九月</td>
+    <td class="rowodd">1008.8 </td>
+    <td class="rowodd">3.9 </td>
+  </tr>
+  <tr>
+    <td class="roweven">十月</td>
+    <td class="roweven">1014.0 </td>
+    <td class="roweven">3.9 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">十一月</td>
+    <td class="rowodd">1017.3 </td>
+    <td class="rowodd">4.2 </td>
+  </tr>
+  <tr>
+    <td class="roweven">十二月</td>
+    <td class="roweven">1020.1 </td>
+    <td class="roweven">4.4 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">年值</td>
+    <td class="rowodd">1012.9 </td>
+    <td class="rowodd">4.1 </td>
+  </tr>
+</tbody>
+</table>
+<!-- end of table 8 --><!-- start of table 9 --><br /><img alt="圖8. 1991-2020 年在天文台錄得氣壓之月平均值" src="../../../../tc/cis/normal/1991_2020/images/fig8.jpg" class="imgsize img-center" />
+<div class="title self_align_center" style="text-align: center;">圖8. 1991-2020 年天文台錄得氣壓<span>的</span>月平均值</div>
+<p style="text-align: center;"><a href="#title">返回標題</a></p>
+<div><hr /></div>
+<p></p>
+<a name="table9"></a>
+<table class="data_table table_border_1"><caption>表 9. 1991-2020 年北角<span>和</span>橫瀾島錄得海面溫度
+<div><span>、京士柏錄得蒸發量及可能蒸散量的月平均值</span></div>
+</caption>
+<tbody>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th style="text-align: center; padding: 2px; border: 1px solid;" rowspan="4" scope="col" id="month_9"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />月 份</th>
+<th id="a4h" style="text-align: center; padding: 2px; border: 1px solid;" colspan="4" scope="col">海 面 溫 度 (攝氏度)</th>
+<th id="a8h" style="text-align: center; padding: 2px; border: 1px solid;" rowspan="4" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />蒸發量<br />(毫米)</th>
+<th style="text-align: center; padding: 2px; border: 1px solid;" id="a9h" rowspan="4" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />可能蒸散量<br />(毫米)</th>
+</tr>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th id="a3h" style="text-align: center; padding: 2px; border: 1px solid;" colspan="2" scope="col">北 角</th>
+<th id="a7h" style="text-align: center; padding: 2px; border: 1px solid;" colspan="2" scope="col">橫 瀾 島</th>
+</tr>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th style="text-align: center; padding: 2px; border: 1px solid;" colspan="4" scope="col" id="time_9">觀 測 時 間</th>
+</tr>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th id="a1h" style="text-align: center; padding: 2px; border: 1px solid;" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />0700</th>
+<th id="a2h" style="text-align: center; padding: 2px; border: 1px solid;" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />1400</th>
+<th id="a5h" style="text-align: center; padding: 2px; border: 1px solid;" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />0700 或<br />1100</th>
+<th id="a6h" scope="col"><img alt="" src="../../../../tc/cis/images/space.gif" class="imgsize img-center" /><br />1400 或<br />1700</th>
+</tr>
+<tr>
+    <td class="rowodd">一月</td>
+    <td class="rowodd">17.6 </td>
+    <td class="rowodd">17.9 </td>
+    <td class="rowodd">17.7 </td>
+    <td class="rowodd">17.9 </td>
+    <td class="rowodd">69.1 </td>
+    <td class="rowodd">59.2 </td>
+  </tr>
+  <tr>
+    <td class="roweven">二月</td>
+    <td class="roweven">17.0 </td>
+    <td class="roweven">17.3 </td>
+    <td class="roweven">17.0 </td>
+    <td class="roweven">17.2 </td>
+    <td class="roweven">60.4 </td>
+    <td class="roweven">54.7 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">三月</td>
+    <td class="rowodd">18.3 </td>
+    <td class="rowodd">18.7 </td>
+    <td class="rowodd">18.4 </td>
+    <td class="rowodd">18.6 </td>
+    <td class="rowodd">73.2 </td>
+    <td class="rowodd">66.3 </td>
+  </tr>
+  <tr>
+    <td class="roweven">四月</td>
+    <td class="roweven">21.4 </td>
+    <td class="roweven">21.8 </td>
+    <td class="roweven">21.3 </td>
+    <td class="roweven">21.7 </td>
+    <td class="roweven">87.2 </td>
+    <td class="roweven">80.3 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">五月</td>
+    <td class="rowodd">24.7 </td>
+    <td class="rowodd">25.2 </td>
+    <td class="rowodd">24.7 </td>
+    <td class="rowodd">25.2 </td>
+    <td class="rowodd">109.8 </td>
+    <td class="rowodd">95.4 </td>
+  </tr>
+  <tr>
+    <td class="roweven">六月</td>
+    <td class="roweven">26.6 </td>
+    <td class="roweven">27.0 </td>
+    <td class="roweven">26.6 </td>
+    <td class="roweven">27.0 </td>
+    <td class="roweven">113.8 </td>
+    <td class="roweven">96.5 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">七月</td>
+    <td class="rowodd">26.5 </td>
+    <td class="rowodd">27.0 </td>
+    <td class="rowodd">26.5 </td>
+    <td class="rowodd">27.0 </td>
+    <td class="rowodd">142.0 </td>
+    <td class="rowodd">113.8 </td>
+  </tr>
+  <tr>
+    <td class="roweven">八月</td>
+    <td class="roweven">26.6 </td>
+    <td class="roweven">27.0 </td>
+    <td class="roweven">26.8 </td>
+    <td class="roweven">27.2 </td>
+    <td class="roweven">129.7 </td>
+    <td class="roweven">108.6 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">九月</td>
+    <td class="rowodd">27.0 </td>
+    <td class="rowodd">27.4 </td>
+    <td class="rowodd">27.3 </td>
+    <td class="rowodd">27.6 </td>
+    <td class="rowodd">122.8 </td>
+    <td class="rowodd">94.8 </td>
+  </tr>
+  <tr>
+    <td class="roweven">十月</td>
+    <td class="roweven">26.5 </td>
+    <td class="roweven">26.7 </td>
+    <td class="roweven">26.6 </td>
+    <td class="roweven">26.9 </td>
+    <td class="roweven">122.6 </td>
+    <td class="roweven">93.0 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">十一月</td>
+    <td class="rowodd">23.7 </td>
+    <td class="rowodd">24.0 </td>
+    <td class="rowodd">23.6 </td>
+    <td class="rowodd">23.9 </td>
+    <td class="rowodd">95.1 </td>
+    <td class="rowodd">78.5 </td>
+  </tr>
+  <tr>
+    <td class="roweven">十二月</td>
+    <td class="roweven">20.0 </td>
+    <td class="roweven">20.3 </td>
+    <td class="roweven">20.1 </td>
+    <td class="roweven">20.3 </td>
+    <td class="roweven">80.9 </td>
+    <td class="roweven">63.4 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">年 值</td>
+    <td class="rowodd">23.0 </td>
+    <td class="rowodd">23.3 </td>
+    <td class="rowodd">23.1 </td>
+    <td class="rowodd">23.4 </td>
+    <td class="rowodd">1204.1 </td>
+    <td class="rowodd">1010.8 </td>
+  </tr>
+</tbody>
+</table>
+<p class="small"></p>
+<img alt="圖9.1. 1991-2020 年北角和橫瀾島錄得海面溫度的月平均值" src="../../../../tc/cis/normal/1991_2020/images/fig9a.jpg" class="imgsize img-center" />
+<div class="title self_align_center" style="text-align: center;">圖9.1. 1991-2020 年<span>北角<span>和</span>橫瀾島錄得海面溫度<span>的</span>月平均值<br /><br /><br /></span><!-- end of table 9 --><!-- start of table 10 --><img alt="圖9.2. 1991-2020 年京士柏錄得蒸發量及可能蒸散量的月平均值" src="../../../../tc/cis/normal/1991_2020/images/fig9b.jpg" class="imgsize img-center" /></div>
+<div class="title self_align_center" style="text-align: center;">圖9.2. 1991-2020 年<span>京士柏錄得蒸發量及可能蒸散量的月平均值</span><br /><br /><a href="#title">返回標題</a></div>
+<hr /><a name="table10"></a>
+<div>
+<table class="data_table table_border_1"><caption>表 10. 1991-2020 年天文台錄得土壤溫度的月平均值</caption>
+<tbody>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th style="text-align: center; padding: 2px; border: 1px solid;" rowspan="3" scope="col" id="month_10">月 份</th>
+<th id="c1i" style="text-align: center; padding: 2px; border: 1px solid;" colspan="2" scope="col">地面下 0.5 米溫度<br />(攝氏度)</th>
+<th id="c2i" style="text-align: center; padding: 2px; border: 1px solid;" colspan="2" scope="col">地面下 1.0 米溫度<br />(攝氏度)</th>
+<th id="c3i" style="text-align: center; padding: 2px; border: 1px solid;" colspan="2" scope="col">地面下 1.5 米溫度<br />(攝氏度)</th>
+</tr>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th style="text-align: center; padding: 2px; border: 1px solid;" colspan="6" scope="col" id="date_10">觀 測 時 間</th>
+</tr>
+<tr style="text-align: center; background-color: #eeeeee; padding: 2px; border: 1px solid;">
+<th id="a1i" style="text-align: center; padding: 2px; border: 1px solid;" scope="col">0700</th>
+<th id="a2i" style="text-align: center; padding: 2px; border: 1px solid;" scope="col">1900</th>
+<th id="a3i" style="text-align: center; padding: 2px; border: 1px solid;" scope="col">0700</th>
+<th id="a4i" style="text-align: center; padding: 2px; border: 1px solid;" scope="col">1900</th>
+<th id="a5i" style="text-align: center; padding: 2px; border: 1px solid;" scope="col">0700</th>
+<th id="a6i" style="text-align: center; padding: 2px; border: 1px solid;" scope="col">1900</th>
+</tr>
+<tr>
+    <td class="rowodd">一月</td>
+    <td class="rowodd">19.1 </td>
+    <td class="rowodd">19.0 </td>
+    <td class="rowodd">20.7 </td>
+    <td class="rowodd">20.7 </td>
+    <td class="rowodd">22.0 </td>
+    <td class="rowodd">22.0 </td>
+  </tr>
+  <tr>
+    <td class="roweven">二月</td>
+    <td class="roweven">19.2 </td>
+    <td class="roweven">19.2 </td>
+    <td class="roweven">20.2 </td>
+    <td class="roweven">20.2 </td>
+    <td class="roweven">21.1 </td>
+    <td class="roweven">21.1 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">三月</td>
+    <td class="rowodd">21.3 </td>
+    <td class="rowodd">21.3 </td>
+    <td class="rowodd">21.5 </td>
+    <td class="rowodd">21.5 </td>
+    <td class="rowodd">21.7 </td>
+    <td class="rowodd">21.7 </td>
+  </tr>
+  <tr>
+    <td class="roweven">四月</td>
+    <td class="roweven">23.9 </td>
+    <td class="roweven">23.9 </td>
+    <td class="roweven">23.4 </td>
+    <td class="roweven">23.4 </td>
+    <td class="roweven">23.0 </td>
+    <td class="roweven">23.0 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">五月</td>
+    <td class="rowodd">26.8 </td>
+    <td class="rowodd">26.8 </td>
+    <td class="rowodd">25.9 </td>
+    <td class="rowodd">25.9 </td>
+    <td class="rowodd">25.0 </td>
+    <td class="rowodd">25.1 </td>
+  </tr>
+  <tr>
+    <td class="roweven">六月</td>
+    <td class="roweven">28.7 </td>
+    <td class="roweven">28.7 </td>
+    <td class="roweven">27.9 </td>
+    <td class="roweven">28.0 </td>
+    <td class="roweven">27.1 </td>
+    <td class="roweven">27.1 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">七月</td>
+    <td class="rowodd">29.8 </td>
+    <td class="rowodd">29.7 </td>
+    <td class="rowodd">29.1 </td>
+    <td class="rowodd">29.1 </td>
+    <td class="rowodd">28.3 </td>
+    <td class="rowodd">28.3 </td>
+  </tr>
+  <tr>
+    <td class="roweven">八月</td>
+    <td class="roweven">29.8 </td>
+    <td class="roweven">29.8 </td>
+    <td class="roweven">29.4 </td>
+    <td class="roweven">29.4 </td>
+    <td class="roweven">28.9 </td>
+    <td class="roweven">28.9 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">九月</td>
+    <td class="rowodd">29.5 </td>
+    <td class="rowodd">29.4 </td>
+    <td class="rowodd">29.4 </td>
+    <td class="rowodd">29.3 </td>
+    <td class="rowodd">29.0 </td>
+    <td class="rowodd">29.0 </td>
+  </tr>
+  <tr>
+    <td class="roweven">十月</td>
+    <td class="roweven">27.7 </td>
+    <td class="roweven">27.6 </td>
+    <td class="roweven">28.2 </td>
+    <td class="roweven">28.2 </td>
+    <td class="roweven">28.2 </td>
+    <td class="roweven">28.2 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">十一月</td>
+    <td class="rowodd">24.8 </td>
+    <td class="rowodd">24.7 </td>
+    <td class="rowodd">26.0 </td>
+    <td class="rowodd">25.9 </td>
+    <td class="rowodd">26.6 </td>
+    <td class="rowodd">26.6 </td>
+  </tr>
+  <tr>
+    <td class="roweven">十二月</td>
+    <td class="roweven">21.6 </td>
+    <td class="roweven">21.6 </td>
+    <td class="roweven">23.5 </td>
+    <td class="roweven">23.4 </td>
+    <td class="roweven">24.6 </td>
+    <td class="roweven">24.6 </td>
+  </tr>
+  <tr>
+    <td class="rowodd">年 值</td>
+    <td class="rowodd">25.2 </td>
+    <td class="rowodd">25.1 </td>
+    <td class="rowodd">25.4 </td>
+    <td class="rowodd">25.4 </td>
+    <td class="rowodd">25.5 </td>
+    <td class="rowodd">25.5 </td>
+  </tr>
+</tbody>
+</table>
+</div>
+<br /><img alt="1991-2020 年天文台錄得土壤溫度的月平均值" src="../../../../tc/cis/normal/1991_2020/images/fig10.jpg" class="imgsize img-center" />
+<p class="title self_align_center" style="text-align: center;">圖10. 1991-2020 年天文台錄得土壤溫度的月平均值</p>
+<p style="text-align: center;"><a href="#title">返回標題</a></p>
+<!-- end of table 10 -->
+<p></p>
+<!--Content End-->
+<script>var last_revision_date = '2021年2月4日';</script>
+                </div>
+				<!--End Content-->
+                </div>
+            </div>
+            <script type="text/javascript">pageBottom();</script>
+        </div>
+    </div>
+    <div id="footer" class="footerArea">
+        <div class="container"> 
+			<script type="text/javascript">createFooter();</script>
+        </div>
+    </div>
+</div>
+</body>
+</html>

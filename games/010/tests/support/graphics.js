@@ -50,7 +50,7 @@ class RecordingGL {
     const fs=program.shaders.find(s=>s.type===this.FRAGMENT_SHADER).source;
     const outputs=shaderDeclarations(vs,'varying');
     for (const [name,type] of shaderDeclarations(fs,'varying')) assert.equal(outputs.get(name),type);
-    program.name=vs.includes('a_ground') ? 'ground' : vs.includes('a_wisp') ? 'steam' :
+    program.name=vs.includes('u_riderPose') ? 'district' : vs.includes('a_ground') ? 'ground' : vs.includes('a_wisp') ? 'steam' :
       fs.includes('u_shadowStep') ? 'surface' : fs.includes('gl_FragCoord') ? 'shadow' : 'pick';
     program.declared=new Map([...shaderDeclarations(vs,'uniform'),...shaderDeclarations(fs,'uniform')]);
     program.inputs=shaderDeclarations(vs,'attribute');

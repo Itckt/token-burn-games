@@ -74,7 +74,7 @@
     uniform sampler2D uNoise;
     uniform float uGrid, uPixel;
     uniform vec3 uWater, uLit, uLightDir, uEye;
-    uniform float uContrast;
+    uniform float uContrast, uWaterPhase, uStrength;
     varying mediump vec2 vWorld;
     float lattice(vec2 p, float interval, float width) {
       vec2 d = abs(fract(p / interval + 0.5) - 0.5) * interval;
@@ -88,7 +88,14 @@
       float halo = exp(-dot(p, p) * 0.0038);
       vec3 sea = uWater * mix(0.43, 1.0, halo);
       sea += vec3(0.027, 0.049, 0.061) * (shelf - 0.35);
-      vec3 normal = normalize(vec3((noise.g - 0.5) * 0.43, 1.0, (noise.b - 0.5) * 0.43));
+      // A bounded cyclic phase keeps long sessions precise and pause/seek
+      // deterministic. Bathymetry and all instrument grids remain stationary.
+      vec2 drift = vec2(sin(uWaterPhase), cos(uWaterPhase)) * 0.12;
+      vec3 ripple = texture2D(uNoise, p * 0.13 + drift).rgb;
+      float wave = sin(p.x * 4.2 + p.y * 2.1 - uWaterPhase * 8.0);
+      float roughness = 0.24 + 0.24 * uStrength;
+      vec3 normal = normalize(vec3((ripple.g - 0.5) * roughness + wave * 0.035,
+        1.0, (ripple.b - 0.5) * roughness - wave * 0.025));
       vec3 towardEye = normalize(uEye - vec3(p.x, 0.0, p.y));
       float glint = max(0.0, dot(towardEye, reflect(-uLightDir, normal)));
       sea += uLit * uContrast * (0.14 * pow(glint, 9.0) + 0.40 * pow(glint, 72.0));

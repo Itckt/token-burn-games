@@ -14,7 +14,7 @@ function input(page, value) {
 test("the actual entry point renders its first frame, HUD and full-strength storm through the WebGL API", () => {
   const page = createPage({ actualGraphics: true });
   page.step();
-  assert.equal(page.get("status-text").textContent, "Simulation running");
+  assert.equal(page.get("status-text").textContent, "模擬運行中");
   assert.equal(page.get("graphics-message").hidden, true);
   assert.equal(page.get("signal-output").textContent, "05");
   assert.deepEqual(page.gl.draws.map(d => d.name), ["sea", "rain", "deck", "cloud"]);
@@ -40,9 +40,9 @@ test("slider, step buttons and arrow keys share the same bounded warning signal"
   assert.equal(page.get("signal-down").disabled, false);
   for (let i = 0; i < 15; i++) page.key("ArrowUp");
   assert.equal(page.get("signal-up").disabled, true);
-  assert.equal(page.get("signal").getAttribute("aria-valuetext"), "10 of 10, Extreme");
+  assert.equal(page.get("signal").getAttribute("aria-valuetext"), "模擬強度 10 / 10，極強");
   assert.equal(page.get("signal").style["--fill"], "100%");
-  page.key("ArrowDown"); assert.equal(page.get("level-name").textContent, "Violent");
+  page.key("ArrowDown"); assert.equal(page.get("level-name").textContent, "暴烈");
   const native = page.key("ArrowDown", { target: page.get("signal") });
   assert.equal(native.defaultPrevented, false); assert.equal(page.get("signal").value, "9");
   page.key("ArrowDown", { ctrlKey: true }); assert.equal(page.get("signal").value, "9");
@@ -67,8 +67,8 @@ test("pause stops requesting frames, supports a frozen signal preview and resume
   const p = createPage(); p.run(12);
   const previous = p.last();
   p.key(" "); p.step();
-  assert.equal(p.get("pause").getAttribute("aria-label"), "Resume simulation");
-  assert.equal(p.get("status-text").textContent, "Simulation paused");
+  assert.equal(p.get("pause").getAttribute("aria-label"), "繼續模擬");
+  assert.equal(p.get("status-text").textContent, "模擬已暫停");
   assert.equal(p.frames.size, 0); assert.equal(p.last().phase, previous.phase);
   input(p, 8); p.step(50000);
   assert.equal(p.last().time, previous.time); close(p.last().strength, 7 / 9);
@@ -117,14 +117,17 @@ test("both camera presets ease into place and reset restores the default orbit",
   p.last().back.forEach((n, i) => close(n, initial.back[i]));
 });
 
-test("stationary pointer updates preserve the top-down preset until an actual drag begins", () => {
+test("stationary and tiny pointer jitter preserve the top-down preset until an actual drag begins", () => {
   const p = createPage({ reducedMotion: true }), canvas = p.get("storm-canvas");
   p.key("t"); p.run(120);
   const before = p.last(), event = { pointerId: 9, button: 0, clientX: 100, clientY: 110 };
   canvas.fire("pointerdown", event); canvas.fire("pointermove", event); p.step();
   assert.equal(p.data("view", "overhead").getAttribute("aria-pressed"), "true");
   assert.deepEqual(p.last().back, before.back);
-  canvas.fire("pointermove", { ...event, clientX: 105 }); canvas.fire("pointerup", event);
+  canvas.fire("pointermove", { ...event, clientX: 102, clientY: 111 }); p.step();
+  assert.equal(p.data("view", "overhead").getAttribute("aria-pressed"), "true");
+  assert.deepEqual(p.last().back, before.back);
+  canvas.fire("pointermove", { ...event, clientX: 106 }); canvas.fire("pointerup", { ...event, clientX: 106 });
   assert.equal(p.data("view", "orbit").getAttribute("aria-pressed"), "true");
 });
 
@@ -186,7 +189,7 @@ test("the expanded signal slider changes the same storm, including in a frozen v
     assert.equal(page.last().time, 0);
     assert.equal(page.get("signal").value, "10");
     assert.equal(page.get("signal-up").disabled, true);
-    assert.equal(slider.getAttribute("aria-valuetext"), "10 of 10, Extreme");
+    assert.equal(slider.getAttribute("aria-valuetext"), "模擬強度 10 / 10，極強");
     assert.equal(page.get("viewport-signal-output").textContent, "10 / 10");
     page.key("ArrowDown");
     assert.equal(slider.value, "9");
@@ -253,7 +256,7 @@ test("reduced motion presents a still first view with functioning controls and e
   const p = createPage({ reducedMotion: true });
   p.run(10);
   assert.equal(p.log.rendered.length, 1); assert.equal(p.last().time, 0);
-  assert.equal(p.get("status-text").textContent, "Simulation paused");
+  assert.equal(p.get("status-text").textContent, "模擬已暫停");
   input(p, 1); p.key("+"); p.run(100);
   close(p.last().distance, math.HOME.distance * 0.89, 0.0002);
   assert.equal(p.last().strength, 0); assert.equal(p.last().phase, 0);
@@ -287,9 +290,9 @@ test("unavailable WebGL and driver initialization errors present visible, action
   for (const options of [{ noWebGL: true }, { actualGraphics: true, failure: "compile" }]) {
     const p = createPage(options);
     assert.equal(p.get("graphics-message").hidden, false);
-    assert.match(p.get("graphics-title").textContent, /unavailable|could not start/);
-    assert.match(p.get("graphics-detail").textContent, /WebGL and hardware acceleration/);
-    assert.equal(p.get("status-text").textContent, "Graphics offline");
+    assert.match(p.get("graphics-title").textContent, /未能使用|未能啟動/);
+    assert.match(p.get("graphics-detail").textContent, /WebGL.*硬件加速/);
+    assert.equal(p.get("status-text").textContent, "圖像暫時未能顯示");
     assert.equal(p.get("pause").disabled, true); assert.equal(p.frames.size, 0);
     input(p, 10); assert.ok(Number(p.get("wind-value").textContent) > 180);
     p.get("help-open").click(); assert.ok(p.get("help-dialog").open);
@@ -302,7 +305,7 @@ test("context restoration rebuilds graphics and preserves the user's signal, lay
   const before = p.last();
   assert.ok(canvas.fire("webglcontextlost").defaultPrevented);
   assert.equal(p.frames.size, 0); assert.equal(p.log.disposed, 1);
-  assert.match(p.get("graphics-title").textContent, /interrupted/);
+  assert.match(p.get("graphics-title").textContent, /中斷/);
   p.step(30000); canvas.fire("webglcontextrestored"); p.step(20000);
   assert.equal(p.log.attempts, 2); assert.ok(p.get("graphics-message").hidden);
   assert.deepEqual(p.last(), before);

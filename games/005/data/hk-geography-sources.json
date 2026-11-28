@@ -1,0 +1,74 @@
+{
+  "title": "Hong Kong cup-noodle game: offline geography snapshot",
+  "fetched": "2026-11-26",
+  "coordinateSystem": "WGS84 / EPSG:4326; [longitude, latitude]",
+  "roadDatasetRevision": "2026-11-10",
+  "roadDatasetId": "landsd_rcd_1637310758814_80061",
+  "roadSourceURL": "https://portal.csdi.gov.hk/csdi-webpage/dataset/landsd_rcd_1637310758814_80061",
+  "roadMetadataURL": "https://portal.csdi.gov.hk/csdi-webpage/metadata/landsd_rcd_1637310758814_80061/html",
+  "roadQueryURL": "https://portal.csdi.gov.hk/server/rest/services/common/landsd_rcd_1637310758814_80061/FeatureServer/0/query?where=1%3D1&geometry=114.105%2C22.31%2C114.19%2C22.385&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=OBJECTID%2CSTREETCENTRELINEID%2CSTREETCODE%2CSTREETTYPE%2CENGLISHSTREETNAME%2CCHINESESTREETNAME%2CShape__Length&outSR=4326&f=geojson&resultRecordCount=3000&orderByFields=OBJECTID&geometryPrecision=7",
+  "termsURL": "https://portal.csdi.gov.hk/csdi-webpage/doc/TNC",
+  "attribution": "資料來源：香港特別行政區政府地政總署及發展局古物古蹟辦事處，經CSDI空間數據共享平台提供。資料及其副本的知識產權屬政府及相關機構。",
+  "attributionEN": "Source data: Lands Department and Antiquities and Monuments Office, Development Bureau, Hong Kong Special Administrative Region Government, via the CSDI Portal. Intellectual property rights in the source data and copies belong to the Government and the relevant organisations.",
+  "purpose": "沿所選官方道路中線繪製的遊戲順序示意；長度係中線幾何長度，唔係行車導航、實際車程、步行路線或到達時間。",
+  "routingLimit": "The selected path does not validate turn restrictions, one-way rules, grade-separated access, sidewalk connectivity, traffic or road closures.",
+  "distanceLabel": "所選道路中線幾何長度（約）",
+  "simplification": {
+    "roadsToleranceM": 1.5,
+    "routesToleranceM": 0,
+    "sharedEndpointSnapM": 0.1,
+    "landmarkOutlineToleranceM": 0.5
+  },
+  "derivation": "Original route vertices follow contiguous source-centreline graph edges in the explicitly listed road corridors. A sub-0.1 m digitisation mismatch at the campus junction is unified. Context streets use Douglas-Peucker simplification; route vertices are otherwise retained. Polygon markers use derived centroids. Dashed site connectors are orientation links, not verified pedestrian paths.",
+  "projection": {
+    "kind": "local equirectangular using WGS84 meridional and prime-vertical radii at 22.35 degrees N",
+    "origin": [
+      114.15,
+      22.35
+    ],
+    "metresPerDegreeLon": 103006.84125658273,
+    "metresPerDegreeLat": 110735.02567414376
+  },
+  "roadFeatureCount": 775,
+  "routeFeatureCount": 91,
+  "sourceFiles": [
+    "data/hk-roads-source.geojson",
+    "data/hk-landmarks-source.geojson"
+  ],
+  "landmarkSources": [
+    {
+      "datasetId": "devb_wb_rcd_1639040299687_46105",
+      "url": "https://portal.csdi.gov.hk/csdi-webpage/dataset/devb_wb_rcd_1639040299687_46105",
+      "featureIds": [
+        82,
+        114
+      ],
+      "details": [
+        "https://www.amo.gov.hk/en/historic-buildings/monuments/kowloon/monuments_131/index.html",
+        "https://www.icho.hk/en/web/icho/sam_tung_uk_museum.html"
+      ]
+    },
+    {
+      "datasetId": "devb_wb_rcd_1639040388709_10687",
+      "url": "https://portal.csdi.gov.hk/csdi-webpage/dataset/devb_wb_rcd_1639040388709_10687",
+      "featureIds": [
+        567
+      ],
+      "details": [
+        "https://www.heritage.gov.hk/en/about-us/revitalisation-scheme/mei-ho-house/index.html"
+      ]
+    },
+    {
+      "name": "HKBU campus map",
+      "url": "https://eo.hkbu.edu.hk/eo-services/campus-map.html"
+    },
+    {
+      "name": "Mong Kok Flower Market",
+      "url": "https://www.gohk.gov.hk/en/spots/spot_detail.php?spot=Mong+Kok+Flower+Market"
+    }
+  ],
+  "sha256": {
+    "hk-roads-source.geojson": "77a4c95e2b60409d07785f88e4a075d4013c21a75416b946fcc628ebba06d1bd",
+    "hk-landmarks-source.geojson": "548c2fd6f2238fb7476ec831b12d75f8be5b71ed202a705d336f5aa1e6c43cbd"
+  }
+}

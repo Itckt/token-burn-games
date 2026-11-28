@@ -67,6 +67,8 @@ test('the printed wrapper is a local power-of-two texture with mipmaps and a rep
   const tex = gl.texture, c = tex.image;
   for (const dimension of [c.width,c.height]) assert.ok(dimension>0 && (dimension & (dimension-1))===0);
   assert.ok(c.ink.text.includes('CURL') && c.ink.text.includes('CLUB'));
+  assert.ok(c.ink.text.includes('九龍塘 · 宵夜研究所') && c.ink.text.includes('HK  LATE-NIGHT  CLUB'));
+  assert.ok(!c.ink.text.some(text => text.includes('3v3')));
   assert.equal(c.ink.stackDepth,0);
   assert.equal(tex[gl.TEXTURE_WRAP_S],gl.REPEAT);
   assert.equal(tex[gl.TEXTURE_WRAP_T],gl.CLAMP_TO_EDGE);
@@ -289,4 +291,37 @@ test('the metered surface rises from the floor, stays flat at first contact and 
   const lesson=render(30).water.uniforms;
   assert.equal(lesson.uRipple,1); assert.equal(lesson.uWaterBase,L.poolBase);
   assert.equal(gl.uploads,uploads);
+});
+
+test('near-floor callouts stay separate and inside the stage at phone sizes and high zoom', () => {
+  const p=createPage({rendererOnly:true}), canvas=p.byId('scene');
+  const renderer=new p.context.CupRenderer(canvas);
+  const callouts=new p.context.CupCallouts(p.byId('callouts'),p.byId('orientation'));
+  const {CupPacking:P,CupMeshes:G,CupLesson:L}=p.context;
+  for (const [width,height] of [[260,250],[316,327],[800,440]]) {
+    Object.assign(canvas,{clientWidth:width,clientHeight:height});
+    for (const diameter of [77,80,88]) for (const zoom of [1,1.4]) {
+      const fit=P.fit(renderer.dryProfile,diameter), meter=P.meteredPour(fit,50);
+      for (const metered of [false,true]) {
+        const scene={...L.scene(0),fit,...(metered ? {
+          meter,surfaceY:meter.surfaceY,water:meter.surfaceY-G.FLOOR
+        } : {})};
+        const view={yaw:scene.yaw,pitch:0.35,zoom};
+        renderer.render(view,scene,false,0);
+        callouts.update(renderer,scene,view,false);
+        const boxes=p.byId('callouts').children.filter(node=>node.tagName==='G' && node.style.display!=='none')
+          .map(group=>{
+            const rect=group.children[2];
+            return {x:Number(rect.getAttribute('x')),y:Number(rect.getAttribute('y')),
+              width:Number(rect.getAttribute('width')),height:Number(rect.getAttribute('height'))};
+          });
+        assert.equal(boxes.length,2);
+        for (const box of boxes) assert.ok(box.x>=8 && box.x+box.width<=width-8 &&
+          box.y>=47 && box.y+box.height<=height-33,'label must clear the stage controls');
+        const [a,b]=boxes;
+        assert.ok(a.x+a.width<=b.x || b.x+b.width<=a.x || a.y+a.height+4<=b.y || b.y+b.height+4<=a.y,
+          'the underside/contact and water/gap labels must remain separately readable');
+      }
+    }
+  }
 });

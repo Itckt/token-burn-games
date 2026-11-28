@@ -15,7 +15,7 @@ function near(actual, expected, tolerance = 1e-8) {
 function depart(card = 'free', target = 80, manual = false) {
   const s = R.createRide();
   assert.equal(R.selectDuty(s, card), '');
-  if (manual) R.command(s, 'mode');
+  if (manual && !s.manual) R.command(s, 'mode');
   for (let i = 0; i < target; i += 10) R.command(s, 'faster');
   R.advance(s, dt);
   return s;
@@ -106,7 +106,7 @@ test('duty selection respects the berth and suspension, including a guarded wait
     assert.match(R.selectDuty(s, invalid), /listed/); assert.equal(s.duty, 'free');
   }
   R.command(s, 'guard'); R.command(s, 'faster'); R.advance(s, 3);
-  assert.equal(R.selectDuty(s, 'mark'), ''); assert.equal(s.manual, false);
+  assert.equal(R.selectDuty(s, 'mark'), ''); assert.equal(s.manual, true);
   R.command(s, 'pause'); assert.match(R.selectDuty(s, 'smooth'), /Resume/); R.command(s, 'pause');
   R.command(s, 'guard'); R.advance(s, 2); R.command(s, 'brake'); R.advance(s, 4);
   assert.equal(s.speed, 0); assert.equal(s.berth, null);
@@ -150,7 +150,7 @@ test('a slow or powered trip can miss the coasting duty and timing uses the book
 test('steady carriage grades measured acceleration and precision grades the original signed manual stop', () => {
   for (const [card, speed, manual, drive, passed] of [
     ['smooth', 40, false, false, true], ['smooth', 80, false, false, false],
-    ['mark', 50, false, false, false], ['mark', 80, true, false, false], ['mark', 50, true, true, true]
+    ['mark', 50, true, false, false], ['mark', 80, true, false, false], ['mark', 50, true, true, true]
   ]) {
     const s = depart(card, speed, manual);
     if (drive) { until(s, () => R.brakeCue(s) === 'Brake now'); R.command(s, 'brake'); }

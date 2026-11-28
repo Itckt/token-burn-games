@@ -43,6 +43,7 @@ class Graphics {
     this.draws = 0;
     this.depthWrite = true;
     this.textureSizes = [];
+    this.textures = [];
   }
   createShader(kind) {
     const shader = {kind};
@@ -91,6 +92,10 @@ class Graphics {
     this.uniform(location,"mat4");
   }
   uniform1f(location,value) { assert.ok(Number.isFinite(value)); this.uniform(location,"float"); }
+  uniform3fv(location,value) {
+    assert.ok(value && value.length===3 && Array.from(value).every(Number.isFinite));
+    this.uniform(location,"vec3");
+  }
   uniform1i(location,value) { assert.equal(value,0); this.uniform(location,"sampler2D"); }
   createBuffer() { return {}; }
   bindBuffer(target,buffer) { assert.equal(target,this.ARRAY_BUFFER); this.array = buffer; }
@@ -140,7 +145,8 @@ class Graphics {
   disable(cap) { this.enabled.delete(cap); }
   depthMask(write) { this.depthWrite = write; }
   createFramebuffer() { return {}; }
-  createTexture() { return {}; }
+  createTexture() { const texture={}; this.textures.push(texture); return texture; }
+  deleteTexture(texture) { assert.ok(this.textures.includes(texture)); assert.ok(!texture.deleted); texture.deleted=true; }
   createRenderbuffer() { return {}; }
   bindFramebuffer(target,fb) { assert.equal(target,this.FRAMEBUFFER); this.fb = fb; }
   texImage2D(target,level,format,w,h) { this.textureSizes.push([w,h]); }

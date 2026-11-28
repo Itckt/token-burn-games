@@ -142,7 +142,26 @@
       g.scale(1, 2); rect(0, 0, W, 128, '#223233'); rect(10, 10, 105, 108, '#ddb667');
       type('↗',22,92,88,'#25302b'); type('出口', 138,59,48,'#ebe8d6',650,CJK); type('Way out', 141,101,34,'#ebe8d6');
     });
-    cell(21, () => { rect(0,0,W,H,'#d7c795'); type('SERVICE',21,94,77,'#3c4540'); type('K L  /  0 4',24,202,69,'#3c4540',650,MONO); });
+    // Pack the utility plate, a platform notice and four original vertical
+    // shop signs into one existing tile. No new texture or download is needed.
+    cell(21, () => {
+      rect(0,0,256,128,'#d7c795');
+      type('SERVICE',15,53,40,'#3c4540'); type('K L / 0 4',17,106,34,'#3c4540',650,MONO);
+      rect(0,128,256,128,'#253c3b');
+      rect(13,142,230,3,'#dfb566'); rect(13,237,230,3,'#dfb566');
+      type('小心月台空隙',15,185,31,'#eee3bf',650,CJK);
+      type('MIND THE GAP',17,219,25,'#b9d6c5',650,MONO);
+      const names = ['街角茶檔','九龍唱片','獅子山下','夜更食堂'];
+      const inks = ['#ffd48b','#96f6d3','#ffb9a4','#bbe6ff'];
+      names.forEach((name, i) => {
+        const x = 256 + i * 64, ink = inks[i];
+        rect(x,0,64,H,'#122a2c');
+        g.strokeStyle = ink; g.lineWidth = 2; g.strokeRect(x+3,3,58,250);
+        g.shadowColor = ink; g.shadowBlur = 6;
+        [...name].forEach((character, row) => type(character,x+8,52+row*63,47,ink,650,CJK));
+        g.shadowBlur = 0;
+      });
+    });
     cell(22, () => {
       rect(0,0,W,H,'#1b373a'); rect(10,9,W-20,H-18,'#244346');
       type('CAB 01   /   LINE 04',24,39,22,'#b7ceba',600,MONO);

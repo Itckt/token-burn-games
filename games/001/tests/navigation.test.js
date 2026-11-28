@@ -106,3 +106,41 @@ test('both map sizes project each route corner and mark the physical endpoint in
     assert.equal(ctx.counts.fillRect,1);
   }
 });
+
+test('a three-metre navigation lattice cannot hop a thin railing between clear cells',()=>{
+  const wall={kind:'box',x:0,z:0,w:.06,d:16};
+  const blocked={bounds,navSpacing:3,colliders:[wall]},a=[-6,.1],b=[6,.1];
+  const planner=new Planner(blocked);
+  assert.equal(planner.find(a,b),null);
+  assert.equal(planner.grid.spacing,3);
+  assert.equal(planner.grid.free.length,36,'coarse cells reduce allocation while edges still check every metre travelled');
+  const openEnd={...blocked,colliders:[{...wall,d:8}]};
+  const around=new Planner(openEnd).find(a,b);
+  verifyLegs(openEnd,a,around,b);
+  assert.ok(around.some(point=>Math.abs(point[1])>4+RADIUS));
+  assert.ok(lengthFrom(a,around)>12 && lengthFrom(a,around)<30,'detour length remains measured in world metres');
+});
+
+test('coarse off-grid connectors retain exact endpoints and route distances stay in metres',()=>{
+  const world={bounds,navSpacing:3,colliders:[{kind:'box',x:0,z:0,w:1,d:5}]};
+  const from=[-5.173,1.264],to=[5.617,-.433],planner=new Planner(world);
+  const points=planner.find(from,to);
+  verifyLegs(world,from,points,to);
+  assert.deepEqual(points.at(-1),to);
+  const simple=new Planner({...world,colliders:[]}).find([0,0],[3,4]);
+  assert.equal(lengthFrom([0,0],simple),5,'a 3–4–5 metre walk is five metres at any grid spacing');
+  const live=new WalkingRoute(planner,from,{stamp:{at:to}},points);
+  const offRoute=[4,-6],updated=live.update(offRoute);
+  verifyLegs(world,offRoute,updated,to);
+});
+
+test('omitted spacing preserves the legacy one-metre paths and rejects invalid grid scales',()=>{
+  const world={bounds,colliders:[{kind:'box',x:0,z:0,w:1,d:5}]};
+  const a=[-6,0],b=[6,0],legacy=new Planner(world),explicit=new Planner({...world,navSpacing:1});
+  assert.deepEqual(legacy.find(a,b),explicit.find(a,b));
+  assert.equal(legacy.grid.free.length,256);
+  assert.deepEqual(legacy.grid.point(0),[-7.5,-7.5]);
+  for(const navSpacing of [0,-1,Infinity,NaN,'3']) {
+    assert.throws(()=>new Planner({...world,navSpacing}).find(a,b),RangeError);
+  }
+});

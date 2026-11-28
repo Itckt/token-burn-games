@@ -1,4 +1,92 @@
-# Field Atlas
+# 山海誌 · Field Atlas HK — 萬宜東壩實景版
+
+> 用上一版完整遊戲升級。新加入香港西貢萬宜水庫東壩：官方步道座標、實際地標背景、米制比例、分區水面、香港日期／時區同太陽位置。山體高度與設施係原創示意重建，唔係測量模型。原有五個場景及玩法完整保留。
+
+## 即刻開嚟玩
+
+1. **先解壓成個 ZIP**；唔好喺壓縮檔預覽入面開網頁。
+2. 保留成個資料夾，雙擊根目錄 **`index.html`**。
+3. 按 **East Dam on Film** 嘅 **「開始取景 · Play」** 影齊東壩三景。練習卷可以無限重拍，委託卷有五格底片。
+4. 想自己飛就喺「自由探索」揀 **「萬宜東壩 · 真實路線」**。初次玩可以揀「3 步起飛」，之後玩「山海集章」，或者按 **Tour** 沿官方步道觀光。
+5. 拖動時間滑桿，睇 2026-11-26 香港時間對應嘅太陽方向、光線、倒影同山脊陰影；展開「資料、比例同重建範圍」睇數據界線。
+
+**開法同原版一樣：唔加外部 library、唔用 CDN、唔需要 build、npm、server 或網絡。** 原本 Alder Basin 開場同舊地形 seed 結果保留。瀏覽器需要 JavaScript 及 WebGL 支援。
+
+## 今輪實景升級
+
+| 改動 | 實際內容 |
+| --- | --- |
+| 官方平面路線 | 漁護署／CSDI 萬宜地質步道東壩段，71 個原始座標點完整保留；單程水平長約 1,401.96 米。 |
+| 米制同方位 | 528 × 528 米核心區，一遊戲米等於一平面米；X 向東、Z 向南；地圖北向固定、有 100 米比例尺，顯示玩家經緯度。 |
+| 地貌與地標 | 壩頂道路、折返下降路、岩柱腳步道、壩腳及木棧道；淺啡六角岩柱、S 形彎曲柱、深色岩脈、藍色錨形紀念碑、地質公園碑、消波塊、海蝕洞口示意。 |
+| 分區水面 | 水庫 +60.96 mHKPD 滿庫參考平面，海灣 0 mHKPD 示意平面，各自有範圍同倒影；探測器、飛行安全高度及小艇都讀所在水域嘅高度。 |
+| 香港日照 | 固定參考日期 2026-11-26，UTC+8；用 NOAA 簡式按東壩座標計算太陽位置，畫面、倒影、陰影同觀測站共用。 |
+| 氣候參考 | 天文台 1991–2020 年 11 月 26 日日常態：20.9°C、濕度 73%、雲量 59%；雲量同海霧分開控制，保留晴／霧／雨情境。 |
+| 地標集章 | 三站改為藍錨紀念碑、S 形岩柱、海蝕洞觀賞點；沿途有地質筆記、尊重紀念碑提示同中英路牌風格標籤。 |
+| 固定真實位置 | 東壩唔會因 seed 改咗而搬位；seed 只改植被同碎石擺位，集章路線紀錄保持一致。 |
+
+**路線資料及相關知識產權：香港特別行政區政府（漁農自然護理署）；來源：空間數據共享平台（CSDI）／DATA.GOV.HK。** 原始 GeoJSON、來源 metadata、使用條款連結同明確精度說明全部隨 project 附帶。遊戲畫面亦顯示署名。
+
+### 真實資料同示意造型嘅界線
+
+官方向量只有平面座標，冇測量海拔。高度、山體、道路寬度、岸線、洞口、設施幾何同招牌都係原創示意；高度剖面、水深、坡度同地形遮光結果因此只代表遊戲模型。水庫數值係官方滿庫參考，海面係 0 mHKPD 示意，兩者唔係當日實測水位。天氣讀數係氣候常態，唔係即時觀測或預報。
+
+只保留東壩步道核心區。破邊洲、標尖角山頂同部分消波堤位於核心區外，冇扭曲比例將佢哋塞入場景。消波塊係代表性繪製，唔係逐件重建官方所述約 7,000 件。
+
+東壩固定地貌模式會停用風化、水位實驗、深度圖、排水追蹤同自動航道，避免將示意地形數據包裝成現場工程分析；自由飛行、集章、穿圈、Tour、手動畫路線、探測器、小艇同日照觀測仍可用。切回舊場景就恢復完整水塘實驗工具。
+
+### 真實資料來源
+
+- **漁護署／CSDI／DATA.GOV.HK：** 官方路線向量及地標位置。
+- **水務署：** 東壩工程尺寸、滿庫水位、紀念碑同消波塊背景。
+- **香港地質公園／土木工程拓展署：** 凝灰岩、六角節理、S 形柱同地貌顏色／形態。
+- **香港天文台：** 香港時區、2026 年年曆同 1991–2020 氣候常態。
+- **NOAA：** 離線太陽位置公式。
+
+逐項官方網址、授權同重建說明見 **[SOURCES_REAL_HK.md](SOURCES_REAL_HK.md)**；原始向量及來源紀錄見 **[data/README.md](data/README.md)**。資料核對日期：2026-11-26。
+
+呢版使用政府向量資料，冇使用 OpenStreetMap。日後如果加入 OSM，遊戲畫面同 README 必須寫 **「© OpenStreetMap contributors」**。冇使用 Google Maps 或 Street View 圖片。
+
+## 畫面預覽
+
+以下係同一份遊戲 renderer 嘅原生 GLES 渲染輸出，使用 Mesa llvmpipe 軟件渲染；畫面時間係 2026-11-26 香港時間 12:10。呢啲預覽只顯示 3D 場景，遊戲內另有操作介面、路標及署名資訊列。
+
+![萬宜東壩核心區：水庫、壩體、岩柱同消波堤](docs/eastdam-overview.png)
+
+岩柱同修正後洞口近景另見 `docs/eastdam-columns.png`、`docs/eastdam-cave.png`。
+
+## 保留上一輪改善
+
+獅嶺水塘仍然係香港郊野靈感嘅虛構場景。山海集章、三步實際操作教學、X 煞停、手機加速／煞停、連續地形碰撞、卡頓時計時一致、暫停／失焦保護、本地通行證同舊有測量工具全部保留。
+
+## 快速操作
+
+| 動作 | 桌面 | 手機／觸控 |
+| --- | --- | --- |
+| 轉頭 | 拖曳畫面／方向鍵 | 拖曳畫面 |
+| 前後左右移動 | W / S / A / D | ▲ / ▼ / ◀ / ▶ |
+| 上升／下降 | E 或 Space / Q | ＋ / − |
+| 加速 | 按住 Shift | 按住「加速」同方向掣 |
+| 即停 | 按住 X | 按住「煞停」 |
+| 暫停 | 「暫停」 | 「暫停」 |
+| 返回原本視角 | R／「回起點」 | 「回起點」 |
+| 完整玩法 | 「玩法指南」／? | 「玩法指南」 |
+
+所有來源同資料已經放喺本地，開遊戲唔會請求地圖服務。官方 2D 路線包含喺 `data/`，執行時用 `js/eastdam-data.js` 內嵌副本，唔需要 fetch 或 module loader。
+
+## 測試
+
+```sh
+node tests/run.js
+```
+
+測試用 Node 內建 runner 同標準函式庫。玩家開遊戲唔需要 Node。攝影手記嘅測試見文末 **Round 1 (Codex)**。之前實景版嘅驗證記錄見 **[TESTING.md](TESTING.md)** 同 **[CHANGELOG_HK.md](CHANGELOG_HK.md)**。
+
+以下保留原版英文說明，方便對照舊場景及工具。當中程序生成地形、水位實驗及單一水面敘述適用舊場景；東壩以本文件上面嘅實景規則為準。
+
+---
+
+## Original Field Atlas documentation
 
 Field Atlas is an offline 3D terrain generator built with plain JavaScript and WebGL. Fly along a winding inlet, climb past the tree line, and watch the peaks change color as the sun sets. The contour map tracks your position, altitude and heading throughout the flight.
 
@@ -182,3 +270,25 @@ For an HKBU study break, open **Alder Basin** with `Kowloon-Study-Break`, **Fres
 `js/observatory.js` measures each bearing where it crosses a terrain edge or seeded diagonal. It traces the actual sun direction separately for each daylight minute. `js/observatory-panel.js` caches the measurements while you inspect bearings and times. The sky, depth pass and planner share one sun-direction function. The reflection and shadow passes share render-target allocation and cleanup.
 
 This pass also fixes tours advancing by the time spent in a dialog when frames were delayed. Run `node tests/run.js` to check the skyline and sunlight against independent ray–triangle intersections, fully shaded stations, clipped summits, the north seam, camera handoff, shadow caching and graphics recovery. All checks run in Node.
+
+## Round 1 (Codex)
+
+**East Dam on Film** is a three-picture assignment on the High Island Geo Trail in Sai Kung. Double-click **index.html**, choose a film stock and press **開始取景 · Play**. Photograph the blue dolos memorial, the S-shaped volcanic rock columns and the sea cave seen from the boardwalk. Each tripod sits on the supplied AFCD trail.
+
+| Subject | Distance along the trail | Hong Kong time on 26 November 2026 |
+| --- | ---: | ---: |
+| Blue Dolos Memorial | 0 m | 09:10 |
+| S-shaped Rock Columns | 1,165 m | 14:35 |
+| Sea Cave | 1,386 m | 16:35 |
+
+Drag or use the arrow keys to place the gold subject marker on the cross. Use the wheel, pinch, **+ / −** or the lens slider to match the subject’s height to the brackets. The 24–105 mm lens uses a 36 × 24 mm film frame. When the brackets turn green, press **Space** or **影相 · Shoot**. Each accepted exposure prints the actual view, lens setting, time and score on your contact sheet. Select **Next** to set up at the next tripod.
+
+The practice roll allows unlimited attempts. The assignment roll gives you five exposures to deliver three photographs with tighter framing. Composition and subject size earn up to 100 points per picture. A completed roll keeps a best score for its difficulty in local storage when available. The photographs stay on the current roll. **收起相機** returns you to free flight at the tripod.
+
+**Map sources.** The bundled data contains the 71-point AFCD/CSDI trail and its provenance. The game projects those two-dimensional WGS 84 coordinates into local metres. Terrain heights, monument shapes and the cave entrance are illustrative. The on-screen credit **(c) OpenStreetMap contributors** identifies OSM separately. This distribution contains no OSM street, building or station layers. Route data and related intellectual property belong to the Government of the Hong Kong Special Administrative Region, Agriculture, Fisheries and Conservation Department, via CSDI. [Bundled trail and provenance](data/README.md)
+
+Morning, afternoon and late-day shots use the East Dam solar calculation. Warm light catches the bevels on the memorial and the recessed lip of the cave. The sky uses the sun’s approximate 0.53° angular diameter. The reservoir now shades its shallows at the +60.96 mHKPD reference level, and the seaward bay has its own blue-green palette. Straight rock pillars use fewer faces. The roads, boardwalk and landmarks share one static mesh of 24,262 triangles. Views below the reservoir skip its surface and reflection pass.
+
+Run **`node tests/run.js`** for the full offline suite. New checks trace sightlines into the actual landmark triangles, compare the viewfinder and saved crop at different screen shapes, and play through a complete roll, a failed roll and a retry using the page controls. They also cover graphics recovery, pause, two-dimensional canvas fallback and reservoir depth shading. Legacy seeded trees retain their original test hashes across floating-point implementations, and the timezone checks run in the same Node process.
+
+**Round 1 verification** used Node 22.22.3. All 229 tests passed, including the 222 existing tests and seven new ones.

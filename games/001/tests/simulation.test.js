@@ -113,7 +113,7 @@ test('player clearance respects perimeter, circular trunks, and rounded box corn
   assert.equal(S.canStand(49.67,-49.67,world),true);
 });
 
-test('substeps prevent tunnelling through a thin wall and allow sliding along it', () => {
+test('continuous movement prevents tunnelling through a thin wall and allows sliding along it', () => {
   const world = {bounds,colliders:[{kind:'box',x:1,z:0,w:0.06,d:30}]};
   const s = start();
   S.move(s,12,-4,world);
@@ -198,4 +198,52 @@ test('reversing away from a wall wakes a reduced-motion walk even after the anim
   const z=s.z;
   assert.ok(S.step(s,new Set(['KeyS']),dt,world,true));
   assert.ok(s.z>z);
+});
+
+test('wall contact reaches the same clearance at low and high refresh rates and can sleep there',()=>{
+  const world={bounds,colliders:[{kind:'box',x:1,z:0,w:.06,d:30}]};
+  let contact;
+  for (const hz of [10,20,30,60,120,144]) {
+    const s=stepFor(start(Math.PI/2),['KeyW','ShiftLeft'],4,hz,world,true);
+    assert.ok(S.canStand(s.x,s.z,world));
+    close(s.x,1-.03-S.RADIUS,.00002);
+    if (contact!==undefined) close(s.x,contact,1e-8);
+    contact=s.x;
+    close(s.vx,0);
+    assert.equal(S.step(s,new Set(['KeyW']),1/hz,world,true),false);
+    const previous=s.x;
+    assert.ok(S.step(s,new Set(['KeyS']),1/hz,world,true));
+    assert.ok(s.x<previous,'release away from a wall on the first frame');
+  }
+});
+
+test('glancing off a round trunk slides along its tangent without choosing a favoured axis',()=>{
+  const world={bounds,colliders:[{kind:'circle',x:0,z:0,r:1}]};
+  const a=S.makeState([-.4,-1.3,Math.PI,0]);
+  const b=S.makeState([-1.3,-.4,Math.PI/2,0]);
+  S.move(a,0,.2,world); S.move(b,.2,0,world);
+  assert.ok(a.x<-.4 && a.z>-1.3 && a.z< -1.2);
+  assert.ok(S.canStand(a.x,a.z,world) && S.canStand(b.x,b.z,world));
+  close(a.x,b.z); close(a.z,b.x);
+  const s=S.makeState([-.4,-1.3,Math.PI,0]);
+  stepFor(s,['KeyW'],.2,60,world,true);
+  assert.ok(s.x<-.4 && s.vx<-.1,'the tangent retains momentum instead of sticking');
+  assert.ok(S.canStand(s.x,s.z,world));
+});
+
+test('compound wall contacts stop a long diagonal inside a corner and leave a clear way back',()=>{
+  const world={bounds,colliders:[
+    {kind:'box',x:1,z:0,w:.02,d:30},
+    {kind:'box',x:0,z:1,w:30,d:.02}
+  ]};
+  const s=start();
+  S.move(s,20,20,world);
+  assert.ok(S.canStand(s.x,s.z,world));
+  close(s.x,.99-S.RADIUS,.00003); close(s.z,.99-S.RADIUS,.00003);
+  const previous=[s.x,s.z];
+  S.move(s,-.4,-.4,world);
+  close(s.x,previous[0]-.4); close(s.z,previous[1]-.4);
+  S.move(s,-1000,-1000,world);
+  assert.ok(S.canStand(s.x,s.z,world));
+  close(s.x,bounds.west+S.RADIUS,.00003); close(s.z,bounds.north+S.RADIUS,.00003);
 });

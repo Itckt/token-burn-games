@@ -503,6 +503,8 @@ test("focus loss stops a moving manual camera while ordinary key release still c
     }
     p.advance(8);
     assert.deepEqual(eye(p), stopped);
+    // A browser window must regain focus before it can accept flight input.
+    if (interrupt === "blur") p.window.emit("focus");
     if (interrupt === "guide") p.click("guide-close");
   }
 });

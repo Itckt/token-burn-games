@@ -92,3 +92,26 @@ test('a failed resize releases partial GPU resources and retry preserves the act
   p.click('overlay-main');
   assert.equal(p.byId('phase-text').textContent,'LIVE MATCH');
 });
+
+test('repeated graphics context recovery keeps only the current renderer motion observer', () => {
+  const p=boot({entry:true,gl:recordingGL().gl}), field=p.byId('field'), listeners=new Set();
+  const mediaQuery={matches:false,
+    addEventListener(type,fn){assert.equal(type,'change');listeners.add(fn);},
+    removeEventListener(type,fn){assert.equal(type,'change');listeners.delete(fn);}};
+  p.win.matchMedia=()=>mediaQuery;
+  p.key('q');
+  // The first recovery switches from the harness's initial query to this tracked one.
+  field.emit('webglcontextlost');
+  field.emit('webglcontextrestored');
+  assert.equal(listeners.size,1);
+  for (let i=0;i<2;i++) {
+    field.emit('webglcontextlost');
+    assert.equal(listeners.size,0,'an abandoned renderer must not remain subscribed');
+    assert.equal(p.frames.size,0);
+    field.emit('webglcontextrestored');
+    assert.equal(listeners.size,1,'recovery must install exactly one fresh observer');
+    assert.equal(p.byId('energy-number').textContent,'5','graphics recovery preserves the match');
+  }
+  field.emit('webglcontextlost');
+  assert.equal(listeners.size,0);
+});

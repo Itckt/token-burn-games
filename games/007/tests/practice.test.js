@@ -49,19 +49,19 @@ test("the cross coach can teach a whole cross one hint at a time through the Web
   page.click("half"); // The coach plays the specified move even with a modifier selected.
   const moves = cube.STARTER.slice();
   let lastDistance = Infinity, hints = 0;
-  while (page.text("cross-progress") !== "4 / 4 aligned") {
+  while (page.text("cross-progress") !== "4 / 4 對齊") {
     page.click("cross-show");
     assert.ok(++hints <= 8);
     assert.equal(page.get("cross-play").hidden, false);
     assert.equal(page.document.activeElement, page.get("cross-play"));
-    const distance = Number(page.text("cross-note").match(/(\d+) turns? to the cross/)[1]);
+    const distance = Number(page.text("cross-note").match(/最短仲有 (\d+) 步完成十字/)[1]);
     assert.ok(lastDistance === Infinity || distance === lastDistance - 1);
     lastDistance = distance;
-    const hint = page.text("cross-play").slice("Play ".length).replace("′", "'");
+    const hint = page.text("cross-play").slice("試 ".length).replace("′", "'");
     assert.ok(cube.ALL_MOVES.includes(hint));
     verifyPosition(page, moves); // Revealing the move leaves the cube alone.
     page.click("cross-play");
-    assert.equal(page.text("puzzle-state"), "Turning");
+    assert.equal(page.text("puzzle-state"), "轉動中");
     assert.ok(page.get("cross-play").hidden && page.get("cross-show").disabled);
     page.settle();
     moves.push(hint);
@@ -71,14 +71,14 @@ test("the cross coach can teach a whole cross one hint at a time through the Web
   assert.equal(lastDistance, 1);
   assert.ok(page.get("cross-show").disabled);
   assert.ok(edgeButtons(page).every(b => b.classList.contains("aligned")));
-  assert.match(page.text("cross-note"), /Cross complete/);
-  assert.equal(page.text("puzzle-state"), "Mixed");
+  assert.match(page.text("cross-note"), /十字完成/);
+  assert.equal(page.text("puzzle-state"), "未還原");
   assert.equal(page.workers.length, 0);
   page.click("undo");
   page.settle();
   assert.equal(page.get("cross-show").disabled, false);
   page.click("cross-show");
-  assert.match(page.text("cross-note"), /1 turn to the cross/);
+  assert.match(page.text("cross-note"), /最短仲有 1 步完成十字/);
 });
 
 test("suggestions follow the selected cross and retire when the live cube, review or trial changes", () => {
@@ -101,7 +101,7 @@ test("suggestions follow the selected cross and retire when the live cube, revie
   p.click("cross-show");
   p.click("trial-start");
   assert.ok(p.get("cross-show").disabled && p.get("cross-play").disabled);
-  assert.match(p.text("cross-note"), /trial ends/);
+  assert.match(p.text("cross-note"), /結束計時賽後/);
   p.get("cross-play").emit("click");
   assert.equal(p.text("trial-turns"), "0");
   assert.equal(p.intervals.size, 0);
@@ -109,7 +109,7 @@ test("suggestions follow the selected cross and retire when the live cube, revie
   p.click("reset-cube");
   for (const f of cube.FACES) {
     target(p, f);
-    assert.equal(p.text("cross-progress"), "4 / 4 aligned");
+    assert.equal(p.text("cross-progress"), "4 / 4 對齊");
     assert.ok(p.get("cross-show").disabled);
   }
   assert.deepEqual(p.moves(), []);
@@ -130,15 +130,15 @@ test("checkpoints capture a review boundary, retain their own preview, and resto
   assert.equal(p.key("z", p.get("checkpoint-name")).defaultPrevented, false);
   p.click("checkpoint-save");
   assert.equal(slotButtons(p)[0].lastElementChild.textContent, "Before the cross");
-  assert.equal(p.text("checkpoint-save"), "Replace slot");
-  assert.match(p.text("checkpoint-status"), /saved on this device/);
+  assert.equal(p.text("checkpoint-save"), "覆寫位置");
+  assert.match(p.text("checkpoint-status"), /已儲存喺呢部機/);
   verifyPreview(p, 0, saved);
   p.settle();
   p.click("reset-cube");
   slotButtons(p)[1].click();
   p.click("checkpoint-save");
   verifyPreview(p, 1, []);
-  assert.match(slotButtons(p)[1].getAttribute("aria-label"), /0 turns/);
+  assert.match(slotButtons(p)[1].getAttribute("aria-label"), /0 步/);
   slotButtons(p)[0].click();
   assert.equal(p.get("checkpoint-name").value, "Before the cross");
   p.click("checkpoint-restore");
@@ -151,7 +151,7 @@ test("checkpoints capture a review boundary, retain their own preview, and resto
   verifyPosition(p, cube.STARTER);
   p.click("solve");
   p.settle();
-  assert.equal(p.text("puzzle-state"), "Solved");
+  assert.equal(p.text("puzzle-state"), "已還原");
   verifyPreview(p, 0, saved);
   const reopened = boot({ gl: null, storage: store });
   verifyPosition(reopened, cube.STARTER);
@@ -167,14 +167,14 @@ test("checkpoints capture a review boundary, retain their own preview, and resto
 test("restore cancels partial actions, retires a pending solver worker and ignores its late response", () => {
   const p = boot({ gl: null });
   p.click("checkpoint-save");
-  assert.match(p.text("checkpoint-status"), /session only/);
+  assert.match(p.text("checkpoint-status"), /只喺今次開啟保留/);
   p.click("solve");
   const worker = p.workers[0], ticket = worker.requests[0].ticket;
   p.click("checkpoint-restore");
   assert.ok(worker.terminated);
   assert.equal(p.urls.size, 0);
   worker.reply({ ticket, moves: cube.inverseSequence(cube.STARTER) });
-  assert.equal(p.text("puzzle-state"), "Mixed");
+  assert.equal(p.text("puzzle-state"), "未還原");
   for (const action of ["algorithm-play", "scramble", "undo"]) {
     p.click(action);
     p.frame(0);
@@ -233,5 +233,5 @@ test("storage updates refresh the affected thumbnail, preserve a typed name and 
   store.items.clear();
   p.window.emit("storage", { key: null });
   assert.ok(p.get("checkpoint-restore").disabled);
-  assert.ok(slotButtons(p).every(button => button.lastElementChild.textContent === "Empty"));
+  assert.ok(slotButtons(p).every(button => button.lastElementChild.textContent === "未儲存"));
 });

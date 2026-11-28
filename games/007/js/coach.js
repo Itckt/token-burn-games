@@ -1,6 +1,7 @@
 "use strict";
 
 function bindTwistCoach(session, byId, changed, focusPuzzle, trackPiece) {
+  const faceNames = { U: "上", R: "右", F: "前", D: "下", L: "左", B: "後" };
   const face = byId("cross-face"), show = byId("cross-show"), play = byId("cross-play");
   const progress = byId("cross-progress"), note = byId("cross-note");
   const cards = [];
@@ -9,7 +10,7 @@ function bindTwistCoach(session, byId, changed, focusPuzzle, trackPiece) {
   for (const letter of TwistCube.FACES) {
     const option = document.createElement("option");
     option.value = letter;
-    option.textContent = letter + " · " + TwistCube.FACE[letter].name;
+    option.textContent = letter + " · " + faceNames[letter] + "面";
     face.append(option);
   }
   face.value = "U";
@@ -32,23 +33,26 @@ function bindTwistCoach(session, byId, changed, focusPuzzle, trackPiece) {
       card.style.setProperty("--edge-color", TwistCube.FACE[other].color);
       card.classList.toggle("aligned", edge.aligned);
       name.textContent = edge.name;
-      detail.textContent = edge.aligned ? "Aligned" : edge.slot === edge.name ? "Flipped" : "At " + edge.slot;
-      card.title = "Track " + edge.name + " · " + detail.textContent;
+      detail.textContent = edge.aligned ? "已對齊" : edge.slot === edge.name ? "反咗面" : "喺 " + edge.slot;
+      card.title = "追蹤 " + edge.name + " · " + detail.textContent;
       card.setAttribute("aria-label", card.title);
     });
     byId("cross-edges").style.setProperty("--cross-color", TwistCube.FACE[face.value].color);
-    progress.textContent = report.aligned + " / 4 aligned";
+    progress.textContent = report.aligned + " / 4 對齊";
     show.hidden = !!hint;
     show.disabled = !session.canStartSequence || report.aligned === 4;
     play.hidden = !hint;
     play.disabled = !hint;
-    let message = "Match each edge to both of its centers. Select an edge to track it.";
-    if (session.trialActive) message = "Hints return when the time trial ends.";
-    else if (report.aligned === 4) message = "Cross complete. All four side stickers match their centers.";
+    let message = "每條邊嘅兩隻色都要對準各自中心。點一條邊，就可以跟住佢睇。";
+    if (session.exerciseActive) message = "而家係教學／挑戰模式。返回自由練習，就可以用十字教練提示。";
+    else if (session.trialActive) message = "結束計時賽後，就可以再睇提示。";
+    else if (report.aligned === 4) message = "十字完成！四條邊嘅側面顏色都對準中心。";
     else if (hint) {
-      play.textContent = "Play " + TwistNotation.formatMove(hint.move);
-      message = TwistNotation.moveName(hint.move) + ". " + hint.distance +
-        (hint.distance === 1 ? " turn" : " turns") + " to the cross by a shortest route.";
+      const { face: letter, turns } = TwistCube.describe(hint.move);
+      const direction = turns === 2 ? "半轉 180°" : turns < 0 ? "逆時針 90°" : "順時針 90°";
+      play.textContent = "試 " + TwistNotation.formatMove(hint.move);
+      message = "下一步 " + TwistNotation.formatMove(hint.move) + "：" + faceNames[letter] + "面" + direction +
+        "。最短仲有 " + hint.distance + " 步完成十字。";
     }
     if (note.textContent !== message) note.textContent = message;
   }

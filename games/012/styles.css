@@ -8,8 +8,8 @@
   --orange: #c35d32;
   --warm: #f0a371;
   --mono: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
-  --sans: "Instrument Sans", "Segoe UI", Arial, sans-serif;
-  --serif: "Baskervville", Georgia, "Times New Roman", serif;
+  --sans: "Segoe UI", "PingFang HK", "Microsoft JhengHei", "Noto Sans CJK TC", Arial, sans-serif;
+  --serif: Georgia, "Songti TC", "PMingLiU", "Times New Roman", serif;
   --gutter: clamp(18px, 3.1vw, 54px);
   --panel-height: clamp(435px, calc(100svh - 310px), 700px);
   font-family: var(--sans);
@@ -18,11 +18,11 @@
   -webkit-font-smoothing: antialiased;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 280px; }
+body { margin: 0; min-width: 280px; background: radial-gradient(ellipse at 85% 0,#e9ede3 0,transparent 42%),var(--paper); }
 button, input, output, select { font: inherit; }
 button { cursor: pointer; color: inherit; border: 0; background: none; }
 button, input { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-visible {
+button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-visible, summary:focus-visible {
   outline: 3px solid #d38147; outline-offset: 3px;
 }
 button:disabled { cursor: default; opacity: .46; }
@@ -88,10 +88,10 @@ h1 { font: 400 clamp(36px, 3.45vw, 54px)/1 var(--serif); letter-spacing: -.055em
   linear-gradient(var(--bracket),var(--bracket)) right bottom / 1px 5px;
   background-repeat: no-repeat; }
 .view-chip, .map-button, .map-navigation { position: absolute; background: rgb(21 31 39 / 88%); color: #e8e8dd; border: 1px solid #465058; border-radius: 5px; }
-.view-chip { top: 15px; left: 15px; min-height: 28px; gap: 8px; padding: 4px 10px; font: 10.5px var(--mono); pointer-events: none; }
+.view-chip { top: 12px; left: 12px; min-height: 32px; gap: 8px; padding: 4px 10px; font: 10.5px var(--mono); pointer-events: none; }
 .view-chip .ico { color: #e3aa7e; }
 .map-button { display: grid; place-items: center; }
-.expand-button { right: 15px; top: 15px; width: 30px; height: 30px; }
+.expand-button { right: 12px; top: 12px; width: 44px; height: 44px; }
 .map-button:hover, .map-navigation button:hover { background: #34424a; }
 .stage-hint { pointer-events: none; position: absolute; bottom: 16px; left: 16px; gap: 8px; color: #b4c0c7; font-size: 10.5px; text-shadow: 0 1px 3px #000; }
 .stage-hint b, .page-footer b { padding: 0 3px; font-weight: 400; opacity: .7; }
@@ -107,8 +107,8 @@ h1 { font: 400 clamp(36px, 3.45vw, 54px)/1 var(--serif); letter-spacing: -.055em
 .trail-key small { font: inherit; color: #c3cdcc; }
 .map-label.link-end { color: #a8e5dc; border-color: #598882; }
 .touch-hint { display: none; }
-.map-navigation { bottom: 12px; right: 14px; display: flex; overflow: hidden; }
-.map-navigation button { width: 29px; height: 28px; display: grid; place-items: center; color: #d6dcd9; }
+.map-navigation { bottom: 12px; right: 12px; display: flex; overflow: hidden; }
+.map-navigation button { width: 44px; height: 44px; display: grid; place-items: center; color: #d6dcd9; }
 .map-navigation button + button { border-left: 1px solid #3b474e; }
 .stage-toolbar { min-height: 62px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #34414a; background: #1b252c; color: #e6e9e4; }
 .playback { gap: 13px; }
@@ -133,7 +133,7 @@ h1 { font: 400 clamp(36px, 3.45vw, 54px)/1 var(--serif); letter-spacing: -.055em
 .layer[aria-pressed="true"] { color: #e7e9e3; background: #2a363d; border-color: #566268; }
 .layer[aria-pressed="true"] .ico { color: #efb98e; }
 .layer:hover { border-color: #a0a9a9; }
-.stage-panel.expanded { position: fixed; inset: 10px; z-index: 5; height: auto; box-shadow: 0 0 0 20px var(--paper); }
+.stage-panel.expanded { position: fixed; inset: 10px; z-index: 5; height: auto; max-height: none; box-shadow: 0 0 0 20px var(--paper); }
 body.map-expanded { overflow: hidden; }
 
 .profile { grid-area: profile; min-width: 0; height: var(--panel-height); display: flex; flex-direction: column; padding: 14px 20px 17px; border: 1px solid #cfd3c5; border-radius: 11px; background: var(--card); }
@@ -448,10 +448,10 @@ dialog p { font-size: 13px; line-height: 1.55; color: #505a4e; }
   .layer { padding-inline: 6px; gap: 4px; }
   .layer-controls { gap: 4px; }
   .layer .ico { width: 13px; }
-  .view-chip { left: 9px; top: 9px; }
-  .expand-button { right: 9px; top: 9px; }
+  .view-chip { left: 10px; top: 10px; }
+  .expand-button { right: 10px; top: 10px; }
   .stage-hint { bottom: 12px; left: 10px; font-size: 9px; gap: 4px; }
-  .map-navigation { right: 8px; bottom: 8px; }
+  .map-navigation { right: 10px; bottom: 10px; }
   .map-keys { bottom: 32px; left: 10px; }
   .map-key { font-size: 9px; }
   .instrument { padding: 13px 12px; }
@@ -499,4 +499,278 @@ dialog p { font-size: 13px; line-height: 1.55; color: #505a4e; }
 @media (hover: none) and (pointer: coarse) {
   .mouse-hint { display: none; }
   .touch-hint { display: inline; }
+}
+
+
+/* 港星夜航 — local station identity, a short first flight, and touch controls.
+   All artwork and type fallbacks are local. No fonts or images are fetched. */
+:root {
+  --night: #132a30;
+  --mint: #84c8b2;
+  --panel-height: clamp(435px, calc(100svh - 355px), 650px);
+}
+.masthead { background: var(--night); border-bottom-color: #34514e; color: #f9f4e7; }
+.masthead::before { content: ""; display: block; height: 3px; background: linear-gradient(90deg,#e0a16e 0 32%,#84c8b2 32% 70%,#4b7470 70%); }
+.masthead-inner { height: 72px; gap: 16px; }
+.brand { letter-spacing: .02em; gap: 12px; font-size: 22px; white-space: nowrap; }
+.brand-type { display: grid; gap: 7px; }
+.brand-type small { color: #b1c9c2; font: 8px/1 var(--mono); letter-spacing: 1.75px; }
+.brand-type small span { color: #e0a16e; margin-inline: 2px; }
+.brand-mark { width: 38px; height: 38px; border-radius: 50%; background: #233d40; border: 1px solid #557774; }
+.brand-mark::before { top: 13px; }
+.brand-mark::after { top: 9px; }
+.brand-mark i { top: 15px; }
+.masthead-tools { gap: 12px; }
+.masthead-divider { background: #48615e; height: 22px; }
+.masthead-tools button { min-height: 44px; border-radius: 6px; font-size: 13px; }
+.station-button { color: #e4f2e6; background: #29453f; border-color: #53796b; padding: 8px 14px; }
+.station-button:hover { border-color: #a5d4bc; background: #315448; }
+.help-button { color: #ecede2; padding-inline: 9px; gap: 8px; }
+.help-button:hover, .tutorial-open:hover { color: #ffd0a2; background: #263e41; }
+.help-button kbd { background: #253e42; color: #d5e4da; border-color: #58726d; }
+.tutorial-open { padding: 8px 10px; color: #d2ddd2; border: 1px solid transparent; }
+.page-heading { min-height: 103px; position: relative; gap: 20px; }
+.heading-rule { height: 44px; width: 3px; }
+.heading-title { gap: 14px; flex: none; }
+.heading-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 1.35px; color: #687367; margin-bottom: 7px; }
+.heading-eyebrow span { font: 9px var(--mono); letter-spacing: .4px; margin-left: 10px; color: #838b7d; }
+h1 { font-family: var(--sans); font-size: clamp(28px,2.6vw,39px); font-weight: 600; letter-spacing: -.035em; line-height: 1.1; }
+.hong-kong-skyline { width: clamp(100px,17vw,236px); height: 62px; flex: 0 1 236px; margin-inline: auto; overflow: visible; }
+.hong-kong-skyline .skyline-hill { fill: none; stroke: #bbc9b7; stroke-width: 1; }
+.hong-kong-skyline .skyline-city { fill: none; stroke: #6a8b79; stroke-width: 1.2; stroke-linecap: square; stroke-linejoin: round; }
+.hong-kong-skyline circle { fill: #ca8456; }
+.clock-panel { flex: none; gap: 15px; }
+.date-block { min-height: 44px; padding-left: 16px; }
+.date-block .micro { font-family: var(--sans); font-size: 10px; letter-spacing: .2px; }
+.run-status { font-size: 11px; }
+
+.tutorial-card { display: grid; grid-template-columns: 48px minmax(0,1fr) auto; gap: 16px; align-items: center; padding: 13px 17px; margin-bottom: 13px; border: 1px solid #c8d3c0; border-radius: 9px; background: #edf1e6; }
+.tutorial-orbit { width: 45px; height: 45px; position: relative; display: grid; place-items: center; color: #4d705c; }
+.tutorial-orbit::before { content: ""; position: absolute; inset: 7px 0; border: 1px solid #8ba68c; border-radius: 50%; transform: rotate(-38deg); }
+.tutorial-orbit::after { content: ""; position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #c58250; left: 34px; top: 6px; box-shadow: 0 0 0 3px #edf1e6; }
+.tutorial-orbit i { width: 31px; height: 31px; position: absolute; border-radius: 50%; border: 1px solid #b0bf9f; }
+.tutorial-orbit span { font: 12px var(--mono); }
+.tutorial-text { min-width: 0; }
+.tutorial-meta { display: flex; gap: 10px; align-items: center; color: #718269; font-size: 10px; margin-bottom: 4px; }
+#tutorial-progress { font: 10px var(--mono); color: #47715c; }
+#tutorial-title { font: 600 15px/1.4 var(--sans); letter-spacing: .1px; }
+#tutorial-copy { font-size: 12px; line-height: 1.6; color: #5c6d59; margin-top: 3px; }
+.tutorial-actions { display: flex; align-items: center; gap: 10px; }
+.tutorial-actions button { min-height: 44px; font-size: 12px; white-space: nowrap; }
+#tutorial-action { padding: 9px 15px; border-radius: 6px; background: #345547; color: #f4f6e9; font-weight: 600; }
+#tutorial-action span { margin-left: 10px; color: #b9dfbf; }
+#tutorial-action:hover { background: #254636; }
+#tutorial-skip { padding-inline: 5px; color: #687362; }
+#tutorial-skip:hover { color: #294d3a; text-decoration: underline; text-underline-offset: 4px; }
+#expedition-host:empty, #sky-mission-host:empty { display: none; }
+
+.stage-panel { box-shadow: 0 7px 20px #26372810; border-color: #304a4d; }
+.stage-toolbar { padding-block: 10px; background: #1b3036; border-top-color: #3c5557; min-height: 66px; }
+.view-chip, .map-button, .map-navigation { background: #172c32ec; border-color: #526c6b; border-radius: 7px; }
+.view-chip { max-width: calc(100% - 88px); white-space: nowrap; overflow: hidden; font-family: var(--sans); font-size: 11px; }
+#view-name { overflow: hidden; text-overflow: ellipsis; }
+.map-navigation button:hover, .map-button:hover { background: #34524f; color: #ffe4c4; }
+.map-navigation button + button { border-left-color: #49645f; }
+.stage-hint { bottom: 21px; max-width: calc(100% - 175px); line-height: 1.5; }
+.map-keys { bottom: 61px; }
+.reverse-button, .play-button { width: 44px; height: 44px; border-radius: 6px; }
+.transport { gap: 5px; }
+.playback { gap: 12px; }
+.speed-control { width: clamp(112px,13vw,200px); }
+.speed-caption label { font-size: 12px; }
+#speed { height: 25px; }
+#speed::-webkit-slider-thumb { width: 15px; height: 15px; margin-top: -6px; }
+#speed::-moz-range-thumb { width: 14px; height: 14px; }
+.layer { min-height: 44px; font-size: 12px; padding-inline: 11px; }
+.layer[aria-pressed="true"] { background: #314743; border-color: #6a8580; }
+.layer-controls { gap: 6px; }
+.profile { box-shadow: 0 4px 16px #33453206; border-color: #cbd2c1; }
+.profile-top .micro { font-family: var(--sans); font-size: 11px; letter-spacing: .7px; }
+.profile-top .cycle { margin-block: -6px; }
+.cycle button { width: 40px; height: 40px; }
+.profile h2 { line-height: 1.1; }
+.profile-local-name { color: #55715b; font: 600 12px/1.4 var(--sans); letter-spacing: 1px; margin-bottom: 3px; }
+.profile .specimen { min-height: 76px; }
+.description { line-height: 1.6; }
+.facts div { padding-block: 5px; }
+.follow-button { min-height: 44px; background: #375549; font-weight: 600; }
+.follow-button:hover { background: #254637; }
+.catalog-heading h2, .instrument h2 { letter-spacing: 0; font-size: 17px; }
+.catalog-heading > span { font: 11px var(--sans); }
+.planet-list { gap: 8px; }
+.planet-card { min-height: 67px; border-radius: 8px; }
+.planet-card[aria-pressed="true"] { border-color: #bf8658; background: #f5eada; box-shadow: inset 0 -3px #bf8658; }
+.planet-name { font-size: clamp(11px,1vw,14px); }
+.planet-local-name { display: block; font-size: 12px; line-height: 1.2; color: #38543f; font-weight: 650; letter-spacing: .2px; }
+.planet-type { gap: 3px; }
+.planet-name { font-size: 10px; font-weight: 500; color: #687463; }
+.instrument { border-color: #cfd6c6; }
+.instrument-note { font-size: 12px; line-height: 1.7; }
+.overlay-toggle, .frame-orbit, .planner-open { min-height: 40px; font-size: 12px; }
+.range-pair select, .range-tools select { min-height: 40px; }
+.apsis { padding-block: 10px; }
+.apsis-caption { font-size: 12px; }
+.range-values dt { font-size: 11px; }
+.page-footer { font: 11px/1.6 var(--sans); }
+
+/* Dialogs preserve native focus and scroll behavior. Short labels keep small
+   screens readable, while larger hit targets are shared by every input mode. */
+dialog { border-color: #b8c9b9; box-shadow: 0 18px 85px #0b23294f; overscroll-behavior: contain; }
+dialog::backdrop { background: #102930a8; }
+.dialog-head { gap: 16px; }
+.dialog-head h2 { font: 600 25px/1.35 var(--sans); letter-spacing: 0; }
+.dialog-head button { width: 44px; height: 44px; flex: none; }
+.help-rows div { font-size: 12px; line-height: 1.6; padding-block: 10px; }
+.help-rows dd { text-align: right; }
+.help-note { line-height: 1.75; }
+#controls-dialog { width: min(490px,calc(100% - 24px)); }
+.time-submit, .day-steps button { min-height: 44px; padding: 8px 12px; font-size: 13px; }
+#time-input { min-height: 44px; }
+.observatory-selects select { min-height: 44px; }
+.observatory-selects label { font-size: 12px; }
+#observatory-dialog h3 { letter-spacing: 0; }
+.day-nav button { width: 40px; height: 40px; }
+.sky-events button { min-height: 42px; padding-inline: 11px; }
+.window-nav button { min-height: 40px; padding-inline: 10px; }
+.note-save, #note-name, .note-remove { min-height: 42px; }
+.field-log summary { padding-block: 5px; line-height: 1.8; }
+.observatory-footer p { font-size: 12px; line-height: 1.65; }
+.observatory-footer .time-submit { min-height: 44px; }
+
+@media (max-width: 1180px) {
+  .hong-kong-skyline { display: none; }
+  .heading-eyebrow span { display: none; }
+  .stage-toolbar { gap: 8px; padding-inline: 12px; }
+  .speed-control { width: clamp(92px,12vw,160px); }
+  .layer { padding-inline: 8px; }
+  .layer-controls { gap: 5px; }
+  .tutorial-card { gap: 12px; }
+}
+@media (min-width: 821px) and (max-width: 1050px) {
+  .stage-toolbar { flex-wrap: wrap; min-height: 104px; }
+  .playback { flex: 1; }
+  .speed-control { flex: 1; }
+  .layer-controls { width: 100%; justify-content: flex-end; }
+  .layer { min-height: 32px; }
+  .profile { padding-inline: 14px; }
+  .profile h2 { font-size: 31px; }
+  .profile .description { font-size: 11.5px; margin-block: 10px; }
+}
+@media (max-width: 820px) {
+  :root { --panel-height: clamp(390px,55svh,565px); }
+  .tutorial-actions { flex-direction: column; gap: 0; }
+  #tutorial-skip { min-height: 32px; }
+  .profile { grid-template-columns: minmax(110px,.7fr) minmax(0,1.3fr); }
+  .specimen { min-height: 155px; }
+  .planet-card { min-height: 62px; }
+  .speed-control { width: clamp(120px,25vw,225px); }
+}
+@media (max-width: 620px) {
+  .masthead-inner { height: 66px; gap: 8px; }
+  .brand { font-size: 20px; gap: 8px; }
+  .brand-mark { width: 33px; height: 33px; }
+  .brand-type { gap: 6px; }
+  .brand-type small { font-size: 6px; letter-spacing: 1px; }
+  .masthead-tools { gap: 2px; }
+  .masthead-tools button { font-size: 12px; min-width: 40px; padding-inline: 8px; }
+  .masthead-divider { display: none; }
+  .station-button .ico { display: none; }
+  .help-button kbd { display: none; }
+  .page-heading { min-height: 89px; gap: 10px; padding-block: 15px; }
+  .heading-title { gap: 10px; }
+  .heading-rule { height: 39px; }
+  .heading-eyebrow { font-size: 9px; letter-spacing: .8px; margin-bottom: 6px; }
+  h1 { font-size: clamp(22px,5.7vw,32px); }
+  .clock-panel { gap: 8px; }
+  .run-status { display: none; }
+  .date-block { padding-left: 10px; }
+  .date-block .micro { font-size: 9px; }
+  .date-block time { font-size: 10px; }
+  #sim-hour { display: none; }
+  .tutorial-card { grid-template-columns: minmax(0,1fr) auto; padding: 11px 12px; gap: 12px; }
+  .tutorial-orbit { display: none; }
+  .tutorial-meta { font-size: 9px; gap: 8px; }
+  #tutorial-title { font-size: 14px; }
+  #tutorial-copy { font-size: 11px; line-height: 1.6; }
+  #tutorial-action { padding-inline: 11px; font-size: 11px; }
+  #tutorial-action span { display: none; }
+  #tutorial-skip { font-size: 10px; }
+  .stage-toolbar { min-height: 67px; padding: 10px; gap: 8px; }
+  .playback { gap: 9px; }
+  .layer-controls { gap: 4px; }
+  .layer { padding-inline: 8px; min-height: 44px; font-size: 11px; }
+  .layer .ico { display: none; }
+  .speed-control { width: clamp(88px,24vw,145px); }
+  .speed-caption { gap: 4px; }
+  .speed-caption label { font-size: 10px; }
+  #speed-value { font-size: 10px; }
+  .stage-hint { bottom: 24px; font-size: 9px; max-width: calc(100% - 164px); }
+  .stage-hint .ico { display: none; }
+  .map-key { font-size: 9px; }
+  .map-keys { left: 10px; bottom: 65px; max-width: calc(100% - 20px); }
+  .trail-key { flex-wrap: wrap; gap: 4px 9px; }
+  .view-chip { font-size: 10px; padding-inline: 8px; min-height: 31px; }
+  .catalog-heading { gap: 8px; }
+  .catalog-heading h2 { font-size: 16px; }
+  .catalog-heading > span { font-size: 9px; }
+  .planet-list { gap: 5px; }
+  .planet-card { padding-block: 7px; }
+  .planet-name { font-size: 9px; }
+  .planet-local-name { font-size: 12px; }
+  .planet-axis { font-size: 8px; }
+  .profile { padding: 11px 13px 14px; }
+  .profile h2 { font-size: 30px; }
+  .profile .description { font-size: 11px; margin-block: 9px; }
+  .follow-button { margin-top: 10px; }
+  .facts div, .facts dd { font-size: 10.5px; }
+  .page-footer { font-size: 9px; }
+  .instrument { padding: 14px 13px; }
+  .instrument-note { font-size: 11px; }
+  .range-values dt { font-size: 10px; }
+  .apsis-caption { font-size: 11px; }
+  .observing-grid .instrument-head span { font-size: 9px; }
+  .sky-facts dt { font-size: 10px; }
+  .sky-facts dd { font-size: 11px; }
+  .dialog-head h2 { font-size: 22px; }
+}
+@media (max-width: 390px) {
+  .masthead-tools button { padding-inline: 6px; min-width: 36px; }
+  .brand { font-size: 18px; }
+  .brand-mark { width: 30px; height: 30px; }
+  .brand-type small { font-size: 5.6px; letter-spacing: .5px; }
+  .heading-title { gap: 7px; }
+  .heading-rule { height: 34px; }
+  h1 { font-size: 22px; }
+  .date-line .ico { display: none; }
+  .date-block { padding-left: 8px; }
+  .date-block .micro { font-size: 8px; }
+  .date-block time { font-size: 9px; }
+  .stage-toolbar { flex-wrap: wrap; }
+  .playback { width: 100%; }
+  .speed-control { flex: 1; width: auto; }
+  .layer-controls { width: 100%; justify-content: flex-end; }
+  .layer { flex: 1; }
+  .tutorial-card { gap: 8px; }
+  #tutorial-title { font-size: 13px; }
+  #tutorial-action { padding-inline: 8px; }
+  .profile { grid-template-columns: 90px minmax(0,1fr); gap: 5px 8px; }
+  .specimen { min-height: 120px; }
+  .range-pair { gap: 7px; }
+  .range-values { grid-template-columns: 1fr 1.15fr 1fr; }
+  .range-values dd { font-size: 13px; letter-spacing: -.7px; }
+  .help-rows div { align-items: flex-start; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .cycle button, .day-nav button { width: 44px; height: 44px; }
+  .overlay-toggle, .frame-orbit, .planner-open, .layer, .sky-events button,
+  .range-tools select, .range-pair select, .window-nav button, .note-remove,
+  .note-save, #note-name { min-height: 44px; }
+  .sky-point { width: 32px; height: 32px; }
+  .sky-point::before { inset: 12px; }
+  .sky-point[aria-pressed="true"]::after, .sky-point:hover::after,
+  .sky-point:focus-visible::after { left: 26px; top: 7px; }
+  .sky-point.label-left::after { left: auto; right: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: 0s !important; }
 }

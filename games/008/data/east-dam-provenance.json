@@ -1,0 +1,27 @@
+{
+  "title": "萬宜地質步道 — 東壩段",
+  "datasetId": "afcd_rcd_1665568199103_4360",
+  "featureId": "oth_55",
+  "objectId": 125,
+  "provider": "香港特別行政區政府漁農自然護理署",
+  "source": "https://portal.csdi.gov.hk/server/rest/services/common/afcd_rcd_1665568199103_4360/MapServer/0/query?f=geojson&where=TRAIL_ID%3D%27oth_55%27&outFields=%2A&outSR=4326&returnGeometry=true&returnZ=true",
+  "catalogue": "https://data.gov.hk/en-data/dataset/hk-afcd-afcdlist-hikingtrailscp",
+  "capturedAt": "2026-11-26",
+  "sourceLastUpdated": null,
+  "licence": {
+    "name": "CSDI Portal Terms and Conditions of Use",
+    "url": "https://portal.csdi.gov.hk/csdi-webpage/doc/TNC",
+    "conditions": "可免費作商業及非商業下載、複製及分發；須遵守條款、清楚標明政府及 CSDI 來源，並確認政府及相關機構嘅知識產權。"
+  },
+  "attribution": "路線資料及相關知識產權：香港特別行政區政府（漁農自然護理署）；來源：空間數據共享平台（CSDI）／DATA.GOV.HK。",
+  "crs": "WGS 84 longitude, latitude (EPSG:4326), returned by CSDI MapServer outSR=4326",
+  "originalServiceCRS": "Hong Kong 1980 Grid (EPSG:2326)",
+  "vertexCount": 71,
+  "sourceShapeLengthMetres": 1401.9588256914901,
+  "sourceElevation": false,
+  "sourceGeometry": "LineString; all 71 source vertices retained, source coordinates not simplified",
+  "sourceFile": "east-dam-trail.geojson",
+  "renderData": "../js/eastdam-data.js",
+  "modelChanges": "平面路線以 WGS84 局部米制投影，1 遊戲米約等於 1 實地米；高程由 6 個原創造型錨點按路程插值，唔係來源海拔或數碼地形模型。山體、壩體、岩柱、消波塊、木棧道及洞口幾何屬示意。",
+  "bundledGeoJSONSHA256": "af19fc1b5e6b35d77ffa48f65d78fe00e3e46c9696d3cb49b582c7baf3a3139c"
+}

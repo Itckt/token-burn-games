@@ -71,7 +71,89 @@
       }
       ctx.stroke();
     }
+    if (grid.site) drawSite(ctx, grid, size);
     return sheet;
+  }
+  function regionalWaterAt(grid, x, z) {
+    if (typeof grid.waterAt === "function") return grid.waterAt(x, z);
+    // The fallback also accepts a plain regional grid, useful to offline tools.
+    // Region polygons are in world metres, not atlas pixels.
+    for (const region of grid.waterRegions || []) {
+      const p = region.polygon;
+      if (!p?.length || !Number.isFinite(region.level)) continue;
+      let inside = false;
+      for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+        if ((p[i][1] > z) !== (p[j][1] > z) &&
+          x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) inside = !inside;
+      }
+      if (inside) return region.level;
+    }
+    return -Infinity;
+  }
+  function paintRegionalWater(ctx, grid, size, bands = false) {
+    const n = grid.segments, unit = size / n, wet = new Uint8Array(n * n);
+    // Sample the rendered ground and local water at each raster-cell centre.
+    // A raised reservoir can never inundate the sea or the dry access road.
+    for (let z = 0; z < n; z++) {
+      for (let x = 0; x < n; x++) {
+        const wx = -T.HALF + (x + 0.5) * grid.step, wz = -T.HALF + (z + 0.5) * grid.step;
+        const level = regionalWaterAt(grid, wx, wz);
+        if (!Number.isFinite(level)) continue;
+        const depth = level - grid.surfaceAt(wx, wz);
+        if (!(depth > 0)) continue;
+        wet[z * n + x] = 1;
+        let color = level > 10 ? "#64a89bba" : "#5395a9ba";
+        if (bands) for (const band of W.BANDS) if (depth >= band.depth) color = band.color;
+        ctx.fillStyle = color; ctx.fillRect(x * unit, z * unit, unit, unit);
+      }
+    }
+    ctx.beginPath();
+    for (let z = 0; z < n; z++) {
+      for (let x = 0; x < n; x++) {
+        if (!wet[z * n + x]) continue;
+        const a = x * unit, b = z * unit;
+        if (!x || !wet[z * n + x - 1]) { ctx.moveTo(a, b); ctx.lineTo(a, b + unit); }
+        if (x === n - 1 || !wet[z * n + x + 1]) { ctx.moveTo(a + unit, b); ctx.lineTo(a + unit, b + unit); }
+        if (!z || !wet[(z - 1) * n + x]) { ctx.moveTo(a, b); ctx.lineTo(a + unit, b); }
+        if (z === n - 1 || !wet[(z + 1) * n + x]) { ctx.moveTo(a, b + unit); ctx.lineTo(a + unit, b + unit); }
+      }
+    }
+    ctx.strokeStyle = "#bce2d5b0"; ctx.lineWidth = 1.2; ctx.stroke();
+    // A schematic scene is not a water-capacity survey. Do not publish a
+    // misleading volume derived from its illustrative terrain.
+    return { area: 0, volume: 0, real: true, regional: true };
+  }
+  function drawSite(ctx, grid, size) {
+    const site = grid.site, route = grid.routePoints || site?.trail3D?.map(p => [p[0], p[2]]);
+    if (!site || !route?.length) return;
+    const unit = size / (2 * T.HALF), point = p => [(p[0] + T.HALF) * unit, (p[1] + T.HALF) * unit];
+    ctx.save(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(...point(route[0]));
+    for (let i = 1; i < route.length; i++) ctx.lineTo(...point(route[i]));
+    ctx.strokeStyle = "#173b38"; ctx.lineWidth = 7; ctx.stroke();
+    ctx.strokeStyle = "#ffe0a4"; ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.font = "600 18px sans-serif";
+    for (const landmark of site.landmarks || []) {
+      let position = landmark.position;
+      if (!position && site.data?.project && Number.isFinite(landmark.lat) && Number.isFinite(landmark.lon)) {
+        const p = site.data.project(landmark.lat, landmark.lon); position = [p.x, p.y, p.z];
+      }
+      if (!position || Math.abs(position[0]) > T.HALF || Math.abs(position[2]) > T.HALF) continue;
+      const [x, y] = point([position[0], position[2]]), label = landmark.label || landmark.name;
+      ctx.beginPath(); ctx.arc(x, y, 6, 0, M.TAU); ctx.fillStyle = "#ffe7b3"; ctx.fill();
+      ctx.strokeStyle = "#163d37"; ctx.lineWidth = 2; ctx.stroke();
+      if (!label) continue;
+      const width = Math.min(size - 24, Array.from(label).length * 18 + 12);
+      const tx = M.clamp(x + 12, 12, size - width - 12), ty = M.clamp(y - 17, 18, size - 18);
+      ctx.fillStyle = "#163d37e6"; ctx.fillRect(tx - 5, ty - 12, width, 25);
+      ctx.fillStyle = "#fff1d0"; ctx.fillText(label, tx, ty);
+    }
+    const sx = size - 100 * unit - 26, sy = size - 27;
+    ctx.strokeStyle = "#fff1d0"; ctx.lineWidth = 2.5; ctx.beginPath();
+    ctx.moveTo(sx, sy - 5); ctx.lineTo(sx, sy); ctx.lineTo(sx + 100 * unit, sy); ctx.lineTo(sx + 100 * unit, sy - 5); ctx.stroke();
+    ctx.fillStyle = "#fff1d0"; ctx.font = "600 17px sans-serif"; ctx.fillText("100 米 · 1:1", sx, sy - 17);
+    ctx.textAlign = "right"; ctx.fillText("北 N ↑", size - 22, 25);
+    ctx.restore();
   }
   function paintDepth(ctx, grid, level, unit, fill, stroke, includeLevel) {
     const shore = [];
@@ -94,6 +176,16 @@
   function floodMap(base, grid, level, previous) {
     const sheet = base && (previous || document.createElement("canvas"));
     const ctx = sheet?.getContext("2d");
+    if (grid.waterRegions) {
+      if (!ctx) return { sheet: null, area: 0, volume: 0, real: true, regional: true };
+      if (sheet.width !== base.width || sheet.height !== base.height) {
+        sheet.width = base.width; sheet.height = base.height;
+      }
+      ctx.drawImage(base, 0, 0);
+      const measured = paintRegionalWater(ctx, grid, base.width);
+      drawSite(ctx, grid, base.width);
+      return { sheet, ...measured };
+    }
     if (!ctx) return { sheet: null, ...H.inundation(grid, level) };
     if (sheet.width !== base.width || sheet.height !== base.height) {
       sheet.width = base.width; sheet.height = base.height;
@@ -106,6 +198,11 @@
     if (!ctx) return base;
     sheet.width = base.width; sheet.height = base.height;
     ctx.drawImage(base, 0, 0);
+    if (grid.waterRegions) {
+      paintRegionalWater(ctx, grid, base.width, true);
+      drawSite(ctx, grid, base.width);
+      return sheet;
+    }
     for (const band of W.BANDS) {
       paintDepth(ctx, grid, level - band.depth, base.width / grid.segments, band.color, "#c6ddd3", band.depth > 0);
     }
@@ -132,7 +229,7 @@
   }
   function drawCourse(ctx, frame, marks, size) {
     const toMap = (x, z) => mapPoint(frame, x, z);
-    const path = marks.route.samples;
+    const path = marks.expedition ? marks.expedition.course.gates.map(g => ({ x: g.center[0], z: g.center[2] })) : marks.route.samples;
     function pin(x, z, label) {
       const [px, py] = toMap(x, z);
       ctx.beginPath(); ctx.arc(px, py, size, 0, M.TAU);
@@ -159,6 +256,12 @@
       ctx.beginPath(); ctx.arc(x, y, size, 0, M.TAU);
       ctx.moveTo(x - size * 1.5, y); ctx.lineTo(x + size * 1.5, y);
       ctx.moveTo(x, y - size * 1.5); ctx.lineTo(x, y + size * 1.5); ctx.stroke();
+    } else if (marks.expedition) {
+      const run = marks.expedition;
+      for (let i = 0; i < run.course.gates.length; i++) {
+        const [x, , z] = run.course.gates[i].center;
+        pin(x, z, i < run.collected ? "✓" : String(i + 1));
+      }
     } else if (marks.flight) {
       const run = marks.flight, next = run.splits.length;
       for (let i = run.course.gates.length - 1; i >= next; i--) {
@@ -226,7 +329,11 @@
     fjord: { sky: ["#b8c9d4", "#e0dcce"], sun: "#e8e4d4", far: "#a4b4bc", mid: "#8097aa",
       ridge: "#647c90", side: "#8a9fae", low: "#465f77", near: "#354e60", water: "#98afbb", snow: "#e0e3dc" },
     caldera: { sky: ["#dbb298", "#f4dbac"], sun: "#fff0bf", far: "#ab9890", mid: "#ad7961",
-      ridge: "#78594e", side: "#ad8865", low: "#685b47", near: "#464b3c", water: "#80b4aa" }
+      ridge: "#78594e", side: "#ad8865", low: "#685b47", near: "#464b3c", water: "#80b4aa" },
+    harbour: { sky: ["#b8d6ca", "#f7dcaa"], sun: "#ffe9b2", far: "#9eae8f", mid: "#799a79",
+      ridge: "#516d54", side: "#b1a27b", low: "#547f5f", near: "#244e3d", water: "#71b6a4" },
+    eastdam: { sky: ["#b9d4d6", "#f4dbb0"], sun: "#ffe6ac", far: "#91a69a", mid: "#74947a",
+      ridge: "#726f53", side: "#b6a183", low: "#5c816a", near: "#244d44", water: "#6faeaa" }
   };
   // Small original atlas illustrations, drawn at display resolution for sharp preset cards.
   function poster(canvas, id) {
@@ -250,7 +357,49 @@
     const far = [];
     for (let x = -10; x <= w + 10; x += 12) far.push([x, 58 + Math.sin(x * 0.035) * 8 + rng() * 10]);
     ridge(far, palette.far);
-    if (id === "caldera") {
+    if (id === "eastdam") {
+      // Original oblique illustration: the reservoir, curved rockfill dam,
+      // lower basin, sea-facing armour and columnar coast read as one site.
+      ridge([[-5,62],[40,46],[73,59],[128,29],[162,49],[209,43],[255,65],[292,52],[341,65],[396,45],[485,66]], palette.mid);
+      polygon([[-5,74],[71,62],[161,62],[230,74],[277,84],[249,108],[118,115],[-5,112]], "#72b9b0");
+      // Quiet reservoir reflections contrast with the shorter sea ripples.
+      for (let i = 0; i < 24; i++) {
+        ctx.fillStyle = i % 3 ? "#e5ecd088" : "#497f7755";
+        ctx.fillRect(8 + rng() * 153, 76 + rng() * 24, 5 + rng() * 16, 0.75);
+      }
+      polygon([[126,118],[230,86],[290,75],[315,85],[268,103],[214,121],[173,140]], "#ded1ad");
+      polygon([[126,118],[173,140],[220,130],[276,111],[319,93],[315,85],[268,103],[214,121]], "#9a9782");
+      for (let i = 0; i < 12; i++) {
+        const x = 180 + i * 7.1, y = 134 - i * 2.4;
+        polygon([[x,y],[x+4,y-1],[x+7,y+1],[x+2,y+3]], i % 2 ? "#c1baa1" : "#777c70");
+      }
+      polygon([[235,140],[220,130],[276,111],[319,93],[370,102],[381,116],[338,140]], "#98bfad");
+      polygon([[347,140],[386,111],[410,102],[485,105],[485,140]], "#4f929d");
+      for (let i = 0; i < 12; i++) {
+        ctx.fillStyle = i % 3 ? "#d8e5d080" : "#366e8059";
+        ctx.fillRect(414 + rng() * 55, 114 + rng() * 23, 3 + rng() * 9, 0.8);
+      }
+      polygon([[294,75],[314,58],[335,47],[360,50],[381,70],[386,94],[357,101],[319,93]], "#b6a07b");
+      for (let i = 0; i < 12; i++) {
+        const x = 318 + i * 4.7, top = 59 + Math.sin(i * 0.52) * 6, bottom = 92 + i * 0.45;
+        polygon([[x,top],[x+2.6,top-2],[x+4.5,top+1],[x+4.5,bottom],[x+1.8,bottom+3],[x,bottom]], i % 3 ? "#8d8066" : "#d1b992");
+      }
+      ctx.strokeStyle = "#eee0bd"; ctx.lineWidth = 1.8; ctx.beginPath();
+      ctx.moveTo(142,118); ctx.lineTo(231,92); ctx.lineTo(288,79); ctx.lineTo(311,84); ctx.stroke();
+      ctx.strokeStyle = "#c0bfb0"; ctx.lineWidth = 5;
+      for (let i = 0; i < 15; i++) {
+        const x = 353 + i * 4.5, y = 129 - i * 1.2;
+        ctx.beginPath(); ctx.moveTo(x-3,y-4); ctx.lineTo(x+3,y+3); ctx.moveTo(x-4,y+2); ctx.lineTo(x+4,y-2); ctx.stroke();
+      }
+      polygon([[-5,112],[61,109],[116,117],[153,140],[-5,140]], palette.near);
+      polygon([[398,88],[433,68],[462,78],[485,77],[485,108],[426,105]], palette.low);
+      for (let i = 0; i < 10; i++) {
+        const x = 9 + i * 9.2, y = 114 + i * 1.8;
+        ctx.fillStyle = i % 2 ? "#527c59" : "#3d674d";
+        ctx.beginPath(); ctx.arc(x, y, 2.2 + rng() * 1.3, 0, M.TAU); ctx.fill();
+      }
+      ctx.restore(); return;
+    } else if (id === "caldera") {
       ridge([[-5,58],[46,49],[90,33],[128,28],[159,38],[206,46],[247,42],[295,32],
         [333,35],[371,22],[413,27],[453,43],[485,46]], palette.mid);
       ridge([[-5,67],[46,53],[90,40],[128,28],[113,54],[140,62],[205,69],[260,63],
@@ -288,7 +437,7 @@
         const [x,y] = line[i], next = line[i+1], prev = line[i-1];
         if (y >= prev[1] || y >= next[1]) continue;
         polygon([[x,y],next,[x+18,94],[x+6,y+26],[x+10,y+23]], palette.ridge);
-        if (y < 43) polygon([[x,y],[M.lerp(x,next[0],.41),M.lerp(y,next[1],.41)],
+        if (y < 43 && palette.snow) polygon([[x,y],[M.lerp(x,next[0],.41),M.lerp(y,next[1],.41)],
           [x+7,y+9],[x+9,y+15],[x+1,y+10],[x-6,y+15],[x-5,y+10],
           [M.lerp(x,prev[0],.43),M.lerp(y,prev[1],.43)]], palette.snow);
       }
@@ -310,7 +459,13 @@
       }
       for (let i = 0; i < 72; i++) {
         const x = rng() * 104, right = i % 3 === 0;
-        pine(right ? w-x : x, right ? 112+x*.16 : 106+x*.11, (8+rng()*31)*(1-x/155), palette.near);
+        const px = right ? w-x : x, py = right ? 112+x*.16 : 106+x*.11;
+        const scale = (8+rng()*31)*(1-x/155);
+        if (id === "harbour") {
+          ctx.fillStyle = palette.near;
+          ctx.fillRect(px - 1.2, py - scale * 0.4, 2.4, scale * 0.4);
+          ctx.beginPath(); ctx.arc(px, py - scale * 0.5, scale * 0.33, 0, M.TAU); ctx.fill();
+        } else pine(px, py, scale, palette.near);
       }
     } else {
       for (let i=0; i<28; i++) {

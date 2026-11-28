@@ -13,6 +13,7 @@
   const { mountInstruments } = dep("instruments");
   const { mountObservatory } = dep("observatory");
   const { mountPlanner } = dep("planner");
+  const { mountExpedition, mountHarbourCamera } = dep("expedition");
   const { clamp } = dep("math");
   const integer = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
   const periodText = days => days < 1000 ? days.toFixed(2) + " d" : (days / YEAR_DAYS).toFixed(2) + " yr";
@@ -24,19 +25,61 @@
     let states = systemAt(clock.days), selected = "earth", showOrbits = true, showLabels = true;
     let width = Math.max(1, stage.clientWidth), height = Math.max(1, stage.clientHeight);
     const camera = new OrbitCamera(width / height);
-    let scene = null, preview = null, expanded = false;
+    let scene = null, preview = null, expanded = false, atlasInView = true;
     let lastTime = null, lastReadout = -Infinity, frameId = null, points = [], density = 1;
+    let expedition = null, tutorialStep = 0, tutorialDismissed = false, expandedFocus = null;
+    let inertBackdrops = [];
+    try { tutorialDismissed = Boolean(win.localStorage?.getItem("orbit-atlas.tutorial.v1")); } catch { /* File storage may be unavailable. */ }
     const cards = new Map(), thumbnails = new Map(), tags = new Map();
     const say = message => { get("announcer").textContent = message; };
     const setText = (id, text) => { if (get(id).textContent !== text) get(id).textContent = text; };
     const pressed = (button, value) => button.setAttribute("aria-pressed", String(value));
     const instruments = mountInstruments(doc, seek, () => { syncPair(); cameraStatus(); readouts(); });
-    const observatory = mountObservatory(doc, win, () => ({ days: clock.days, selected }), seek);
+    const observatory = mountObservatory(doc, win, () => ({ days: clock.days, selected }), seek,
+      () => expedition?.update());
     const planner = mountPlanner(doc, win, () => ({ day: clock.days, direction: clock.direction,
       from: selected, to: instruments.destination }), (from, to, day) => seek(day, from, to));
 
     function syncPair() {
       if (camera.pair) camera.framePair(selected, instruments.destination, states);
+    }
+
+    // The tutorial observes real application state; it never advances from an
+    // unrelated click, and skipping it leaves every atlas tool available.
+    function refreshLearning() {
+      expedition?.update();
+      const card = get("tutorial-card");
+      card.hidden = tutorialDismissed;
+      if (tutorialDismissed) return;
+      if (tutorialStep < 3 && selected !== "saturn") tutorialStep = 0;
+      else if (tutorialStep === 2 && camera.following !== "saturn") tutorialStep = 1;
+      if (tutorialStep === 0 && selected === "saturn") tutorialStep = 1;
+      if (tutorialStep === 1 && selected === "saturn" && camera.following === "saturn") tutorialStep = 2;
+      if (tutorialStep === 2 && selected === "saturn" && camera.following === "saturn" && clock.paused) tutorialStep = 3;
+      const steps = [
+        ["01 / 揀一粒星", "由土星開始：撳下面嘅「土星 Saturn」，或者用鍵盤 6。", "揀土星"],
+        ["02 / 追住佢飛", "撳行星資料卡嘅 Follow，或者按 F。拖動星圖可以換角度睇光環。", "追蹤土星"],
+        ["03 / 停低慢慢睇", "按星圖下方嘅暫停掣，或者先點星圖再按 Space。暫停後仲可以轉鏡頭。", "暫停觀察"],
+        ["起飛成功！", "你已經識揀星、追蹤同暫停。打開「行星護照」蓋第一個章，或者接一單星際速遞。", "開始探索"]
+      ];
+      const [title, copy, action] = steps[tutorialStep];
+      setText("tutorial-title", title);
+      setText("tutorial-copy", scene ? copy : "3D 暫時未能開啟；可以照用九龍塘夜更、觀測站同各項數據工具。恢復畫面後再開始教學。");
+      setText("tutorial-action", action);
+      get("tutorial-action").disabled = !scene && tutorialStep < 3;
+      setText("tutorial-progress", tutorialStep === 3 ? "3 / 3 · 完成" : (tutorialStep + 1) + " / 3 · 新手起飛");
+      card.classList.toggle("tutorial-complete", tutorialStep === 3);
+      if (tutorialStep === 3 && !card.classList.contains("tutorial-saved")) {
+        try { win.localStorage?.setItem("orbit-atlas.tutorial.v1", "done"); } catch { /* Session-only is fine. */ }
+        card.classList.add("tutorial-saved");
+      }
+    }
+
+    function dismissTutorial() {
+      tutorialDismissed = true;
+      try { win.localStorage?.setItem("orbit-atlas.tutorial.v1", tutorialStep === 3 ? "done" : "skipped"); } catch { /* Keep session preference. */ }
+      refreshLearning();
+      get("tutorial-open").focus({ preventScroll: true });
     }
 
     function buildIndex() {
@@ -51,13 +94,16 @@
         thumb.className = "planet-thumb placeholder";
         thumb.style.setProperty("--tint", body.tint);
         thumb.setAttribute("aria-hidden", "true");
-        const type = doc.createElement("span"), name = doc.createElement("span"), axis = doc.createElement("span");
+        const type = doc.createElement("span"), localName = doc.createElement("span"), name = doc.createElement("span"), axis = doc.createElement("span");
         type.className = "planet-type";
+        localName.className = "planet-local-name";
+        localName.textContent = body.nameZH;
         name.className = "planet-name";
         axis.className = "planet-axis";
         name.textContent = body.name;
         axis.textContent = orbits[body.id].a.toFixed(2) + " AU";
-        type.append(name, axis);
+        type.append(localName, name, axis);
+        card.setAttribute("aria-label", body.nameZH + " " + body.name + " · 揀呢粒星（" + body.order + "）");
         card.append(thumb, type);
         card.addEventListener("click", () => select(body.id));
         card.addEventListener("dblclick", () => follow(body.id));
@@ -112,6 +158,7 @@
       if (get("sim-date").getAttribute("datetime") !== day) get("sim-date").setAttribute("datetime", day);
       setText("distance", selected === "sun" ? "At origin" : states[selected].distance.toFixed(3) + " AU");
       instruments.update(states, clock.days, clock.direction);
+      refreshLearning();
     }
     function cameraStatus() {
       const target = byId[camera.following];
@@ -133,10 +180,12 @@
       get("frame-orbit").title = framed ? "Return to overview (V)" : "Frame the selected orbit (V)";
       get("frame-orbit").disabled = !scene || selected === "sun";
       pressed(get("frame-orbit"), Boolean(framed));
+      refreshLearning();
     }
     function updateProfile(destination) {
       const body = byId[selected], isSun = selected === "sun";
       setText("profile-name", body.name);
+      setText("profile-local-name", body.nameZH);
       setText("family", body.family);
       setText("description", body.description);
       setText("distance-label", isSun ? "System position" : "Sun distance");
@@ -275,13 +324,52 @@
     function expand() {
       if (!scene) return;
       expanded = !expanded;
-      get("stage-panel").classList.toggle("expanded", expanded);
+      const panel = get("stage-panel");
+      panel.classList.toggle("expanded", expanded);
       doc.body.classList.toggle("map-expanded", expanded);
       pressed(get("expand"), expanded);
       const label = expanded ? "Exit expanded map" : "Expand map";
       get("expand").setAttribute("aria-label", label);
       get("expand").title = label;
       measure();
+      if (expanded) {
+        expandedFocus = doc.activeElement;
+        // Keep the native dialogs outside this isolation so help and the
+        // observing tools can still open above the expanded map.
+        const backdrops = doc.querySelectorAll?.(".masthead, .page-heading, #tutorial-card, #harbour-game, #expedition-host, .profile, .catalog, .instruments, .page-footer") || [];
+        inertBackdrops = Array.from(backdrops, node => ({ node, inert: node.inert }));
+        for (const { node } of inertBackdrops) node.inert = true;
+        panel.setAttribute("role", "dialog");
+        panel.setAttribute("aria-modal", "true");
+        canvas.focus({ preventScroll: true });
+      } else {
+        for (const { node, inert } of inertBackdrops) node.inert = inert;
+        inertBackdrops = [];
+        panel.removeAttribute?.("role");
+        panel.removeAttribute?.("aria-modal");
+        const restore = expandedFocus && expandedFocus !== doc.body && !expandedFocus.disabled && expandedFocus.isConnected !== false
+          ? expandedFocus : get("expand");
+        restore.focus({ preventScroll: true });
+        expandedFocus = null;
+      }
+      expedition?.update();
+    }
+
+    function containExpandedFocus(event) {
+      if (!expanded || event.key !== "Tab") return false;
+      const panel = get("stage-panel");
+      const queried = panel.querySelectorAll?.("button:not([disabled]), input:not([disabled]), canvas[tabindex]");
+      const candidates = queried ? Array.from(queried).filter(node => !node.hidden && !node.closest("[hidden]") && node.getClientRects().length)
+        : [canvas, ...["expand", "zoom-out", "home", "zoom-in", "reverse", "play", "speed", "toggle-orbits", "toggle-labels"].map(get)].filter(node => !node.disabled && !node.hidden);
+      const first = candidates[0], last = candidates[candidates.length - 1];
+      if (!first) return false;
+      const active = doc.activeElement, outside = !candidates.includes(active);
+      if (outside || (event.shiftKey ? active === first : active === last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return true;
+      }
+      return false;
     }
     function labels(view, visibleBodies) {
       points = screenBodies(visibleBodies, states, view, width, height);
@@ -329,10 +417,12 @@
       const view = camera.step(dt, states, width / height);
       const showMoon = camera.following === "earth";
       if (showMoon && !states.moon) states.moon = moonInScene(clock.days, states.earth);
-      scene.scene(states, clock.days, view, { selected, orbits: showOrbits,
-        sweeps: instruments.showSweeps, linkTarget: instruments.linkTarget, moon: showMoon && states.moon,
-        trailDays: instruments.trailDays(clock.days), destination: instruments.destination });
-      labels(view, showMoon ? earthViewBodies : bodies);
+      if (atlasInView || expanded) {
+        scene.scene(states, clock.days, view, { selected, orbits: showOrbits,
+          sweeps: instruments.showSweeps, linkTarget: instruments.linkTarget, moon: showMoon && states.moon,
+          trailDays: instruments.trailDays(clock.days), destination: instruments.destination });
+        labels(view, showMoon ? earthViewBodies : bodies);
+      }
       queueFrame();
     }
     function stopFrames() {
@@ -374,6 +464,14 @@
       dateInput.setAttribute("aria-invalid", "false");
       get("time-error").hidden = true;
     });
+    for (const modal of [dialog, timeDialog, observatory.dialog, planner.dialog]) {
+      modal.addEventListener("close", () => {
+        // A moving Moon label can disappear while a preview is open. The
+        // header opener is inert during expansion, so return to a usable map.
+        if (expanded && scene) canvas.focus({ preventScroll: true });
+        expedition?.update();
+      });
+    }
     get("time-form").addEventListener("submit", event => {
       event.preventDefault();
       const days = parseUTCMinute(dateInput.value);
@@ -398,7 +496,25 @@
     get("zoom-in").addEventListener("click", () => camera.zoomBy(1 / 1.25));
     get("zoom-out").addEventListener("click", () => camera.zoomBy(1.25));
     get("expand").addEventListener("click", expand);
+    get("atlas-browse").addEventListener("click", focusMap);
     get("retry").addEventListener("click", () => win.location.reload());
+    get("tutorial-action").addEventListener("click", () => {
+      if (tutorialStep === 0) select("saturn");
+      else if (tutorialStep === 1) follow("saturn");
+      else if (tutorialStep === 2) { if (!clock.paused) togglePlay(); else refreshLearning(); }
+      else dismissTutorial();
+    });
+    get("tutorial-skip").addEventListener("click", dismissTutorial);
+    get("tutorial-open").addEventListener("click", () => {
+      if (dialog.open) dialog.close();
+      tutorialDismissed = false;
+      tutorialStep = 0;
+      get("tutorial-card").classList.remove("tutorial-saved");
+      overview(true);
+      select("earth");
+      get("tutorial-card").scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+      get("tutorial-action").focus({ preventScroll: true });
+    });
 
     const cancelGestures = bindGestures(canvas, camera, {
       available: () => Boolean(scene), pick: (x, y) => pickBody(points, x, y), select, follow
@@ -414,7 +530,12 @@
         }
         return;
       }
+      if (containExpandedFocus(event)) return;
+      if (event.target === get("harbour-view") || event.target.closest?.("#harbour-game")) return;
       if (event.target.matches?.("input, textarea, select, [contenteditable=true]") && key !== "escape") return;
+      // Arrow keys scroll the surrounding document. Only a focused star map
+      // owns them; native form fields and all other controls keep their keys.
+      if (key.startsWith("arrow") && event.target !== canvas) return;
       if (key === "?") { event.preventDefault(); if (!event.repeat) openHelp(); return; }
       if (key === " " && event.target.closest?.("button")) return;
       if (key === "t" || key === "h" || key === "e") {
@@ -474,6 +595,7 @@
       if (doc.hidden) cancelGestures();
       else queueFrame();
     });
+    win.addEventListener("blur", () => { cancelGestures(); lastTime = null; });
     win.addEventListener("resize", () => { measure(); paintPortrait(); });
     if (win.ResizeObserver) {
       const observer = new win.ResizeObserver(entries => {
@@ -483,10 +605,23 @@
       observer.observe(stage);
       observer.observe(plate);
     }
+    if (win.IntersectionObserver) new win.IntersectionObserver(entries => {
+      atlasInView = entries[entries.length-1].isIntersecting;
+    }).observe(stage);
     buildIndex();
     prepareScene();
     preparePortraits();
     updateProfile();
+    expedition = mountExpedition(doc, win, {
+      snapshot: () => ({ selected, following: camera.following, paused: clock.paused, available: Boolean(scene), expanded, days: clock.days }),
+      skySnapshot: () => observatory.snapshot,
+      openSky: options => observatory.openAt(options),
+      focusMap,
+      followSelected: () => follow(selected),
+      pause: () => { if (!clock.paused) togglePlay(); }
+    });
+    mountHarbourCamera(doc, win);
+    refreshLearning();
   }
 
   const api = { mount, periodText };

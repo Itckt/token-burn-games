@@ -96,7 +96,7 @@
       block(m, lx+0.14, lx+0.20, ly+0.052, ly+0.14, s+0.09, s+1.81, station ? warm : lamp);
     }
     block(m, -3.44, -3.14, 1.71, 2.22, 5.65, 6.55, shutter);
-    leftWall(m, -3.13, 1.84, 2.11, 5.85, 6.37, poster(21));
+    leftWall(m, -3.13, 1.84, 2.11, 5.85, 6.37, { ...poster(21), uvRect: [0.003,0.006,0.494,0.488] });
     if (!station) {
       for (const y of [1.18, 1.38, 1.58]) m.tube([3.49, y, 0], [3.49, y, -L], 0.055, shadowSteel, 7);
       block(m, 3.40, 3.54, 2.05, 2.35, 8.1, 8.9, dark);
@@ -240,6 +240,8 @@
       block(m, 4.76, 5.24, 3.07, 3.17, s + 0.88, s + 1.40, enamel);
     }
     rightWall(m, 7.187, 2.03, 3.91, 7.40, 13.80, poster(8 + stationIndex));
+    rightWall(m, 7.183, 1.46, 1.84, 9.84, 11.36,
+      { ...poster(21), uvRect: [0.003,0.506,0.494,0.488] });
     block(m, 7.11, 7.20, 1.77, 3.45, 2.25, 4.86, shadowSteel);
     rightWall(m, 7.097, 1.84, 3.38, 2.32, 4.79, poster(index % 2 ? 19 : 18));
     for (const s of [5.67, 11.9]) {

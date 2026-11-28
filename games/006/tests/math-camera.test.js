@@ -84,3 +84,15 @@ test('switching windows near the rear bearing takes the short way around and set
   assert.equal(c.yaw,c.goalYaw); assert.equal(c.preset,'left');
   assert.ok(c.yaw < -1.3 && c.yaw > -Math.PI/2);
 });
+
+test('a small drag during a preset transition takes over the visible bearing without spinning around', () => {
+  const c = C.createCamera();
+  C.setView(c,'platform'); C.advance(c,5);
+  C.setView(c,'left'); C.advance(c,1/60);
+  const yaw = c.yaw, pitch = c.pitch;
+  assert.ok(yaw > 2.28 && c.goalYaw < 0, 'the preset is taking the short route across the rear bearing');
+  C.pan(c,0.01,0.005); C.advance(c,1/60);
+  assert.ok(c.yaw > yaw && c.yaw < yaw+0.01, 'a tiny right drag must not cause a large left turn');
+  assert.ok(c.pitch > pitch && c.pitch < pitch+0.005);
+  C.advance(c,5); near(c.yaw,yaw+0.01); near(c.pitch,pitch+0.005);
+});

@@ -1,0 +1,157 @@
+{
+  "egl": "1.5",
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "version": "OpenGL ES 2.0 Mesa 25.0.7-2+deb13u1",
+  "shaders": {
+    "vertex": {
+      "compiled": true,
+      "log": ""
+    },
+    "fragment": {
+      "compiled": true,
+      "log": ""
+    }
+  },
+  "frames": [
+    {
+      "name": "overview-november",
+      "draws": 23,
+      "file": "overview-november.png",
+      "errors": 0
+    },
+    {
+      "name": "hkbu-wys-november",
+      "draws": 24,
+      "file": "hkbu-wys-november.png",
+      "errors": 0
+    },
+    {
+      "name": "kowloon-tsai-ground-november",
+      "draws": 24,
+      "file": "kowloon-tsai-ground-november.png",
+      "errors": 0
+    },
+    {
+      "name": "festival-walk-november",
+      "draws": 24,
+      "file": "festival-walk-november.png",
+      "errors": 0
+    },
+    {
+      "name": "overview-june",
+      "draws": 23,
+      "file": "overview-june.png",
+      "errors": 0
+    },
+    {
+      "name": "hkbu-wys-june",
+      "draws": 24,
+      "file": "hkbu-wys-june.png",
+      "errors": 0
+    },
+    {
+      "name": "kowloon-tsai-ground-june",
+      "draws": 24,
+      "file": "kowloon-tsai-ground-june.png",
+      "errors": 0
+    },
+    {
+      "name": "festival-walk-june",
+      "draws": 24,
+      "file": "festival-walk-june.png",
+      "errors": 0
+    },
+    {
+      "name": "overview-january-dawn",
+      "draws": 23,
+      "file": "overview-january-dawn.png",
+      "errors": 0
+    },
+    {
+      "name": "hkbu-wys-january",
+      "draws": 24,
+      "file": "hkbu-wys-january.png",
+      "errors": 0
+    },
+    {
+      "name": "kowloon-tsai-ground-january",
+      "draws": 24,
+      "file": "kowloon-tsai-ground-january.png",
+      "errors": 0
+    },
+    {
+      "name": "festival-walk-january",
+      "draws": 24,
+      "file": "festival-walk-january.png",
+      "errors": 0
+    },
+    {
+      "name": "overview-noon",
+      "draws": 23,
+      "file": "overview-noon.png",
+      "errors": 0
+    },
+    {
+      "name": "overview-midnight",
+      "draws": 23,
+      "file": "overview-midnight.png",
+      "errors": 0
+    },
+    {
+      "name": "walk-0",
+      "draws": 23,
+      "file": "walk-0.png",
+      "errors": 0
+    },
+    {
+      "name": "walk-25",
+      "draws": 23,
+      "file": "walk-25.png",
+      "errors": 0
+    },
+    {
+      "name": "walk-50",
+      "draws": 23,
+      "file": "walk-50.png",
+      "errors": 0
+    },
+    {
+      "name": "walk-75",
+      "draws": 23,
+      "file": "walk-75.png",
+      "errors": 0
+    },
+    {
+      "name": "walk-100",
+      "draws": 23,
+      "file": "walk-100.png",
+      "errors": 0
+    },
+    {
+      "name": "walk-50-june",
+      "draws": 23,
+      "file": "walk-50-june.png",
+      "errors": 0
+    },
+    {
+      "name": "walk-100-june",
+      "draws": 23,
+      "file": "walk-100-june.png",
+      "errors": 0
+    },
+    {
+      "name": "walk-50-january",
+      "draws": 23,
+      "file": "walk-50-january.png",
+      "errors": 0
+    },
+    {
+      "name": "walk-100-january",
+      "draws": 23,
+      "file": "walk-100-january.png",
+      "errors": 0
+    }
+  ],
+  "linked": true,
+  "link_log": ""
+}

@@ -1,17 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-HK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#19332d">
+  <meta name="theme-color" content="#163e36">
   <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Loop Foundry — Marble workshop</title>
+  <title>彈珠街坊 — Loop Foundry</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="district.css">
+  <link rel="stylesheet" href="post.css">
+  <link rel="stylesheet" href="collection.css">
   <script defer src="js/math.js"></script>
   <script defer src="js/track.js"></script>
   <script defer src="js/blueprint.js"></script>
+  <script defer src="js/district-data.js"></script>
+  <script defer src="js/district.js"></script>
+  <script defer src="js/post.js"></script>
+  <script defer src="js/collection.js"></script>
+  <script defer src="js/street.js"></script>
+  <script defer src="js/atmosphere.js"></script>
   <script defer src="js/mesh.js"></script>
+  <script defer src="js/district-mesh.js"></script>
   <script defer src="js/replay.js"></script>
   <script defer src="js/trials.js"></script>
   <script defer src="js/heat.js"></script>
@@ -24,29 +34,35 @@
   <script defer src="js/replay-panel.js"></script>
   <script defer src="js/build-panel.js"></script>
   <script defer src="js/scene-input.js"></script>
+  <script defer src="js/street-panel.js"></script>
+  <script defer src="js/district-panel.js"></script>
+  <script defer src="js/post-panel.js"></script>
+  <script defer src="js/collection-panel.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="identity">
       <span class="brand-mark"><canvas data-icon="brand" aria-hidden="true"></canvas></span>
-      <span class="wordmark">Loop Foundry</span>
-      <span class="app-type">Marble workshop</span>
+      <span class="wordmark">彈珠街坊<span class="wordmark-en">LOOP FOUNDRY</span></span>
+      <span class="app-type">香港彈珠工房 · 自己砌，自己送</span>
     </div>
     <nav class="top-actions" aria-label="Workshop">
-      <button class="help-button" id="help-open" aria-label="Workshop controls" title="Workshop controls (?)"><i data-icon="keyboard"></i><span>Controls</span></button>
+      <button id="district-open" class="district-open" aria-controls="district-panel" aria-pressed="false">實景深水埗 <span aria-hidden="true">↗</span></button>
+      <button id="street-open" class="street-open" aria-controls="play-panel">街坊挑戰 <span aria-hidden="true">↗</span></button>
+      <button class="help-button" id="help-open" aria-label="操作說明" title="操作說明 (?)"><i data-icon="keyboard"></i><span>點樣玩</span></button>
       <div class="menu-anchor">
         <button class="layouts-button" id="layouts-toggle" aria-expanded="false" aria-controls="layouts-menu">
-          <i data-icon="folder"></i>Layouts<i class="tiny-icon" data-icon="down"></i>
+          <i data-icon="folder"></i>路線<i class="tiny-icon" data-icon="down"></i>
         </button>
         <div class="popover layout-menu" id="layouts-menu" hidden>
-          <div class="menu-caption">Open a layout</div>
+          <div class="menu-caption">打開路線 / Layouts</div>
           <button data-layout="switchback"><i data-icon="loop"></i>Kowloon Switchback</button>
           <button data-layout="hairpin"><i data-icon="bend"></i>Golden Hairpin</button>
           <button data-layout="relay"><i data-icon="drive"></i>Lion Rock Relay</button>
           <button data-layout="podium"><i data-icon="jump"></i>Podium Post</button>
-          <button data-layout="empty" class="menu-split"><i data-icon="plus"></i>New blank track</button>
-          <button id="blueprint-open" aria-haspopup="dialog"><i data-icon="blueprint"></i>Track blueprints…</button>
+          <button data-layout="empty" class="menu-split"><i data-icon="plus"></i>新建空白路線</button>
+          <button id="blueprint-open" aria-haspopup="dialog"><i data-icon="blueprint"></i>路線藍圖 / Blueprints…</button>
         </div>
       </div>
     </nav>
@@ -55,8 +71,11 @@
   <main class="workshop">
     <section class="stage" id="stage" aria-label="3D track editor">
       <canvas id="scene" tabindex="0" aria-label="3D marble run. Click a piece to select it. Drag or use the arrow keys to orbit. Scroll or pinch to zoom."></canvas>
+      <div id="district-overlay" class="district-overlay" aria-hidden="true" hidden></div>
+      <div id="post-pin" class="post-pin" aria-hidden="true" hidden></div>
+      <div id="district-credit" class="district-credit" hidden></div>
       <div class="scene-heading">
-        <div class="eyebrow"><span></span>Track editor</div>
+        <div class="eyebrow"><span></span><b id="stage-place">香港 · 彈珠工房</b></div>
         <h1 id="track-name">Kowloon Switchback</h1>
         <div class="track-meta">
           <span><i data-icon="pieces"></i><span id="piece-count">8 pieces</span></span>
@@ -68,6 +87,12 @@
           <span id="follow-speed">0.0 m/s</span><span id="follow-height"></span>
         </div>
       </div>
+      <div class="stage-mission" aria-label="目前玩法">
+        <strong id="stage-mode">自由工房 · 隨你砌</strong>
+        <span id="stage-goal">調校力度，送粒珠過終點</span>
+        <span id="stage-clock"></span>
+      </div>
+      <button id="quick-follow" class="quick-follow" title="跟隨彈珠 (V)"><i data-icon="marble"></i>跟隨</button>
       <div class="history-tools tool-group">
         <button class="icon-button" id="undo" title="Undo (Ctrl/Cmd + Z)" aria-label="Undo edit" disabled><i data-icon="undo"></i></button>
         <button class="icon-button" id="redo" title="Redo (Ctrl/Cmd + Shift + Z)" aria-label="Redo edit" disabled><i data-icon="redo"></i></button>
@@ -94,7 +119,7 @@
         <button class="icon-button fit-button" id="fit" title="Fit track (F)" aria-label="Fit track in view"><i data-icon="fit"></i></button>
       </div>
       <div class="transport" id="live-transport" role="group" aria-label="Simulation controls">
-        <button class="drop-button" id="drop"><i data-icon="drop"></i>Drop marble<kbd>Space</kbd></button>
+        <button class="drop-button" id="drop"><i data-icon="drop"></i>出閘<kbd>Space</kbd></button>
         <span class="transport-rule"></span>
         <button class="icon-button" id="pause" aria-label="Pause simulation" aria-pressed="false" title="Pause simulation (P)"><i data-icon="pause"></i></button>
         <button class="icon-button" id="clear" aria-label="Clear marbles and scores" title="Clear marbles and scores (C)"><i data-icon="reset"></i></button>
@@ -107,7 +132,50 @@
           <button class="back-live" id="replay-exit" title="Return to live simulation (R or Escape)">Back to live</button>
         </div>
       </div>
+      <section id="run-feedback" class="run-feedback" aria-label="今次結果" role="status" aria-live="polite" hidden>
+        <button id="feedback-close" class="feedback-close" aria-label="收起結果">×</button>
+        <strong id="feedback-title"></strong><p id="feedback-detail"></p>
+        <div class="feedback-actions"><button id="feedback-retry">再試一次</button><button id="feedback-replay">睇重播</button><button id="feedback-next" hidden>下一站 →</button></div>
+      </section>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <section id="post-hud" class="post-hud" aria-label="集印郵袋" hidden>
+        <div class="post-head">
+          <strong>集印郵袋 <small>STAMP RUN</small></strong>
+          <div id="post-marks" class="post-marks" aria-label="今程印站"></div>
+          <span id="post-score"></span>
+        </div>
+        <div class="post-main">
+          <div class="post-destination"><small id="post-en"></small><h2 id="post-title" aria-live="polite"></h2></div>
+          <output id="post-distance" aria-live="off"></output>
+          <button type="button" id="post-action" aria-describedby="post-hint"><span id="post-verb">開始集印</span><kbd>J</kbd></button>
+        </div>
+        <div id="post-meter" class="post-meter" aria-hidden="true" hidden><i class="post-window"></i><i class="post-center"></i><b id="post-needle"></b></div>
+        <p id="post-hint"></p>
+        <p id="post-call" role="status" aria-live="polite"></p>
+        <button type="button" id="post-next" hidden></button>
+      </section>
+      <section id="collection-hud" class="collection-hud" aria-label="夜更收件控制台" hidden>
+        <div class="collection-header">
+          <strong>夜更收件 <small>LAST COLLECTION</small></strong>
+          <button type="button" id="collection-boost" title="直路加力，每班兩次 (X)" hidden><span id="collection-boost-label">加力 ×2</span> <kbd>X</kbd></button>
+          <span id="collection-count"></span><output id="collection-clock" aria-live="off"></output>
+        </div>
+        <div class="collection-main">
+          <div><small id="collection-en"></small><h2 id="collection-title" aria-live="polite"></h2></div>
+          <button type="button" id="collection-action" aria-describedby="collection-hint"><span id="collection-verb">開出夜班</span><kbd>B</kbd></button>
+        </div>
+        <div id="collection-instrument" hidden>
+          <div class="collection-reading"><span id="collection-signal"></span><output id="collection-distance"></output></div>
+          <div class="collection-gauge" aria-hidden="true"><i id="collection-zone"></i><b id="collection-needle"></b></div>
+        </div>
+        <p id="collection-hint"></p>
+        <p id="collection-call" role="status"></p>
+        <div id="collection-choices" class="collection-choices" role="group" aria-label="收件班次">
+          <button type="button" data-service="local" aria-pressed="true">街坊班</button>
+          <button type="button" data-service="express" aria-pressed="false">限時特快</button>
+          <button type="button" id="collection-replay" hidden>睇重播</button>
+        </div>
+      </section>
       <div id="gl-error" class="gl-error" role="alert" hidden>
         <i data-icon="cube"></i><h2 id="error-title">WebGL is unavailable</h2>
         <p id="error-detail">Enable hardware acceleration in your browser settings, then reload this file to open the 3D workshop.</p>
@@ -117,24 +185,62 @@
     </section>
 
     <aside class="bench" aria-label="Track building tools">
+      <section id="first-run" class="first-run post-ticket" aria-labelledby="guide-title">
+        <canvas id="post-map" width="600" height="246" aria-hidden="true"></canvas>
+        <button id="guide-dismiss" class="guide-dismiss" aria-label="收起新手介紹">×</button>
+        <div class="guide-kicker" id="guide-kicker">SHAM SHUI PO · LAST COLLECTION</div>
+        <h2 id="guide-title">深水埗夜更收件</h2>
+        <p id="guide-description">由福華街開到北河街街市。睇燈煞車，沿途收齊郵袋。</p>
+        <button type="button" id="collection-feature">接夜更 <b aria-hidden="true">→</b></button>
+        <div class="guide-actions"><button id="post-feature">打開集印郵路</button><button id="guide-action">開始新手配送</button></div>
+        <small id="post-map-credit">街網及樓宇 © 地政總署 CSDI · 鳴謝 (c) OpenStreetMap contributors</small>
+      </section>
+      <section id="collection-manifest" class="collection-manifest" aria-label="夜更收件清單" hidden>
+        <header><div><small>SHAM SHUI PO · KOWLOON</small><h2>收件清單</h2></div><button type="button" id="collection-leave">返回工房</button></header>
+        <div class="manifest-summary"><span id="collection-service-name"></span><strong id="collection-length"></strong></div>
+        <ol id="collection-stops" aria-label="沿線四站"></ol>
+        <p id="collection-record"></p>
+        <button type="button" id="collection-to-post">轉玩四站集印 →</button>
+      </section>
+      <section id="district-panel" class="district-panel" aria-label="深水埗實景與日照" hidden></section>
+      <section class="marble-setup">
+        <div class="setup-heading"><div class="section-heading"><i data-icon="marble"></i><h2>出閘準備</h2></div><button id="sound-toggle" class="sound-toggle" aria-pressed="false">聲效：關</button></div>
+        <div class="field-label"><span id="color-label">彈珠款式</span><output id="color-name">Persimmon</output></div>
+        <div class="swatches" id="swatches" role="group" aria-labelledby="color-label"></div>
+        <label class="field-label speed-label" for="speed"><span>出閘速度</span><output id="speed-label" for="speed"><span id="speed-value">10</span> <small id="speed-unit">m/s</small></output></label>
+        <input id="speed" type="range" min="0" max="16" step="0.1" value="10" aria-label="出閘速度，每秒米數">
+        <div class="range-ends" aria-hidden="true"><span id="speed-min-label">0 m/s</span><span id="speed-max-label">16 m/s</span></div>
+        <div class="speed-adjust" role="group" aria-label="微調出閘速度"><button data-speed-delta="-0.5">−0.5</button><button data-speed-delta="-0.1">−0.1</button><span>微調</span><button data-speed-delta="0.1">+0.1</button><button data-speed-delta="0.5">+0.5</button></div>
+        <div class="playback" role="group" aria-label="Simulation playback">
+          <span class="playback-label">播放速度</span>
+          <div class="rate-options" role="group" aria-label="Playback speed">
+            <button data-rate="0.25" aria-label="Quarter speed" aria-pressed="false">¼×</button>
+            <button data-rate="0.5" aria-label="Half speed" aria-pressed="false">½×</button>
+            <button data-rate="1" aria-label="Normal speed" aria-pressed="true">1×</button>
+          </div>
+          <button id="step-frame" title="Advance 1/60 s while paused (.)" disabled><i data-icon="step"></i>Step</button>
+        </div>
+      </section>
       <div class="bench-tabs" role="tablist" aria-label="Workshop tools">
-        <button role="tab" id="build-tab" aria-controls="build-panel" aria-selected="true">Build</button>
-        <button role="tab" id="trials-tab" aria-controls="trials-panel" aria-selected="false" tabindex="-1">Time trials</button>
+        <button role="tab" id="build-tab" aria-controls="build-panel" aria-selected="true">砌路</button>
+        <button role="tab" id="trials-tab" aria-controls="trials-panel" aria-selected="false" tabindex="-1">計時</button>
+        <button role="tab" id="play-tab" aria-controls="play-panel" aria-selected="false" tabindex="-1">街坊挑戰</button>
       </div>
       <section class="library" id="build-panel" role="tabpanel" aria-labelledby="build-tab">
+        <p id="build-mode-note" class="build-tips">按零件加路軌；點場景揀插入位置。改路軌會重開今次運行，Undo 可以還原路線。</p>
         <div class="course-inspector">
-          <div class="profile-heading"><h2>Course profile</h2><span id="profile-peak"></span></div>
+          <div class="profile-heading"><h2>路線起伏</h2><span id="profile-peak"></span></div>
           <div class="profile-plot">
             <canvas id="course-profile" width="600" height="104" aria-hidden="true" title="Select a section by distance"></canvas>
             <div class="profile-scale" aria-hidden="true"><span>0 m</span><span id="profile-length"></span></div>
           </div>
           <div class="gate-height">
-            <label for="release-height">Gate height</label>
+            <label for="release-height">出閘高度</label>
             <span class="height-value"><input id="release-height" type="number" inputmode="decimal" min="0.9" max="12" step="any" value="7.1" aria-label="Release gate height in metres" aria-describedby="height-error"><span aria-hidden="true">m</span></span>
-            <button id="apply-height" aria-label="Apply gate height" disabled>Apply</button>
+            <button id="apply-height" aria-label="Apply gate height" disabled>套用</button>
           </div>
           <p id="height-error" class="height-error" role="status"></p>
-          <div class="build-position"><label for="piece-position">Build at</label>
+          <div class="build-position"><label for="piece-position">插入位置</label>
             <select id="piece-position" aria-describedby="build-hint"><option value="-1">Finish · append here</option></select>
           </div>
           <div class="piece-actions" id="piece-actions" hidden>
@@ -143,10 +249,25 @@
             <button id="move-later" title="Move selected piece later">Later →</button>
           </div>
         </div>
-        <div class="section-heading"><i data-icon="library"></i><h2>Piece library</h2></div>
+        <div class="section-heading"><i data-icon="library"></i><h2>路軌零件</h2></div>
         <p class="section-note" id="build-hint">Choose a card to extend the track.</p>
+        <button id="ramp-uphill" class="ramp-direction" aria-pressed="false" title="切換普通斜坡同強制上斜；Shift-click 亦可上斜">斜坡：自動 ↓</button>
         <div class="piece-grid" id="piece-grid"></div>
         <button class="remove-button" id="remove"><i data-icon="remove"></i><span id="remove-label">Remove last piece</span><kbd>⌫</kbd></button>
+      </section>
+      <section id="play-panel" class="street-panel" role="tabpanel" aria-labelledby="play-tab" hidden>
+        <div class="street-heading"><div><span class="section-kicker">NEIGHBOURHOOD RUNS</span><h2>今日送去邊？</h2></div><span class="stamp-count" id="street-stamps">0 / 12</span></div>
+        <div class="street-modes" role="group" aria-label="挑戰玩法"><button data-street-mode="delivery" aria-pressed="true">街坊速遞</button><button data-street-mode="precision" aria-pressed="false">準點送餐</button></div>
+        <p class="street-intro" id="street-intro">送妥一單攞一章，再挑戰準時同慳力。</p>
+        <div id="street-routes" class="street-routes" role="group" aria-label="揀一條配送路線"></div>
+        <section id="street-contract" class="street-contract" aria-labelledby="contract-title" hidden>
+          <span id="contract-area" class="section-kicker"></span><h3 id="contract-title"></h3>
+          <p id="contract-story"></p><p id="contract-goal" class="contract-goal"></p><p id="contract-tip" class="contract-tip"></p>
+          <p id="precision-best" class="precision-best"></p>
+          <button id="contract-launch" class="paper-button primary">出閘送貨</button>
+        </section>
+        <button id="street-free" class="street-free" hidden>← 返回自由工房同原本路線</button>
+        <p class="street-footnote">挑戰每次送一粒珠。改路軌會返回自由工房；已攞印章會保留。</p>
       </section>
       <section class="timing-panel" id="trials-panel" role="tabpanel" aria-labelledby="trials-tab" hidden>
         <div class="section-heading"><i data-icon="timer"></i><h2>Timing board</h2></div>
@@ -181,23 +302,8 @@
           <button id="start-heat" class="paper-button primary" aria-describedby="heat-hint"><i data-icon="heat"></i><span id="heat-action">Start heat</span><kbd>H</kbd></button>
         </section>
       </section>
-      <section class="marble-setup">
-        <div class="section-heading"><i data-icon="marble"></i><h2>Marble setup</h2></div>
-        <div class="field-label"><span id="color-label">Finish</span><output id="color-name">Persimmon</output></div>
-        <div class="swatches" id="swatches" role="group" aria-labelledby="color-label"></div>
-        <label class="field-label speed-label" for="speed"><span>Launch speed</span><output id="speed-label" for="speed"><span id="speed-value">10</span> <small>m/s</small></output></label>
-        <input id="speed" type="range" min="0" max="16" step="0.5" value="10" aria-label="Launch speed in metres per second">
-        <div class="range-ends" aria-hidden="true"><span>0 m/s</span><span>16 m/s</span></div>
-        <div class="playback" role="group" aria-label="Simulation playback">
-          <span class="playback-label">Playback</span>
-          <div class="rate-options" role="group" aria-label="Playback speed">
-            <button data-rate="0.25" aria-label="Quarter speed" aria-pressed="false">¼×</button>
-            <button data-rate="0.5" aria-label="Half speed" aria-pressed="false">½×</button>
-            <button data-rate="1" aria-label="Normal speed" aria-pressed="true">1×</button>
-          </div>
-          <button id="step-frame" title="Advance 1/60 s while paused (.)" disabled><i data-icon="step"></i>Step</button>
-        </div>
-      </section>
+
+      <div class="bench-footer"><button id="tutorial-open">再睇新手教學</button><button id="restore-layout" hidden>還原挑戰前路線</button><p id="save-status"></p></div>
     </aside>
   </main>
   <footer class="statusbar">
@@ -208,8 +314,11 @@
     <span class="gravity"><i data-icon="gravity"></i>9.81 m/s²</span>
   </footer>
   <dialog id="help" aria-labelledby="help-title">
-    <div class="dialog-head"><h2 id="help-title">Workshop controls</h2><button id="help-close" class="icon-button" aria-label="Close controls"><i data-icon="close"></i></button></div>
+    <div class="dialog-head"><h2 id="help-title">街坊操作手冊</h2><button id="help-close" class="icon-button" aria-label="Close controls"><i data-icon="close"></i></button></div>
     <div class="help-content">
+      <section class="help-first"><h3>深水埗夜更收件 · Last Collection</h3><p>按「接夜更」，揀班次，再按 B 或「開出夜班」。彈珠會自動前進。白針預計慢車位，入站區時按 B 或點「煞車」一次。慢駛入站區 0.45 秒會自動收袋、加速去下一站。太早煞車可以再按 B 提速。</p><p>每班有兩次加力。喺直路按 X 或點「加力」，磁力帶會推快粒珠 2.2 秒。車速越高就要越早煞車，一煞車就會結束加力。街坊班四站收三件再到終點。特快班站區收窄一半，要喺 38 秒內收齊四件。P 暫停，½× 放慢練習，C 返回班次起點。</p></section>
+      <section class="help-first"><h3>深水埗集印</h3><p>揀「實景深水埗」，按 J 開始。每到一個印站，等白針入綠格，按 J 或點「蓋印」。每站一次，綠格得 60 分，中央金格得 100 分。四站攞到三印再到終點就送達。福華線嘅綠格較窄。P 暫停，½× 可以放慢練習。</p></section>
+      <section class="help-first"><h3>第一次玩</h3><p>按「街坊挑戰」或者主畫面嘅新手教學，由深水埗第一單開始。調出閘速度，按「出閘」。成功送到會解鎖下一站；「準點送餐」就要盡量貼近指定時間，早到同遲到都計誤差。</p><p>滑鼠拖動轉鏡頭，手機可雙指縮放。跟隨按鈕／V 拉近粒珠，F 返回全景；P 暫停，右邊 ½× 睇慢鏡。跌出路軌會有建議，可以即刻再試或睇重播。</p><p>自砌路線同印章會盡量保存喺同一瀏覽器。開唔到本機儲存時仍然玩到；用「路線 → 藍圖」複製代碼可另外留底。改軌道會離開挑戰；返回自由工房會還原之前保留嘅自砌路線。</p></section>
       <h3>Marbles</h3>
       <div><span>Drop a marble</span><kbd>Space</kbd></div>
       <div><span>Pause or resume</span><kbd>P</kbd></div>

@@ -1,0 +1,77 @@
+/* Berth Pilot shares the arena canvas and modal, but owns its instruments. */
+#game:not(.piloting) .pilot-only,
+.piloting .scoreboard,
+.piloting .field > :not(#arena,.field-shade,.map-credit,.pilot-only),
+.piloting .dashboard > :not(.pilot-console) { display: none }
+#game.piloting { grid-template-rows: 68px minmax(0,1fr) 86px }
+.piloting #arena { cursor: default }
+.piloting .dashboard { display: flex; border-color: #75978d }
+.piloting .dashboard::before { background: #efaa65 }
+.piloting:not([data-pilot-screen="helm"]) :is(.pilot-instruments,.pilot-prompt) { visibility: hidden }
+
+.welcome-row > :is(.pilot-ticket,.post-ticket) { flex: 1 1 0; min-width: 0 }
+.pilot-ticket { display: flex; align-items: center; justify-content: space-between; gap: 8px; align-self: stretch; padding: 6px 10px 6px 13px; text-align: left; border: 1px solid #91bfba; border-left: 4px solid #ed975a; border-radius: 3px; color: #eff4df; background: linear-gradient(105deg,#24464e,#255d65) }
+.pilot-ticket:hover { background: #30626a; border-color: #f3d8a2 }
+.pilot-ticket > span { flex-shrink: 0 }
+.pilot-ticket small,.pilot-ticket strong,.pilot-ticket span span { display: block }
+.pilot-ticket small { color: #bce2d3; font: 750 9px/1.2 var(--mono); letter-spacing: 1.4px }
+.pilot-ticket strong { color: #fff1cd; font: 800 20px/1.4 var(--ui); letter-spacing: 2px }
+.pilot-ticket span span { color: #c3dcd3; font: 600 10px/1.3 var(--ui) }
+#pilot-ticket-art { width: 39%; max-width: 110px; height: auto; border-radius: 2px }
+
+.pilot-score { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 28px; align-items: center; text-align: center }
+.pilot-score small,.pilot-console small,.pilot-order small { display: block; font: 700 9px/1.5 var(--mono); letter-spacing: 1px; color: #aed3ca }
+.pilot-score b,.pilot-readout b { display: block; color: #fbebc6; font: 750 26px/1.1 var(--display); font-variant-numeric: tabular-nums }
+#pilot-clock.urgent { color: #ffb491 }
+.pilot-instruments { position: absolute; inset: 16px clamp(12px,2.4vw,40px) auto; z-index: 3; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; pointer-events: none }
+.pilot-order,.pilot-chart-frame,.pilot-prompt { border: 1px solid #92b5a9; border-radius: 3px; background: #18363cf2; color: #f3efdc; box-shadow: 0 3px 12px #0b22284d }
+.pilot-order { min-width: 145px; padding: 10px 14px; border-left: 4px solid #ed975a }
+.pilot-order h2 { color: #ffe3a4; margin: 2px 0 6px; font: 750 clamp(23px,3vw,36px)/1 var(--mono) }
+.pilot-leg-data { display: grid; gap: 2px; font: 600 11px/1.4 var(--ui); color: #c6ddd1 }
+#pilot-range { font: bold 17px/1.3 var(--mono); color: #f2f1db }
+.pilot-chart-frame { padding: 3px; width: clamp(135px,18vw,245px) }
+#pilot-chart { display: block; width: 100%; height: auto }
+.pilot-prompt { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; gap: 12px; align-items: center; max-width: 95%; width: max-content; padding: 9px 17px 10px 10px; pointer-events: none }
+.pilot-pointer { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #839e90; border-radius: 50%; background: #122c33; flex-shrink: 0 }
+#pilot-pointer { display: block; width: 15px; height: 23px; background: #ffca76; clip-path: polygon(50% 0,100% 90%,50% 69%,0 90%) }
+#pilot-action,#pilot-detail { display: block }
+#pilot-action { color: #ffdf9c; font: 750 15px/1.4 var(--ui) }
+#pilot-detail { font: 550 11px/1.45 var(--ui); color: #c7dace }
+.pilot-hold { height: 4px; background: #52665e; margin-top: 4px }
+#pilot-fill { display: block; height: 100%; transform-origin: left; background: #8ef2c7 }
+.pilot-console { display: flex; gap: 14px; align-items: center; justify-content: space-between; width: 100% }
+.pilot-readout { flex-shrink: 0; min-width: 65px }
+.pilot-controls,.pilot-watches { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center }
+.pilot-controls button,.pilot-watches button { color: #e0ece0; background: #253d40; border: 1px solid #627f77; border-radius: 3px; padding: 8px 10px; font: 650 12px/1.2 var(--ui) }
+.pilot-controls button[aria-pressed="true"],.pilot-watches button[aria-pressed="true"] { border-color: #f5cd8c; color: #172e32; background: #e8c592 }
+#pilot-brake { border-color: #c5a274 }
+.dialog:has(.pilot-log) { width: min(480px,calc(100vw - 20px)); border-top-color: #f0a465 }
+.dialog:has(.pilot-log) h2 { font: 750 clamp(22px,3.6vw,30px)/1.2 var(--ui) }
+.pilot-log { padding: 13px 15px; background: #142e36; border-left: 3px solid #98bcac }
+.dialog .pilot-log p { font: 550 12px/1.65 var(--ui); margin: 8px 0; color: #d9e5d9 }
+.dialog .pilot-log .pilot-lead { margin-top: 0; color: #ffe1aa; font-weight: 700 }
+.pilot-log small { display: block; color: #acc5bc; font: 500 10px/1.5 var(--ui) }
+.pilot-stops { margin: 8px 0 12px; padding: 0; list-style-position: inside; font: 650 12px/1.65 var(--mono) }
+.pilot-stops li { padding-block: 3px; border-bottom: 1px dashed #718e83 }
+.pilot-stops span { float: right; font-size: 10px; color: #c1d4c9 }
+.pilot-watches { justify-content: flex-start }
+@media (max-width: 800px) {
+  .pilot-controls button { padding: 6px; font-size: 10px }
+  .pilot-console { gap: 8px }
+  .pilot-readout { min-width: 52px }
+  .pilot-readout b { font-size: 19px }
+}
+@media (max-width: 600px) {
+  #game.piloting { grid-template-rows: 52px minmax(0,1fr) 110px }
+  .pilot-score { gap: 13px } .pilot-score b { font-size: 21px } .pilot-score small { font-size: 8px }
+  .pilot-console { display: grid; grid-template-columns: auto auto 1fr; gap: 5px 12px }
+  .pilot-readout { display: flex; gap: 4px; align-items: baseline } .pilot-console small { font-size: 8px }
+  #pilot-help { grid-column: 3; grid-row: 1; justify-self: end }
+  .pilot-controls { grid-column: 1/-1; display: grid; grid-template-columns: repeat(3,1fr) }
+  #pilot-brake { grid-column: span 2 } .pilot-controls button { min-height: 27px }
+  .pilot-instruments { inset: 9px 8px auto } .pilot-order { min-width: 117px; padding: 6px 8px } .pilot-chart-frame { width: 32% }
+  #pilot-action { font-size: 12px } #pilot-detail { font-size: 10px }
+  .pilot-ticket { padding-inline: 6px; gap: 3px } .pilot-ticket strong { font-size: 17px }
+  #pilot-ticket-art,.welcome-row #post-ticket-map { display: none }
+  .welcome-row .post-ticket { justify-content: space-between }
+}

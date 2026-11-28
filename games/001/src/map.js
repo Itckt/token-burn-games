@@ -63,7 +63,7 @@
   function drawGround(ctx, world, plan, width, height, c) {
     ctx.fillStyle = c.land;
     ctx.fillRect(0, 0, width, height);
-    const grid = 10 * plan.scale;
+    const grid = (world.mapScaleBar || 10) * plan.scale;
     ctx.lineWidth = 0.55;
     for (let x = plan.cx % grid; x < width; x += grid) line(ctx, x, 0, x, height, c.grid);
     for (let y = plan.cy % grid; y < height; y += grid) line(ctx, 0, y, width, y, c.grid);
@@ -83,10 +83,26 @@
     const b = world.bounds;
     rect((b.east + b.west) / 2, (b.south + b.north) / 2, b.east - b.west,
       b.south - b.north, c.ground, c.edge);
-    for (const p of world.paths) rect(p.x, p.z, p.w, p.d, c.border);
-    for (const p of world.paths) rect(p.x, p.z, p.w - 0.7, p.d - 0.7, c.path);
+    if(world.coastline) {
+      rect((b.east+b.west)/2,(b.south+b.north)/2,b.east-b.west,b.south-b.north,c.water);
+      ctx.beginPath();ctx.moveTo(b.west,b.north);ctx.lineTo(b.east,b.north);
+      for (const point of [...world.coastline].reverse()) ctx.lineTo(...point);
+      ctx.closePath();ctx.fillStyle=c.ground;ctx.fill();ctx.strokeStyle=c.edge;ctx.stroke();
+      for (const road of world.roads || []) {
+        ctx.lineWidth=road.width;line(ctx,...road.from,...road.to,c.border);
+        ctx.lineWidth=1/plan.scale;line(ctx,...road.from,...road.to,c.path);
+      }
+      ctx.lineWidth=11;
+      for(let i=1;i<world.coastline.length;i++) {
+        const a=world.coastline[i-1],b=world.coastline[i];
+        line(ctx,a[0],a[1]-6,b[0],b[1]-6,c.path);
+      }
+      ctx.lineWidth=.65/plan.scale;
+    }
+    for (const p of world.coastline ? [] : world.paths) rect(p.x, p.z, p.w, p.d, c.border);
+    for (const p of world.coastline ? [] : world.paths) rect(p.x, p.z, p.w - 0.7, p.d - 0.7, c.path);
     for (const pool of world.pools || []) rect(pool.x, pool.z, pool.w, pool.d, c.water, c.edge);
-    circle(ctx, 0.5, -5.2, 3.5, c.path, c.border);
+    if(!world.coastline) circle(ctx, 0.5, -5.2, 3.5, c.path, c.border);
     for (const bed of world.beds) rect(bed.x, bed.z, bed.w, bed.d, c.bed, c.edge);
     for (const tree of world.trees) circle(ctx, tree.x, tree.z, tree.r * 0.83, c.tree, c.treeEdge);
     for (const bld of world.buildings) {
@@ -192,12 +208,17 @@
         base.fillText('N', 7, 9);
         line(base, 10, 15, 10, 23, c.mark);
         if (this.large) {
-          const len = 10 * this.plan.scale;
+          const metres=this.world.mapScaleBar || 10, len = metres * this.plan.scale;
           base.lineWidth = 1.2;
           line(base, 9, height - 8, 9 + len, height - 8, c.mark);
           for (const x of [9, 9 + len]) line(base, x, height - 11, x, height - 7, c.mark);
-          base.fillText('10 m', 9, height - 17);
+          base.fillText(metres+' m', 9, height - 17);
         }
+      }
+      if(this.world.coastline && this.large) {
+        const base=this.underlay.getContext('2d');
+        base.fillStyle=c.mark;base.font='10px sans-serif';base.textAlign='right';
+        base.fillText('維多利亞港 · Victoria Harbour',width-10,height-16);
       }
       const ctx = canvas.getContext('2d');
       ctx.setTransform(w / width, 0, 0, h / height, 0, 0);

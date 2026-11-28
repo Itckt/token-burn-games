@@ -135,9 +135,10 @@ class RecordingGL {
     }
   }
   drawElements(mode, count, kind, offset) {
-    assert.deepEqual([mode, kind, offset], [this.TRIANGLES, this.UNSIGNED_SHORT, 0]);
+    assert.deepEqual([mode, kind], [this.TRIANGLES, this.UNSIGNED_SHORT]);
+    assert.ok(Number.isSafeInteger(offset) && offset >= 0 && offset % 2 === 0);
     const indices = this.bindings.get(this.ELEMENT_ARRAY_BUFFER);
-    assert.ok(this.buffers.has(indices) && indices.length >= count && count % 3 === 0);
+    assert.ok(this.buffers.has(indices) && indices.length >= offset/2+count && count > 0 && count % 3 === 0);
     const p = this.activeProgram;
     for (const i of p.lit ? [0, 1, 2] : [0]) {
       const buffer = this.attributes.get(i);
@@ -152,7 +153,7 @@ class RecordingGL {
       assert.notEqual(this.texture, this.framebuffer.texture, "texture feedback");
     } else {
       assert.equal(p.lit, true);
-      this.screenDraws.push({kind: u.get("uKind")[0], model: u.get("uModel"), vp: u.get("uVP"),
+      this.screenDraws.push({count, offset, kind: u.get("uKind")[0], model: u.get("uModel"), vp: u.get("uVP"),
         tint: u.get("uTint"), shadows: u.get("uShadowOn")[0]});
     }
   }

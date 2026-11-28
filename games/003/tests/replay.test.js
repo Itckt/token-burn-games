@@ -134,7 +134,7 @@ function* hands(ids, size, start = 0) {
     for (const tail of hands(ids, size - 1, i + 1)) yield [ids[i], ...tail];
   }
 }
-test('all 35 four-card hands finish and replay tick-for-tick in all five formats', () => {
+test('all 35 four-card hands finish and replay tick-for-tick in every match format', () => {
   const ids = B.CARDS.map(card => card.id);
   let matches = 0;
   for (const deck of hands(ids, 4)) {
@@ -161,7 +161,7 @@ test('all 35 four-card hands finish and replay tick-for-tick in all five formats
       assert.deepEqual(state(replay.match),state(s));
     }
   }
-  assert.equal(matches,175);
+  assert.equal(matches,35*Object.keys(FORMATS).length);
 });
 
 test('a key play survives feed eviction and seeking or branching never duplicates its entry', () => {

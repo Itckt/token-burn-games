@@ -12,8 +12,10 @@
     const sky = state.weather.wet <= .02 ? 'Clear' : state.weather.shower ? 'Shower' : 'Clearing';
     return {
       name: place.name, lookout,
-      detail: [light, sky, bearing.label+' '+degrees+'°', zoom+'×'].join('  ·  '),
-      filename: ['campus-atlas',place.id,light.toLowerCase(),sky.toLowerCase(),degrees].join('-')+(lookout ? '-study' : '')+'.png'
+      imprint:place.realPlace?'TSIM SHA TSUI':null,
+      attribution:place.realPlace?'© OpenStreetMap contributors':null,
+      detail: [state.hkTime?state.hkTime.date+' '+state.hkTime.timeLabel+' HKT':light, sky, bearing.label+' '+degrees+'°', zoom+'×'].join('  ·  '),
+      filename: [place.realPlace?'harbour-atlas':'campus-atlas',place.id,light.toLowerCase(),sky.toLowerCase(),degrees].join('-')+(lookout ? '-study' : '')+'.png'
     };
   }
   function layout(sourceWidth, sourceHeight) {
@@ -37,7 +39,7 @@
     const span=(p.width-2*p.rim)/p.unit;
     ctx.fillStyle='#875a40';
     ctx.font='600 11px "Segoe UI", sans-serif';
-    const imprint=info.lookout ? info.lookout.study.name.toUpperCase() : 'KOWLOON TONG';
+    const imprint=info.lookout ? info.lookout.study.name.toUpperCase() : info.imprint || 'KOWLOON TONG';
     ctx.fillText('CAMPUS ATLAS   /   '+imprint,0,25,span-65);
     ctx.fillStyle='#294639';
     ctx.font='34px Georgia, serif';
@@ -45,6 +47,7 @@
     ctx.fillStyle='#566358';
     ctx.font='14px Consolas, monospace';
     ctx.fillText(info.detail,0,89,span-65);
+    if(info.attribution) {ctx.font='10px sans-serif';ctx.fillText(info.attribution,0,105,span-65);}
     // A small printer's mark beside the caption, in the same ink as the heading.
     ctx.translate(span-24,56);
     ctx.strokeStyle='#9e684b'; ctx.lineWidth=1.5;

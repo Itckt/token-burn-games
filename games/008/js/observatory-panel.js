@@ -11,6 +11,10 @@
     const marker = byId("skyline-sun"), plot = byId("skyline-plot");
     const sites = ["camera", "route", "summit"];
     let site, grid, level, eye, skyline, daylight, ordinate, shownMinute, measuredRoute, measuredDistance;
+    let solarSite = null, solarKey = "";
+    const contextOf = state => state.site ?? state.world?.site ?? null;
+    const contextKey = value => value && (value.id === "eastdam" || value.real === true)
+      ? [value.id, value.real, value.latitude, value.longitude, value.date, value.utcOffset].join("|") : "";
 
     function readBearing() {
       const degrees = Number(bearing.value), ridge = skyline[degrees % 360];
@@ -26,7 +30,7 @@
     function showMinute(minute) {
       if (minute === shownMinute) return;
       shownMinute = minute;
-      const sun = S.sunDirection(minute / 60), above = sun[1] > 1e-9;
+      const sun = S.sunDirection(minute / 60, solarSite), above = sun[1] > 1e-9;
       const lit = daylight.windows.some(w => minute >= w.start && minute < w.end);
       const reading = clock(minute) + " · " + (!above ? "Night" : lit ? "Direct sun" : "Behind terrain");
       minuteInput.value = String(minute);
@@ -46,7 +50,7 @@
     }
     function drawStudy() {
       skyline = O.skyline(grid, eye);
-      daylight = O.sunWindows(grid, eye);
+      daylight = O.sunWindows(grid, eye, solarSite);
       const angles = skyline.map(ridge => ridge.angle / O.DEGREE);
       const low = Math.floor((Math.min(-3, ...angles) - 2) / 5) * 5;
       const high = Math.ceil((Math.max(33, ...angles) + 2) / 5) * 5;
@@ -76,9 +80,14 @@
         next = pose.position.slice();
         yaw = pose.yaw;
       }
-      const floor = Math.max(state.grid.surfaceAt(next[0], next[2]), state.level ?? -Infinity);
+      const water = state.level == null ? -Infinity : S.waterSurface(state.grid, next[0], next[2], state.level);
+      const floor = Math.max(state.grid.surfaceAt(next[0], next[2]), water);
       next[1] = site === "camera" ? Math.max(floor + 2, next[1]) : floor + 3;
-      if (grid !== state.grid || next.some((v, i) => v !== eye[i])) {
+      const context = contextOf(state), nextSolarKey = contextKey(context);
+      const changedSun = nextSolarKey !== solarKey;
+      solarSite = context;
+      solarKey = nextSolarKey;
+      if (grid !== state.grid || changedSun || next.some((v, i) => v !== eye[i])) {
         grid = state.grid;
         eye = next;
         drawStudy();
@@ -127,14 +136,14 @@
     faceSun.addEventListener("click", () => {
       if (!dialog.open || faceSun.disabled) return;
       holdMinute(shownMinute);
-      const sun = S.sunDirection(shownMinute / 60);
+      const sun = S.sunDirection(shownMinute / 60, solarSite);
       face(Math.atan2(sun[0], -sun[2]), Math.asin(sun[1]));
     });
     function refresh() {
       if (!dialog.open) return;
       const state = scene();
       const movedStation = site === "route" && (measuredRoute !== state.route || measuredDistance !== state.distance);
-      if (grid !== state.grid || level !== state.level || movedStation) measure(site, state);
+      if (grid !== state.grid || level !== state.level || movedStation || contextKey(contextOf(state)) !== solarKey) measure(site, state);
       else showMinute(S.minuteOfDay(state.hour));
     }
     return { refresh, get open() { return dialog.open; }, close() { dialog.close(); },

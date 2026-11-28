@@ -23,7 +23,7 @@
   `;
   const atmosphere = `
     uniform vec3 uSun, uHigh, uLow, uEye;
-    uniform float uDay, uWarm;
+    uniform float uDay, uWarm, uCloud;
     uniform vec2 uWeather;
     vec3 cloudLight() {
       return mix(vec3(0.115, 0.16, 0.22), vec3(0.66, 0.73, 0.73), uDay);
@@ -46,12 +46,17 @@
       vec3 rd = normalize(uForward + uRight * vClip.x * uFrustum.x + uUp * vClip.y * uFrustum.y);
       float altitude = max(rd.y, 0.0);
       vec3 color = mix(uLow, uHigh, 1.0 - exp(-altitude * 3.65));
-      float cover = max(uWeather.x * 0.64, uWeather.y * 0.93);
+      float cover = max(uCloud * 0.65, max(uWeather.x * 0.64, uWeather.y * 0.93));
       color = mix(color, cloudLight() * (1.0 - 0.24 * altitude), cover);
       float sunDistance = length(rd - uSun);
-      color += vec3(0.22, 0.14, 0.061) * exp(-sunDistance * 4.8) * uDay * (1.0 - cover);
-      float disc = 1.0 - smoothstep(0.037, 0.040, sunDistance);
-      color = mix(color, vec3(1.0, 0.963, 0.78), disc * uDay * (1.0 - cover));
+      float clearSun = uDay * (1.0 - cover);
+      float horizon = pow(max(0.0, dot(rd.xz, uSun.xz)), 3.0) * exp(-altitude * 7.0);
+      color = mix(color, vec3(0.99, 0.70, 0.45), horizon * uWarm * clearSun * 0.45);
+      color += vec3(0.19, 0.13, 0.07) * exp(-sunDistance * 5.0) * clearSun;
+      // Mean solar angular diameter is about 0.53 degrees (radius 0.00463 rad).
+      float disc = 1.0 - smoothstep(0.0041, 0.0052, sunDistance);
+      color += vec3(0.18, 0.14, 0.07) * exp(-sunDistance * 55.0) * clearSun;
+      color = mix(color, vec3(1.0, 0.98, 0.85), disc * clearSun);
       vec2 p = rd.xz / max(rd.y + 0.105, 0.055);
       p = p * vec2(1.9, 7.3) + vec2(uTime * 0.009, 3.4);
       float cloud = grain(p) * 0.57 + grain(p * 2.06 + 4.2) * 0.29 + grain(p * 4.13 - 3.1) * 0.14;
@@ -121,11 +126,12 @@
     void main() {
       if (uReflect > 0.5 && vPosition.y < uLevel - 0.15) discard;
       vec3 n = normalize(vNormal);
-      vec3 light = normalize(vec3(uSun.x, max(0.21, abs(uSun.y)), uSun.z));
+      vec3 light = normalize(vec3(uSun.x, max(0.045, abs(uSun.y)), uSun.z));
       float diffuse = max(dot(n, light), 0.0);
       float sky = n.y * 0.5 + 0.5;
       vec3 ambient = vec3(0.60, 0.69, 0.73) + sky * vec3(0.17, 0.15, 0.11);
-      vec3 direct = mix(vec3(0.41, 0.37, 0.28), vec3(0.58, 0.43, 0.23), uWarm);
+      vec3 direct = mix(vec3(0.43, 0.40, 0.32), vec3(0.69, 0.44, 0.21), uWarm);
+      ambient *= mix(vec3(1.0), vec3(0.85, 0.91, 1.0), uWarm * uDay);
       float shade = (uKind > 1.5 && uKind < 2.5) ? 0.0 : ridgeShadow(vLight);
       ambient *= vec3(1.0) - shade * vec3(0.23, 0.16, 0.09);
       vec3 lit = vColor * (ambient + (1.0 - shade) * diffuse * direct * (1.0 - 0.75 * max(uWeather.x, uWeather.y)));
@@ -194,8 +200,10 @@
     void main() {
       if (uChart > 0.5 && vChartDepth <= 0.0) discard;
       vec2 p = vPosition.xz;
-      vec2 bed = texture2D(uLandscape, p / (2.0 * uHalf) + 0.5).rb;
-      float depth = max(0.0, vPosition.y + 16.0 - dot(bed, vec2(20.0, 8.0)));
+      vec4 bed = texture2D(uLandscape, p / (2.0 * uHalf) + 0.5);
+      float bedHeight = dot(bed.rb, vec2(20.0, 8.0)) - 16.0;
+      if (vPosition.y > 12.0) bedHeight += 64.0 * bed.a;
+      float depth = max(0.0, vPosition.y - bedHeight);
       vec3 eye = normalize((uEye - vPosition) * 0.015625);
       float t = uTime * 0.62;
       float wave = sin(p.y * 1.8 + p.x * 0.18 + 2.1 * sin(p.x * 0.19 + t) + t * 2.0);

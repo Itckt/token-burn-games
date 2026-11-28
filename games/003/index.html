@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-HK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0b0b14">
-  <title>Rift Relay — Neon Causeway</title>
+  <meta name="theme-color" content="#10191e">
+  <meta name="description" content="霓虹天橋：九龍塘上空嘅原創雙線卡牌戰。出兵、守線、過天橋，為你嘅電路通電。">
+  <title>霓虹天橋 · Rift Relay — Neon Causeway</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23141622'/%3E%3Cpath fill='%2353eedf' d='M8 29 14 9h17l-2 6H19l-5 14zm10 0 5-10h8l-6 10z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <script defer src="js/math.js"></script>
@@ -12,19 +13,29 @@
   <script defer src="js/signal.js"></script>
   <script defer src="js/roster.js"></script>
   <script defer src="js/coils.js"></script>
+  <script defer src="js/place.js"></script>
+  <script defer src="js/route.js"></script>
+  <script defer src="js/bridge-relay.js"></script>
   <script defer src="js/freight.js"></script>
   <script defer src="js/salvage.js"></script>
   <script defer src="js/projectiles.js"></script>
+  <script defer src="js/transit.js"></script>
   <script defer src="js/drills.js"></script>
   <script defer src="js/battle.js"></script>
   <script defer src="js/replay.js"></script>
   <script defer src="js/shelf.js"></script>
   <script defer src="js/models.js"></script>
+  <script defer src="js/bus-run.js"></script>
   <script defer src="js/arena.js"></script>
+  <script defer src="js/environment.js"></script>
+  <script defer src="js/district-light.js"></script>
   <script defer src="js/renderer.js"></script>
   <script defer src="js/workshop.js"></script>
   <script defer src="js/instruments.js"></script>
   <script defer src="js/dialogs.js"></script>
+  <script defer src="js/coach.js"></script>
+  <script defer src="js/scene-ui.js"></script>
+  <script defer src="js/bus-ui.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -48,6 +59,7 @@
     <symbol id="i-cache" viewBox="0 0 24 24"><path d="m12 2 7 6-7 7-7-7zm-7 11 7 7 7-7m-7 2v5"/></symbol>
     <symbol id="i-guard" viewBox="0 0 24 24"><path d="m12 2 8 4v6c0 4-4 7-8 10-4-3-8-6-8-10V6z"/><path d="m8 11 3 3 5-6"/></symbol>
     <symbol id="i-coil" viewBox="0 0 24 24"><path d="M3 6h6M4 9h4m-5 3h6m-3 0v6m9-12h6m-5 3h4m-5 3h6m-3 0v6M3 19h6m6 0h6m-10-5 3-5"/></symbol>
+    <symbol id="i-transfer" viewBox="0 0 24 24"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></symbol>
     <symbol id="i-player" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="m3 7 7 2 6 9 6-9 7-2-6 13-7 5-7-5zm9-2 4 3 4-3-4 8z"/></symbol>
     <symbol id="i-rival" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="m4 5 9 4 3 7 3-7 9-4-3 12-6 3-3 8-3-8-6-3zm4 5 2 4 3 1-2-4zm16 0-3 1-2 4 3-1z"/></symbol>
   </svg>
@@ -55,11 +67,11 @@
     <div class="mast-inner">
       <div class="brand" aria-label="Rift Relay">
         <svg class="brand-mark" viewBox="0 0 47 42" aria-hidden="true"><path fill="currentColor" d="M1 34 10 6h29l-3.1 8.1H18.6L12.3 34zm15.7 0 3.1-8.1h6.6l-4-5.8 3.2-3.4h11.1l-4.4 7 6.4 10.3z"/><path fill="currentColor" opacity=".55" d="m37 6 7-3-2.7 8-5.7 2.8z"/></svg>
-        <span>RIFT <span class="brand-last">RELAY</span></span>
+        <span>RIFT <span class="brand-last">RELAY</span></span><small class="brand-edition">香港夜更</small>
       </div>
       <nav class="utility-nav" aria-label="Game settings">
-        <button id="shelf-button" class="utility" aria-haspopup="dialog" aria-label="Open replay shelf" title="Replay shelf"><svg class="icon"><use href="#i-films"/></svg><span>Replays</span></button>
-        <button id="help-button" class="utility"><svg class="icon"><use href="#i-controls"/></svg><span>Controls</span></button>
+        <button id="shelf-button" class="utility" aria-haspopup="dialog" aria-label="Open replay shelf" title="重播收藏"><svg class="icon"><use href="#i-films"/></svg><span>重播</span></button>
+        <button id="help-button" class="utility"><svg class="icon"><use href="#i-controls"/></svg><span>玩法</span></button>
         <span class="nav-divider"></span>
         <button id="sound-button" class="utility" aria-pressed="false" aria-label="Turn sound on"><svg class="icon"><use href="#i-silent"/></svg><span>Sound off</span></button>
       </nav>
@@ -68,17 +80,41 @@
   <main class="workspace">
     <div class="title-row">
       <div>
-        <div class="location"><span class="sector-stripes" aria-hidden="true"><i></i><i></i><i></i></span><span>ARENA 01</span><span class="location-slash">/</span><svg class="icon"><use href="#i-pin"/></svg><span>KOWLOON TONG</span></div>
-        <h1>Neon Causeway</h1>
+        <div class="location"><span class="sector-stripes" aria-hidden="true"><i></i><i></i><i></i></span><span>HK / 01</span><span class="location-slash">/</span><svg class="icon"><use href="#i-pin"/></svg><span>九龍塘 KOWLOON TONG</span></div>
+        <h1>霓虹天橋 <span class="english-title">NEON CAUSEWAY</span></h1>
+      </div>
+      <div class="game-picker" role="group" aria-label="選擇玩法">
+        <button id="battle-tab" aria-pressed="true">天橋對戰</button>
+        <button id="bridge-brief" aria-haspopup="dialog" title="揀隊伍同難度，再鬥快傳送訊號過浸大橋"><svg class="icon" aria-hidden="true"><use href="#i-transfer"/></svg>浸大橋接力 <span lang="en">Bridge Relay</span></button>
+        <button id="bus-tab" aria-pressed="false"><b>208</b> 廣播道尾班車 <span lang="en">Last Bus</span></button>
       </div>
       <div class="match-tools"><span class="live-state"><i></i><span id="phase-text">STANDBY</span></span><button id="return-original" class="utility boxed" hidden>Original replay</button><button id="pause-button" class="utility boxed" title="Pause or resume (P)"><svg class="icon"><use href="#i-pause"/></svg><span>Pause</span></button></div>
     </div>
+    <section class="coach-panel" id="coach-panel" aria-labelledby="coach-title">
+      <div class="coach-copy"><small id="coach-kicker">第一次上橋 / QUICK START</small><h2 id="coach-title">三步就識玩</h2><p id="coach-copy">揀一張卡，再揀 A 或 B 線。機械會自動向對面進攻。</p><p id="coach-goal"></p></div>
+      <div class="coach-track"><ol id="coach-steps" aria-label="教學進度"></ol><div class="coach-actions"><button id="coach-skip" class="text-button">我識玩，收起提示</button><button id="coach-restart" class="text-button" hidden>再睇教學</button></div></div>
+    </section>
     <div class="console">
+      <aside class="deck-panel panel" aria-labelledby="deck-title">
+        <div class="deck-heading"><svg class="icon"><use href="#i-deck"/></svg><h2 id="deck-title">出戰卡組</h2><button id="match-setup" class="setup-button" aria-haspopup="dialog" title="開局前可換卡同揀模式">模式 / 換卡</button></div>
+        <div class="energy-wrap">
+          <div class="energy-caption"><span><svg class="icon"><use href="#i-bolt"/></svg> ENERGY</span><strong><b id="energy-number">7</b><em> / 10</em></strong></div>
+          <div class="energy-meter" id="energy-meter" role="meter" aria-label="Deployment energy" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></div>
+        </div>
+        <div class="cards" id="cards" role="group" aria-label="Choose a unit card"></div>
+        <div class="unit-intel"><svg class="icon"><use href="#i-info"/></svg><div><small id="intel-label">UNIT INTEL</small><p id="unit-info">Fast twin blades close the gap on ranged units.</p><div id="intel-stats" class="intel-stats"></div></div></div>
+        <section class="guard-panel" aria-labelledby="guard-title">
+          <div class="guard-heading"><svg class="icon" aria-hidden="true"><use href="#i-guard"/></svg><h3 id="guard-title">護線盾</h3><span id="guard-status">Standby</span></div>
+          <p>免費擋一半傷害，維持 5 秒。</p>
+          <div class="guard-actions"><button id="guard-a" aria-keyshortcuts="Z">Guard A <kbd>Z</kbd></button><button id="guard-b" aria-keyshortcuts="X">Guard B <kbd>X</kbd></button></div>
+        </section>
+      </aside>
       <section class="arena-panel panel" aria-label="Battle arena">
         <div class="scoreboard">
-          <div class="faction ally"><div class="crest"><svg class="icon"><use href="#i-player"/></svg></div><div><small>YOUR SIDE</small><strong>Player 01</strong></div></div>
+          <div class="faction ally"><div class="crest"><svg class="icon"><use href="#i-player"/></svg></div><div><small>青隊 / YOU</small><strong>街坊電路</strong></div></div>
           <div class="score-center"><b class="points ally" id="score-player" title="Enemy relays destroyed">0</b><div class="timer"><small>MATCH TIME</small><time id="time">03:00</time></div><b class="points enemy" id="score-rival" title="Your relays destroyed">0</b></div>
-          <div class="faction enemy"><div><small>OPPONENT</small><strong>Vanta AI</strong></div><div class="crest"><svg class="icon"><use href="#i-rival"/></svg></div></div>
+          <div class="faction enemy"><div><small>粉隊 / RIVAL</small><strong id="rival-name">Vanta AI</strong></div><div class="crest"><svg class="icon"><use href="#i-rival"/></svg></div></div>
+          <div class="time-verdict" id="time-verdict" hidden><span>時間到 / At the buzzer</span><strong id="verdict-lead"></strong></div>
         </div>
         <div class="objective-strip" id="objective-strip" hidden>
           <svg class="icon" aria-hidden="true"><use href="#i-aim"/></svg><strong id="objective-name"></strong>
@@ -86,6 +122,10 @@
           <div class="salvage-cargo" id="salvage-cargo" role="group" aria-label="Unbanked fuses" hidden><span>You carry <b id="cargo-player">0</b></span><span>Vanta carries <b id="cargo-rival">0</b></span></div>
         </div>
         <div class="freight-strip" id="freight-strip" role="group" aria-label="Cart positions" hidden></div>
+        <section class="bridge-race" id="bridge-race" aria-label="雙方訊號里程及交棒時間" hidden>
+          <div id="bridge-distances" class="bridge-distances"></div>
+          <ol id="bridge-gates" class="bridge-gates" aria-label="交棒次序"></ol>
+        </section>
         <div class="signal-strip" id="signal-strip">
           <span class="signal-name"><svg class="icon" aria-hidden="true"><use href="#i-cache"/></svg>Signal cache</span>
           <span class="signal-lane" id="signal-lane">Lane A</span>
@@ -93,24 +133,58 @@
           <span class="signal-meter" id="signal-meter" role="meter" aria-label="Cache capture progress" aria-valuemin="0" aria-valuemax="100" hidden><i id="signal-fill"></i></span>
           <span class="signal-reward" title="Hold the lit bridge center alone for two seconds to collect two energy"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg>+2 energy</span>
         </div>
+        <div class="lane-intel" aria-label="兩線戰況">
+          <div class="lane-readout" id="lane-readout-a"><b class="route-badge">A</b><div><strong>校園線 <span id="lane-count-a">我方 2 · 對方 1</span></strong><small id="lane-health-a">電塔 620 / 620</small></div><em id="lane-threat-a">守線準備</em></div>
+          <div class="lane-readout" id="lane-readout-b"><b class="route-badge">B</b><div><strong>街市線 <span id="lane-count-b">我方 1 · 對方 2</span></strong><small id="lane-health-b">電塔 620 / 620</small></div><em id="lane-threat-b">守線準備</em></div>
+        </div>
+        <div class="bus-blind" id="bus-blind" hidden>
+          <strong class="bus-number">208</strong>
+          <div class="bus-destination"><small id="bus-next-label">下一站 / NEXT STOP</small><strong id="bus-destination"></strong><span id="bus-destination-en"></span></div>
+          <div class="bus-clock"><small id="bus-clock-label">行車時間</small><time id="bus-time">00:00</time></div>
+        </div>
+        <div class="scene-controls" id="scene-controls" role="group" aria-label="九龍塘地理場景與季節預設">
+          <label for="scene-preset"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span>九龍塘</span></label>
+          <select id="scene-preset" aria-label="選擇離線時間及天氣預設"></select>
+          <span id="scene-summary" class="scene-summary">離線季節預設</span>
+          <button id="district-toggle" aria-pressed="false" aria-keyshortcuts="G" title="街區檢視／返回對戰（G）">街區檢視</button>
+          <button id="scene-source" aria-haspopup="dialog" title="地理資料、氣候來源同示意範圍">資料</button>
+        </div>
         <div class="viewport" id="viewport">
           <canvas id="field" role="img" aria-label="Two-lane 3D battle board. Your cyan relays are on the left. Use the Lane A and Lane B buttons below to deploy."></canvas>
           <div class="world-labels" id="world-labels" aria-hidden="true"></div>
+          <span class="bridge-target" id="bridge-target" aria-hidden="true" hidden></span>
+          <div class="district-labels" id="district-labels" aria-hidden="true" hidden></div>
+          <div class="bus-pins" id="bus-pins" aria-hidden="true" hidden></div>
+          <button class="bus-view" id="bus-view" aria-keyshortcuts="V" hidden>全線俯瞰 V</button>
+          <div class="district-scale" id="district-scale" hidden><span class="district-scale-line" id="district-scale-line"></span><small id="district-scale-text"></small></div>
+          <div class="district-north" id="district-north" aria-label="北方" hidden><span id="district-north-arrow" aria-hidden="true">↑</span><small>N</small></div>
+          <div class="arena-signage" aria-hidden="true"><span class="arena-coordinate" id="arena-coordinate">KLT / ROOFTOP LINK</span><span class="team-legend"><i></i>你 → <i></i>對手</span></div>
           <button class="camera-button" id="camera-button" title="Switch camera (V)" aria-label="Switch to tactical camera"><svg class="icon"><use href="#i-camera"/></svg><span>CAM 01</span></button>
           <button class="expand-button" id="expand-button" title="Toggle fullscreen" aria-label="Toggle fullscreen"><svg class="icon"><use href="#i-expand"/></svg></button>
           <div class="notice" id="notice" role="status" hidden></div>
-          <div class="field-overlay" id="overlay" role="region" aria-labelledby="overlay-title" hidden><div class="overlay-card"><div class="overlay-glyph" id="overlay-glyph"><svg class="icon"><use href="#i-pause"/></svg></div><small class="eyebrow" id="overlay-kicker"></small><h2 id="overlay-title"></h2><p id="overlay-body"></p><div class="overlay-actions"><button class="primary" id="overlay-main">Resume</button><button class="secondary" id="watch-replay" hidden>Watch replay</button><button class="secondary" id="overlay-second">Restart match</button></div></div></div>
+          <div class="field-overlay" id="overlay" role="region" aria-labelledby="overlay-title" hidden><div class="overlay-card"><div class="overlay-glyph" id="overlay-glyph"><svg class="icon"><use href="#i-pause"/></svg></div><small class="eyebrow" id="overlay-kicker"></small><h2 id="overlay-title"></h2><p id="overlay-body"></p><div class="overlay-actions"><button class="primary" id="overlay-main">Resume</button><button class="secondary" id="retry-play" hidden>Retry key play</button><button class="secondary" id="watch-replay" hidden>Watch replay</button><button class="secondary" id="overlay-second">Restart match</button></div></div></div>
           <noscript><div class="no-script">Enable JavaScript in your browser to play Rift Relay.</div></noscript>
         </div>
+        <div class="map-attribution" id="map-attribution"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" title="© OpenStreetMap contributors · ODbL 1.0">(c) OpenStreetMap contributors</a><span id="world-scale-note">真實地理背景 · 虛構競技台另設比例</span></div>
+        <div class="bus-pedals" id="bus-pedals" hidden>
+          <div class="bus-speed"><b id="bus-speed">0</b><small>km/h</small></div>
+          <div class="bus-approach"><strong id="bus-range"></strong><span id="bus-prediction"></span><div class="bus-gauge" id="bus-gauge" aria-hidden="true"><i></i></div></div>
+          <button id="bus-action" aria-keyshortcuts="Space"><span>開車 Depart</span><kbd>Space</kbd></button>
+        </div>
+        <div class="bus-guidance" id="bus-instruction" hidden><strong id="bus-guidance" role="status"></strong><p id="bus-help"></p></div>
         <div class="deploy-strip" id="deploy-strip">
           <div class="deploy-label"><span class="aim-box"><svg class="icon"><use href="#i-aim"/></svg></span><div><small id="deploy-caption">DEPLOY SELECTED</small><strong id="deploy-name">Arc Strider</strong></div></div>
           <button class="coil-toggle" id="coil-toggle" aria-pressed="false" aria-keyshortcuts="F" aria-controls="coil-sockets" title="Aim a snare coil (F)"><svg class="icon" aria-hidden="true"><use href="#i-coil"/></svg><span>Snare coil<small id="coil-status">Deploy first</small></span><kbd>F</kbd></button>
-          <div class="lane-actions"><button class="lane-button" id="lane-a" data-lane="0">Lane A <kbd>Q</kbd></button><button class="lane-button" id="lane-b" data-lane="1">Lane B <kbd>E</kbd></button></div>
+          <div class="lane-actions"><button class="lane-button" id="lane-a" data-lane="0" aria-label="Deploy to Lane A">A 線出兵 <kbd>Q</kbd></button><button class="lane-button" id="lane-b" data-lane="1" aria-label="Deploy to Lane B">B 線出兵 <kbd>E</kbd></button></div>
         </div>
         <div class="coil-sockets" id="coil-sockets" role="group" aria-label="Coil socket" hidden>
           <span>Pick a socket, then a lane</span>
           <div><button id="socket-home">Home</button><button id="socket-center">Center</button><button id="socket-away">Away</button></div>
         </div>
+        <section class="transfer-panel" id="transfer-panel" aria-labelledby="transfer-title">
+          <div class="transfer-copy"><svg class="icon" aria-hidden="true"><use href="#i-transfer"/></svg><div><h3 id="transfer-title">天橋轉線 <span>1 能量</span></h3><p id="transfer-detail">調走最接近橋中心嘅一部機械 · 冷卻 12 秒</p></div></div>
+          <div class="transfer-controls"><span id="transfer-status">出兵後開放</span><button id="transfer-a" aria-keyshortcuts="C" aria-label="Transfer one machine from Lane A to Lane B">A → B <kbd>C</kbd></button><button id="transfer-b" aria-keyshortcuts="B" aria-label="Transfer one machine from Lane B to Lane A">B → A <kbd>B</kbd></button></div>
+        </section>
         <div class="replay-strip" id="replay-strip" role="group" aria-label="Match replay" hidden>
           <button class="replay-toggle" id="replay-toggle" aria-label="Pause replay"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button>
           <input type="range" id="replay-seek" min="0" max="1" step="1" value="0" aria-label="Replay position">
@@ -121,33 +195,30 @@
           <div class="key-plays"><label for="replay-moment">Key plays</label><select id="replay-moment"></select><button id="replay-lead" title="Pause two seconds before the selected play">2s before</button></div>
         </div>
       </section>
-      <aside class="deck-panel panel" aria-labelledby="deck-title">
-        <div class="deck-heading"><svg class="icon"><use href="#i-deck"/></svg><h2 id="deck-title">Command deck</h2><button id="match-setup" class="setup-button" aria-haspopup="dialog" title="Edit your deck and choose a match format">Match setup</button></div>
-        <div class="energy-wrap">
-          <div class="energy-caption"><span><svg class="icon"><use href="#i-bolt"/></svg> ENERGY</span><strong><b id="energy-number">7</b><em> / 10</em></strong></div>
-          <div class="energy-meter" id="energy-meter" role="meter" aria-label="Deployment energy" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></div>
-        </div>
-        <div class="cards" id="cards" role="group" aria-label="Choose a unit card"></div>
-        <div class="unit-intel"><svg class="icon"><use href="#i-info"/></svg><div><small id="intel-label">UNIT INTEL</small><p id="unit-info">Fast twin blades close the gap on ranged units.</p></div></div>
-        <section class="guard-panel" aria-labelledby="guard-title">
-          <div class="guard-heading"><svg class="icon" aria-hidden="true"><use href="#i-guard"/></svg><h3 id="guard-title">Lane guard</h3><span id="guard-status">Standby</span></div>
-          <p>Halve incoming damage on one lane for 5s.</p>
-          <div class="guard-actions"><button id="guard-a" aria-keyshortcuts="Z">Guard A <kbd>Z</kbd></button><button id="guard-b" aria-keyshortcuts="X">Guard B <kbd>X</kbd></button></div>
-        </section>
+      <aside id="bus-panel" class="bus-panel panel" aria-labelledby="bus-title" hidden>
+        <header><span>廣播道 / BROADCAST DRIVE</span><h2 id="bus-title">尾班車 <small>Last Bus</small></h2></header>
+        <label class="bus-duty" for="bus-duty">班次難度 <select id="bus-duty"></select></label>
+        <p id="bus-goal"></p>
+        <ol class="bus-stops" id="bus-stops" aria-label="上客站及泊位成績"></ol>
+        <div class="bus-record"><span id="bus-best"></span><button id="bus-reset" hidden>重新開班</button></div>
       </aside>
     </div>
-    <div class="feed-bar"><span class="feed-label"><svg class="icon"><use href="#i-feed"/></svg>Battle feed</span><time id="feed-time">03:00</time><p id="feed-message" aria-live="polite">Opening move is yours. Deploy a card to start the clock.</p><button id="history-button" title="Open battle history" aria-label="Open battle history"><svg class="icon"><use href="#i-list"/></svg><span>History</span></button></div>
+    <div class="feed-bar"><span class="feed-label"><svg class="icon"><use href="#i-feed"/></svg>現場速報</span><time id="feed-time">03:00</time><p id="feed-message" aria-live="polite">Opening move is yours. Deploy a card to start the clock.</p><button id="history-button" title="Open battle history" aria-label="Open battle history"><svg class="icon"><use href="#i-list"/></svg><span>戰報</span></button></div>
+    <footer class="site-footer"><span>九龍塘上空，今晚由你守線。</span><span>原創機械 · 離線遊玩 · 一局幾分鐘</span></footer>
   </main>
   <dialog id="dialog" aria-labelledby="dialog-heading">
     <div class="dialog-head"><div><span class="eyebrow" id="dialog-kicker">FIELD MANUAL</span><h2 id="dialog-heading">How to play</h2></div><button class="icon-button" id="close-dialog" aria-label="Close dialog"><svg class="icon"><use href="#i-close"/></svg></button></div>
     <div id="dialog-content"></div>
     <div id="setup-fields" hidden>
-      <label class="setup-label" for="setup-mode">Match format</label>
+      <label class="setup-label" for="setup-mode">揀模式 / Match format</label>
       <select id="setup-mode" aria-describedby="setup-brief"></select>
       <p id="setup-brief"></p>
-      <h3 class="setup-label">Deck slots</h3>
+      <label class="setup-label" for="setup-difficulty">對手難度 / Rival difficulty</label>
+      <select id="setup-difficulty" aria-describedby="difficulty-brief"></select>
+      <p id="difficulty-brief"></p>
+      <h3 class="setup-label">四張出戰卡 / Deck slots</h3>
       <div id="setup-slots" role="group" aria-label="Choose a slot to edit"></div>
-      <p class="setup-hint">Choose a slot, then a machine. Selecting one already in your deck swaps their slots.</p>
+      <p class="setup-hint">先揀 1–4 號卡位，再揀機械。如果嗰張已經喺卡組，就會互換位置；撳 Apply setup 先會生效。</p>
       <div id="setup-roster" role="group" aria-label="Available machines"></div>
       <p id="setup-intel" aria-live="polite"></p>
     </div>

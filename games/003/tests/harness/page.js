@@ -10,7 +10,11 @@ const html = fs.readFileSync(path.join(root,'index.html'),'utf8');
 const deps = {math,mesh,battle,arena,models,signal:require('../../js/signal'),replay:require('../../js/replay'),
   roster:require('../../js/roster'),drills:require('../../js/drills'),workshop:require('../../js/workshop'),
   coils:require('../../js/coils'),freight:require('../../js/freight'),instruments:require('../../js/instruments'),
-  salvage:require('../../js/salvage'),projectiles:require('../../js/projectiles'),shelf:require('../../js/shelf'),dialogs:require('../../js/dialogs')};
+  salvage:require('../../js/salvage'),projectiles:require('../../js/projectiles'),transit:require('../../js/transit'),
+  shelf:require('../../js/shelf'),dialogs:require('../../js/dialogs'),coach:require('../../js/coach'),
+  place:require('../../js/place'),environment:require('../../js/environment'),sceneUI:require('../../js/scene-ui'),
+  bridgeRelay:require('../../js/bridge-relay'),districtLight:require('../../js/district-light'),
+  busRun:require('../../js/bus-run'),busUI:require('../../js/bus-ui')};
 
 function boot(options = {}) {
   const doc = parse(html), byId = doc.getElementById, field = byId('field');
@@ -34,6 +38,8 @@ function boot(options = {}) {
     constructor() {
       this.reduced = Boolean(options.reduced);
       this.targetView = 0;
+      this.districtView = false;
+      this.environmentId = deps.environment.DEFAULT_ID;
       this.portraits = Object.fromEntries(battle.CARDS.map(c => [c.id,'data:image/png;base64,AA==']));
       renders.push(this);
     }
@@ -41,7 +47,9 @@ function boot(options = {}) {
       this.match = match;
       this.sceneTime = sceneTime;
       this.alpha = alpha;
-      this.camera = arena.camera(field.clientWidth,field.clientHeight,this.targetView);
+      this.camera = this.busRun ? arena.busCamera(field.clientWidth,field.clientHeight,this.busRun.meters,this.reduced || this.busOverview) :
+        this.districtView ? arena.districtCamera(field.clientWidth,field.clientHeight,this.targetView) :
+        arena.camera(field.clientWidth,field.clientHeight,this.targetView);
       if (pointer) {
         const site = this.siteAt(...pointer);
         this.hover = site?.lane ?? null;
@@ -52,7 +60,9 @@ function boot(options = {}) {
       const [nx,ny] = math.transformPoint(this.camera.vp,[x,y,z]);
       return [(nx+1)/2,(1-ny)/2];
     }
-    siteAt(x,y) { return this.camera ? arena.pickSite(math.groundPoint(this.camera.inverse,x,y,.16)) : null; }
+    setEnvironment(id) { this.environmentId = deps.environment.getPreset(id).id; }
+    setDistrictView(enabled) { this.districtView = Boolean(enabled); this.hover = null; }
+    siteAt(x,y) { return this.camera && !this.districtView ? arena.pickSite(math.groundPoint(this.camera.inverse,x,y,.16)) : null; }
   }
   const context = vm.createContext({window:win, document:doc});
   function run(src) {

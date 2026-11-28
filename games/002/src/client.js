@@ -5,10 +5,17 @@
   const hud = new Hud();
   const menus = new Slipwake.menus.Menus(hud.ui);
   const input = new Controls();
-  let loadout = Deck.starter;
-  const newMatch = (mode="skirmish") => G.createMatch({mode, loadout, seed: Math.floor(Math.random() * 4294967296)});
+  const siteGuide = new Slipwake.siteGuide.SiteGuide();
+  const rivalSkill = document.getElementById("rival-skill");
+  const sceneLocation = {latitude:Slipwake.siteData.origin[1],longitude:Slipwake.siteData.origin[0],axisBearing:Slipwake.siteData.axisBearing};
+  let scenePreset = Slipwake.environment.getPreset("nov-noon",sceneLocation), siteFromPause = false;
+  let loadout = Deck.starter, difficulty="standard";
+  rivalSkill.value=difficulty;
+  const newMatch = (mode="skirmish") => G.createMatch({mode, loadout, difficulty, seed: Math.floor(Math.random() * 4294967296)});
   let match = newMatch(), effects = FX.create();
   let tape = null, review = null;
+  let tutorial = null, practiceMode = "skirmish";
+  let reducedMotion = Boolean(globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   let renderer = null, panel = null, guideFromPause = false, sheetFrom = null, sheetTrigger = null;
   let pointer = null, tapAim = null, pointerId = null, lastEvent = 0;
   let frameId = null, lastFrame = null, accumulated = 0;
@@ -92,11 +99,37 @@
         case "supplyCollect": this.tone(480,880,0.19,0.14,"sine"); break;
         case "vane": this.tone(340,600,0.11,0.10,"sine"); break;
         case "boltReturn": this.tone(640,1080,0.14,0.14,"triangle"); break;
-        case "freightDock": this.tone(e.team ? 510 : 415,e.team ? 300 : 830,0.36,0.18,"sine"); break;
+        case "freightDock": this.tone(e.team ? 510 : 415,e.team ? 300 : 830,0.36,0.18,"triangle"); break;
+        case "chainReward": this.tone(520,1040,0.20,0.15,"sine"); break;
       }
     }
   }
   const sound = new Sound();
+  let solo = null;
+  const returnToTicket = id => () => {
+    solo = null;
+    resume();
+    document.getElementById(id).focus({preventScroll:true});
+  };
+  const chime = (from,to) => sound.tone(from,to,.14,.16,"sine");
+  const courier = new Slipwake.courierUI.CourierSession(menus,requestFrame,returnToTicket("courier-open"),chime);
+  const pilot = new Slipwake.pilotUI.PilotSession(menus,requestFrame,returnToTicket("pilot-open"),chime);
+  const liveSolo = () => panel==="solo" && (solo.screen==="flight" || solo.screen==="helm");
+  function prepareSolo(session) {
+    if (session===pilot) renderer.preparePilot(); else renderer.prepareCourier();
+  }
+  function openSolo(session) {
+    if (!renderer || panel || match.phase!=="ready") return;
+    // Prepare before handing over the frame loop: an optional district shadow
+    // failure must not leave a paused lobby or steal the arena's working map.
+    try { prepareSolo(session); }
+    catch {
+      hud.feedback(match,session===pilot ? "引水場景未能載入，可再按船票。Try the pilot ticket again." : "空郵場景未能載入，可再按郵票。Try the postal ticket again.");
+      return;
+    }
+    hud.notice=null;
+    suspend(); solo=session; panel="solo"; session.brief();
+  }
 
   function clearInput() {
     input.clear();
@@ -114,8 +147,44 @@
     if (frameId !== null) cancelAnimationFrame(frameId);
     frameId = null;
   }
+  function sceneOverview(enabled) {
+    renderer?.setSceneOverview(enabled);
+    siteGuide.overview(Boolean(enabled));
+    requestFrame();
+  }
+  function changeScene(id) {
+    if (!renderer || (panel && panel!=="site") || (match.phase!=="ready" && panel!=="site")) return false;
+    const next=Slipwake.environment.getPreset(id,sceneLocation);
+    try { renderer.setEnvironment(next); }
+    catch {
+      hud.ui.announcer.textContent="日照暫時未能切換，已保留原本設定。";
+      return false;
+    }
+    scenePreset=next;
+    siteGuide.update(next);
+    hud.ui.announcer.textContent=next.label+"，香港時間。固定氣候場景，並非即時天氣。";
+    requestFrame();
+    return true;
+  }
+  function closeSite() {
+    if (siteFromPause) pauseMenu();
+    else {
+      resume();
+      document.getElementById("site-open").focus({preventScroll:true});
+    }
+    siteFromPause=false;
+  }
+  function openSite() {
+    if (panel==="site") { closeSite(); return; }
+    if (!renderer || match.phase==="ended" || (panel && panel!=="pause")) return;
+    siteFromPause=panel==="pause";
+    suspend();
+    panel="site";
+    siteGuide.show(menus,changeScene,closeSite,siteFromPause?"返回暫停畫面":"返回球場");
+  }
   function deploy() {
     if (panel || match.phase !== "ready") return;
+    sceneOverview(false);
     G.start(match);
     tape = new Slipwake.tape.Recorder(match);
     hud.ui.deploy.hidden = hud.ui.deployment.hidden = true;
@@ -126,23 +195,69 @@
   }
   function resetRound(mode) {
     clearInput();
+    sceneOverview(false);
+    tutorial = null;
     match = newMatch(mode);
+    rivalSkill.value=match.difficulty;
     tape = review = null;
     effects = FX.create();
     lastEvent = 0;
     panel = null;
     menus.dismiss();
     hud.reset(match);
+    hud.practice(null);
     requestFrame();
   }
   function replay() {
+    if (tutorial) { startPractice(); return; }
     resetRound(match.mode);
     deploy();
   }
   function lobby() {
-    resetRound(match.mode);
+    resetRound(tutorial ? practiceMode : match.mode);
     hud.ui.deployment.hidden = hud.ui.deploy.hidden = false;
     hud.ui["pick-"+match.mode].focus({preventScroll:true});
+  }
+  function startPractice() {
+    if (!renderer || (panel && panel!=="pause")) return;
+    if (!tutorial) practiceMode = match.mode;
+    sceneOverview(false);
+    clearInput();
+    match = G.createMatch({mode:"skirmish",seed:17,bots:false,target:999,duration:1800});
+    tutorial = new Slipwake.tutorial.Coach(match);
+    tape = review = null;
+    effects = FX.create();
+    lastEvent = 0;
+    panel = null;
+    menus.dismiss();
+    hud.reset(match);
+    G.start(match);
+    hud.practice(tutorial,match,renderer);
+    canvas.focus({preventScroll:true});
+    requestFrame();
+  }
+  function advancePractice(skip=false) {
+    if (!tutorial || panel || match.phase!=="playing") return;
+    clearInput();
+    if (tutorial.advance(match,skip)) {
+      showPracticeResult();
+    } else {
+      effects = FX.create();
+      hud.reset(match);
+      hud.practice(tutorial,match,renderer);
+      canvas.focus({preventScroll:true});
+      requestFrame();
+    }
+  }
+  function showPracticeResult() {
+    const completed = tutorial.completed, skipped = tutorial.skipped;
+    suspend();
+    panel = "practice-result";
+    menus.modal("碼頭熱身完成",[
+      element("p","","完成咗 " + completed + " 個練習" + (skipped ? "，略過咗 " + skipped + " 個。隨時可以再返嚟練。" : "。可以正式落場喇！")),
+      element("p","","先用移動、射擊同掩體保住自己。熟咗再試右鍵叫隊友集火：助攻、回彈同成功傳球都可以儲「碼頭連攜」，三格換一點能量。")
+    ],[["開始正式比賽",()=>{ resetRound(practiceMode); deploy(); }],["返回揀模式",lobby]]);
+    hud.practice(null);
   }
   function suspend() {
     if (match.phase === "playing" || match.phase === "ready") G.pause(match);
@@ -211,6 +326,9 @@
     menus.guide(match,[[guideFromPause ? "Back to pause" : "Return to yard",closeGuide]]);
   }
   function togglePause() {
+    if (panel === "solo") { solo.escape(); return; }
+    if (panel === "site") { closeSite(); return; }
+    if (panel === "practice-result") { lobby(); return; }
     if (panel === "review") { showResult(); return; }
     if (panel === "crew") { closeSheet(); return; }
     if (!renderer || match.phase === "ended") return;
@@ -224,6 +342,8 @@
       FX.emit(effects,e);
       sound.play(e);
       hud.consume(match,e);
+      tutorial?.consume(match,e);
+      if (e.type==="ko" && e.victim===0) { input.clear(); tapAim=null; }
     });
     tape?.capture(match);
   }
@@ -242,6 +362,7 @@
   function frame(timestamp) {
     frameId = null;
     if (!renderer) return;
+    if (panel === "solo") { solo.frame(timestamp,renderer); return; }
     if (panel === "review") { review.frame(timestamp); return; }
     if (lastEvent !== match.sequence) dispatchEvents();
     // Bound catch-up after a stall. Background tabs and menus accrue no match time.
@@ -252,16 +373,20 @@
       accumulated += dt;
       while (accumulated+1e-9 >= G.RULES.step && match.phase === "playing") {
         FX.step(effects,G.RULES.step);
-        const controls = input.sample(view.YAW,input.tap && tapAim ? tapAim : aim);
-        tapAim = null;
+        const controls = input.sample(view.YAW,input.tap && tapAim ? tapAim : aim,match,G.RULES.step);
+        if (!input.tap) tapAim = null;
+        tutorial?.beforeStep(match);
         G.step(match,controls);
         dispatchEvents();
+        tutorial?.afterStep(match);
         accumulated -= G.RULES.step;
       }
     }
     const passAim = pointer && match.relay?.carrier === 0 ? renderer.pick(pointer.x,pointer.y,match.actors,true) : null;
     renderer.render(match,effects,dt,aim,passAim);
+    siteGuide.place(renderer);
     hud.update(match,renderer);
+    if (tutorial && panel!=="practice-result") hud.practice(tutorial,match,renderer);
     if (match.phase === "ended" && !panel) showResult();
     if (match.phase === "playing" || match.phase === "ready") requestFrame();
   }
@@ -293,6 +418,14 @@
   canvas.addEventListener("pointerdown", pressPointer);
   canvas.addEventListener("pointermove", e => {
     if (panel || e.isPrimary === false || (pointerId !== null && pointerId !== e.pointerId)) return;
+    // Recover a missed release from the physical button state (e.g. leaving the window).
+    // Keep a still-buffered tap; a real pointer cancellation clears it below.
+    if (pointerId !== null && typeof e.buttons === "number" && !(e.buttons & 1)) {
+      const id = pointerId;
+      input.held = false;
+      pointerId = null;
+      if (canvas.hasPointerCapture?.(id)) canvas.releasePointerCapture(id);
+    }
     // With a chorded mouse, the second press and first release arrive as
     // pointermove. Ordinary movement has button -1 and only updates the aim.
     if ((e.buttons & 3) === 3 && (e.button === 0 || e.button === 2)) pressPointer(e);
@@ -320,6 +453,31 @@
   canvas.addEventListener("contextmenu", e => e.preventDefault());
 
   hud.ui.deploy.addEventListener("click", deploy);
+  document.getElementById("courier-open").addEventListener("click",()=>openSolo(courier));
+  document.getElementById("pilot-open").addEventListener("click",()=>openSolo(pilot));
+  rivalSkill.addEventListener("change",e=>{
+    if (panel || match.phase!=="ready" || !Object.hasOwn(Slipwake.bots.skills,e.target.value)) return;
+    difficulty=match.difficulty=e.target.value;
+  });
+  hud.ui["practice-start"].addEventListener("click",startPractice);
+  hud.ui["coach-next"].addEventListener("click",()=>advancePractice());
+  hud.ui["coach-skip"].addEventListener("click",()=>advancePractice(true));
+  hud.ui["coach-exit"].addEventListener("click",()=>{ if (tutorial && !panel) lobby(); });
+  for (const [id,code] of [["dash-card","Space"],["pulse-card","KeyE"]]) {
+    hud.ui[id].addEventListener("click",() => {
+      if (!renderer || panel || match.phase!=="playing" || !match.actors[0].hp) return;
+      abilityFeedback(code);
+      input.press(code);
+      canvas.focus({preventScroll:true});
+    });
+  }
+  hud.ui.motion.addEventListener("click",() => {
+    reducedMotion = !reducedMotion;
+    if (renderer) renderer.reducedMotion = reducedMotion;
+    hud.motion(reducedMotion);
+    if (liveSolo()) canvas.focus({preventScroll:true});
+    requestFrame();
+  });
   hud.ui["edit-deck"].addEventListener("click", editDeck);
   hud.ui["crew-sheet"].addEventListener("click", crewSheet);
   hud.ui.vane.addEventListener("click",() => {
@@ -341,14 +499,27 @@
   }));
   hud.ui.pause.addEventListener("click", togglePause);
   document.getElementById("guide").addEventListener("click", guide);
+  document.getElementById("site-open").addEventListener("click",openSite);
+  document.getElementById("scene-noon").addEventListener("click",()=>changeScene("nov-noon"));
+  document.getElementById("scene-golden").addEventListener("click",()=>changeScene("nov-golden"));
+  document.getElementById("scene-overview").addEventListener("click",()=>{
+    if (!renderer || panel || match.phase!=="ready") return;
+    sceneOverview(!renderer.sceneOverview);
+  });
   hud.ui.audio.addEventListener("click", e => {
     sound.toggle();
-    if (e.detail && !panel) canvas.focus({preventScroll:true});
+    if (e.detail && (!panel || liveSolo())) canvas.focus({preventScroll:true});
   });
+  function abilityFeedback(code) {
+    const p = match.actors[0];
+    if (code==="Space" && match.relay?.carrier===0) hud.feedback(match,"搬緊核心：按 Q 傳波後先可以衝刺。");
+    else if (code==="Space" && p.dashCd>0.12) hud.feedback(match,"衝刺冷卻中 · " + p.dashCd.toFixed(1) + " 秒");
+    else if (code==="KeyE" && p.pulseCd>0.12) hud.feedback(match,"震波冷卻中 · " + p.pulseCd.toFixed(1) + " 秒");
+  }
   window.addEventListener("keydown", e => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    if (panel && e.key === "Tab") {
-      const controls = Array.from(hud.ui.dialog.querySelectorAll("button,input")).filter(node => !node.disabled);
+    if (!hud.ui.overlay.hidden && e.key === "Tab") {
+      const controls = Array.from(hud.ui.dialog.querySelectorAll("button,input,a")).filter(node => !node.disabled);
       const first = controls[0], last = controls.at(-1);
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
@@ -356,10 +527,13 @@
     }
     if (!renderer || e.repeat) return;
     if (e.code === "KeyM") { sound.toggle(); return; }
+    if (panel === "solo") { solo.key(e); return; }
     if (e.code === "KeyC") { e.preventDefault(); crewSheet(); return; }
+    if (e.code === "KeyG") { e.preventDefault(); openSite(); return; }
     if (e.code === "Escape") { e.preventDefault(); togglePause(); return; }
     if (e.key === "?" || e.code === "Slash") { e.preventDefault(); guide(); return; }
     if (panel) return;
+    if (e.target?.tagName === "SELECT") return;
     if (e.target?.tagName === "BUTTON" && (e.code === "Space" || e.code === "Enter")) return;
     if (e.code === "Enter") { e.preventDefault(); deploy(); return; }
     if (e.code === "KeyQ" && match.phase === "playing" && match.relay?.carrier === 0) {
@@ -379,13 +553,15 @@
     if (movementKeys.includes(e.code) || e.code === "Space" || e.code === "KeyE") {
       e.preventDefault();
       if (match.phase === "ready") deploy();
+      abilityFeedback(e.code);
       input.press(e.code);
     }
   });
-  window.addEventListener("keyup", e => input.keys.delete(e.code));
+  window.addEventListener("keyup", e => { input.keys.delete(e.code); courier.keys.delete(e.code); pilot.up(e.code); });
   window.addEventListener("resize", requestFrame);
   function leaveField() {
-    if (panel === "review") review.setPlaying(false);
+    if (panel === "solo") { if (liveSolo()) solo.pause(); }
+    else if (panel === "review") review.setPlaying(false);
     else if (renderer && match.phase === "playing") pauseMenu();
     else clearInput();
   }
@@ -409,6 +585,7 @@
   canvas.addEventListener("webglcontextlost", e => {
     e.preventDefault();
     review?.setPlaying(false);
+    solo?.clearInput();
     renderer = null;
     suspend();
     cancelFrame();
@@ -418,13 +595,28 @@
   });
   function openArena(restoring) {
     try {
-      renderer = new view.Renderer(canvas);
+      renderer = new view.Renderer(canvas,scenePreset);
+      renderer.reducedMotion = reducedMotion;
+      renderer.setEnvironment(scenePreset);
+      siteGuide.attach(renderer);
+      siteGuide.overview(false);
     } catch (error) {
       graphicsError(error);
       return;
     }
     if (restoring) {
-      if (match.phase === "ended") showResult();
+      if (solo) {
+        const session=solo;
+        try {
+          prepareSolo(session);
+          panel="solo"; session.restore();
+        } catch {
+          session.exit();
+          hud.feedback(match,session===pilot ? "引水場景未能恢復，已返回貨場。" : "空郵場景未能恢復，已返回貨場。");
+        }
+      }
+      else if (tutorial?.finished) showPracticeResult();
+      else if (match.phase === "ended") showResult();
       else pauseMenu();
     } else {
       // The portrait is cosmetic on devices that allow only one WebGL context.
@@ -434,5 +626,6 @@
   }
   canvas.addEventListener("webglcontextrestored", () => openArena(true));
   hud.reset(match);
+  hud.motion(reducedMotion);
   openArena(false);
 })();

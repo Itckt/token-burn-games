@@ -5,6 +5,16 @@
 })(globalThis, function () {
   'use strict';
 
+  const LOCAL = {
+    strider:{localName:'電弧快腳', localRole:'近戰突擊', localInfo:'平價快兵，貼身用雙刀打。適合補線；唔好單獨衝入大群敵人。'},
+    ram:{localName:'窯爐重盾', localRole:'前排坦克', localInfo:'248 耐久，行得慢但頂得。先出佢，再喺同一線補飛蜂或者迫擊炮。'},
+    wasp:{localName:'稜鏡飛蜂', localRole:'後排射手', localInfo:'隔住 3.15 格都射到，但身板薄。跟住重盾推進，留喺前排後面輸出。'},
+    mortar:{localName:'線圈迫擊', localRole:'遠程濺射', localInfo:'一炮 46 傷害，附近敵人再食 25 濺射。專打密集隊伍；5 能量要預早儲。'},
+    tender:{localName:'織線補手', localRole:'修理支援', localInfo:'幫同線範圍內最傷嘅隊友補 24 耐久。冇人要修理先開火，唔會復活已被毀機械。'},
+    splitpin:{localName:'雙釘孖仔', localRole:'雙人快兵', localInfo:'一張卡出兩部快兵，各有 62 耐久。適合護送推車、爭中心；小心迫擊炮濺射。'},
+    skiff:{localName:'摺扇截擊', localRole:'擋彈護航', localInfo:'每 4 秒擋一發敵方飛行彈，包括成粒迫擊炮彈。近戰同陷阱擋唔到。'}
+  };
+
   const CARDS = Object.freeze([
     {id:'strider', name:'Arc Strider', role:'Skirmisher', color:'#54eedf', cost:2, hp:108, speed:1.17, range:.92, damage:18, cycle:.66, shot:'arc', height:.91, scale:.53, label:1.85,
       info:'Fast twin blades close the gap on ranged units.'},
@@ -21,7 +31,7 @@
     {id:'skiff', name:'Pleat Skiff', role:'Interceptor', color:'#ffc990', cost:4, hp:118, speed:.82, range:2.15, damage:13, cycle:1.15, shot:'pulse', height:1.12, scale:.55, label:1.59,
       hover:true, screenRange:1.6, screenRecharge:4,
       info:'Its folding screen catches one enemy shot within 1.6 units every 4s, including a whole mortar shell. Its own pulse fires independently.'}
-  ].map(Object.freeze));
+  ].map(card => Object.freeze({...card, ...LOCAL[card.id]})));
   const CARD = Object.freeze(Object.fromEntries(CARDS.map(card => [card.id, card])));
   const UNIT = Object.freeze({...CARD, carrier:Object.freeze({
     id:'carrier', hp:185, speed:.64, range:.84, damage:0, height:.92, scale:.59, label:1.46

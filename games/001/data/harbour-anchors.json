@@ -1,0 +1,325 @@
+{
+  "title": "Tsim Sha Tsui game georeference snapshot",
+  "retrieved": "2026-11-26",
+  "attribution": "© OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "origin": {
+    "latitude": 22.29359,
+    "longitude": 114.16954
+  },
+  "unit": "metre",
+  "axes": {
+    "x": "east",
+    "z": "south"
+  },
+  "accuracy": {
+    "units": "1 world unit = 1 metre",
+    "anchors": "OSM/GeoNames point coordinates rounded by the cited public indexes; not building footprints.",
+    "layout": "Road topology, coastline and building footprints reconstructed approximately from the LCSD site plan; widths, heights except the Clock Tower and observation positions are authored estimates.",
+    "clock": "44m tower and 7m lightning rod: Antiquities and Monuments Office.",
+    "avenue": "Published length 440m; the playable route is an approximate reconstruction.",
+    "weather": "HKO 1991–2020 climate normals plus selectable simulated rain, not live observations."
+  },
+  "anchors": [
+    {
+      "id": "ferry",
+      "name": "尖沙咀天星碼頭",
+      "latitude": 22.29354,
+      "longitude": 114.16799,
+      "osm": "relation/14941144",
+      "source": "https://hk.geoview.info/jian_sha_ju_tian_xing_ma_tou_tsim_sha_tsui_star_ferry_pier,14941144r",
+      "projectedMetres": [
+        -159.4694074316654,
+        5.559754011466166
+      ],
+      "osmUrl": "https://www.openstreetmap.org/relation/14941144"
+    },
+    {
+      "id": "clock",
+      "name": "前九廣鐵路鐘樓",
+      "latitude": 22.29359,
+      "longitude": 114.16954,
+      "osm": "way/37664321",
+      "source": "https://mapcarta.com/W37664321",
+      "projectedMetres": [
+        0,
+        0
+      ],
+      "osmUrl": "https://www.openstreetmap.org/way/37664321"
+    },
+    {
+      "id": "culture",
+      "name": "香港文化中心",
+      "latitude": 22.29372,
+      "longitude": 114.17021,
+      "osm": "way/37664345",
+      "source": "https://mapcarta.com/25588672",
+      "projectedMetres": [
+        68.93193740613434,
+        -14.455360430602118
+      ],
+      "osmUrl": "https://www.openstreetmap.org/way/37664345"
+    },
+    {
+      "id": "space",
+      "name": "香港太空館",
+      "latitude": 22.29422,
+      "longitude": 114.17187,
+      "osm": "way/184731574",
+      "source": "https://mapcarta.com/25588674",
+      "projectedMetres": [
+        239.71852859172213,
+        -70.052900547239
+      ],
+      "osmUrl": "https://www.openstreetmap.org/way/184731574"
+    },
+    {
+      "id": "art",
+      "name": "香港藝術館",
+      "latitude": 22.29353,
+      "longitude": 114.17203,
+      "osm": "node/10578103641",
+      "source": "https://mapcarta.com/25588676",
+      "projectedMetres": [
+        256.1798867791127,
+        6.6717048137593995
+      ],
+      "osmUrl": "https://www.openstreetmap.org/node/10578103641"
+    },
+    {
+      "id": "garden",
+      "name": "梳士巴利花園",
+      "latitude": 22.29395,
+      "longitude": 114.17279,
+      "osm": "way/37664698",
+      "source": "https://mapcarta.com/W37664698",
+      "projectedMetres": [
+        334.37133816519736,
+        -40.03022888413657
+      ],
+      "osmUrl": "https://www.openstreetmap.org/way/37664698"
+    },
+    {
+      "id": "avenue",
+      "name": "星光大道西段",
+      "latitude": 22.2932,
+      "longitude": 114.17185,
+      "geonames": 6951519,
+      "source": "https://mapcarta.com/26248716",
+      "projectedMetres": [
+        237.6608588192121,
+        43.36608129101627
+      ],
+      "osmUrl": null
+    }
+  ],
+  "authoredLayout": {
+    "sitePlan": "https://www.lcsd.gov.hk/en/hkcc/common/images/Maps/HKCC%20Site%20Map_202212.pdf",
+    "bounds": {
+      "west": -220,
+      "east": 700,
+      "north": -200,
+      "south": 100
+    },
+    "coastline": [
+      [
+        -220,
+        0
+      ],
+      [
+        -180,
+        5
+      ],
+      [
+        -100,
+        27
+      ],
+      [
+        -40,
+        42
+      ],
+      [
+        40,
+        48
+      ],
+      [
+        150,
+        48
+      ],
+      [
+        240,
+        48
+      ],
+      [
+        360,
+        38
+      ],
+      [
+        490,
+        18
+      ],
+      [
+        650,
+        -35
+      ],
+      [
+        700,
+        -58
+      ]
+    ],
+    "roads": [
+      {
+        "id": "salisbury",
+        "name": "梳士巴利道",
+        "english": "Salisbury Road",
+        "from": [
+          -175,
+          -145
+        ],
+        "to": [
+          700,
+          -145
+        ],
+        "width": 23
+      },
+      {
+        "id": "canton",
+        "name": "廣東道",
+        "english": "Canton Road",
+        "from": [
+          -76,
+          -200
+        ],
+        "to": [
+          -76,
+          -69
+        ],
+        "width": 18
+      },
+      {
+        "id": "nathan",
+        "name": "彌敦道",
+        "english": "Nathan Road",
+        "from": [
+          248,
+          -200
+        ],
+        "to": [
+          248,
+          -145
+        ],
+        "width": 21
+      },
+      {
+        "id": "terminus",
+        "name": "天星碼頭巴士總站",
+        "english": "Star Ferry Bus Terminus",
+        "from": [
+          -178,
+          -43
+        ],
+        "to": [
+          -60,
+          -43
+        ],
+        "width": 24
+      }
+    ],
+    "footprints": {
+      "ferry": {
+        "cx": -159.4694074316654,
+        "cz": -3,
+        "width": 76,
+        "depth": 28,
+        "height": 12
+      },
+      "clock": {
+        "cx": 0,
+        "cz": 0,
+        "width": 9,
+        "depth": 9,
+        "height": 44,
+        "lightningRod": 7
+      },
+      "culture": {
+        "cx": 68.93193740613434,
+        "cz": -14.455360430602118,
+        "width": 114,
+        "depth": 66,
+        "height": 34
+      },
+      "space": {
+        "cx": 239.71852859172213,
+        "cz": -70.052900547239,
+        "width": 65,
+        "depth": 46,
+        "height": 21
+      },
+      "art": {
+        "cx": 256.1798867791127,
+        "cz": 6.6717048137593995,
+        "width": 78,
+        "depth": 43,
+        "height": 27
+      },
+      "garden": {
+        "cx": 334.37133816519736,
+        "cz": -40.03022888413657,
+        "width": 64,
+        "depth": 51,
+        "height": 0
+      },
+      "regent": {
+        "cx": 438,
+        "cz": -64,
+        "width": 115,
+        "depth": 75,
+        "height": 62
+      },
+      "musea": {
+        "cx": 580,
+        "cz": -96,
+        "width": 130,
+        "depth": 70,
+        "height": 42
+      },
+      "starHouse": {
+        "cx": -144,
+        "cz": -107,
+        "width": 91,
+        "depth": 63,
+        "height": 70
+      },
+      "peninsula": {
+        "cx": 180,
+        "cz": -182,
+        "width": 92,
+        "depth": 55,
+        "height": 69
+      }
+    },
+    "avenueRoute": [
+      [
+        238,
+        38
+      ],
+      [
+        360,
+        28
+      ],
+      [
+        490,
+        8
+      ],
+      [
+        650,
+        -45
+      ],
+      [
+        669,
+        -53
+      ]
+    ]
+  }
+}

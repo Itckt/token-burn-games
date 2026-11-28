@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#153f38">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <link rel="icon" href="data:,">
+  <title>九龍塘小巴 · Kowloon Minibus</title>
+  <link rel="stylesheet" href="minibus/service.css">
+  <script defer src="data/osm-kowloon-tong.js"></script>
+  <script defer src="src/math.js"></script>
+  <script defer src="src/mesh.js"></script>
+  <script defer src="src/terrain.js"></script>
+  <script defer src="src/architecture.js"></script>
+  <script defer src="src/moon-pool.js"></script>
+  <script defer src="src/collision.js"></script>
+  <script defer src="src/weather.js"></script>
+  <script defer src="src/simulation.js"></script>
+  <script defer src="src/hk-environment.js"></script>
+  <script defer src="src/renderer.js"></script>
+  <script defer src="minibus/district.js"></script>
+  <script defer src="minibus/world.js"></script>
+  <script defer src="minibus/service.js"></script>
+  <script defer src="minibus/drive.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><span class="bus-icon" aria-hidden="true"><i></i></span><div><strong>九龍塘小巴</strong><small>KOWLOON MINIBUS</small></div></div>
+    <nav aria-label="遊戲控制">
+      <a href="index.html" class="atlas-link">← 九龍慢遊 <span>Atlas</span></a>
+      <button id="bell-switch" type="button" aria-pressed="false" title="車鈴聲">車鈴 <span>Off</span></button>
+      <button id="open-help" type="button" aria-haspopup="dialog" aria-label="操作及地圖資料 Help">?</button>
+    </nav>
+  </header>
+  <main class="stage" id="stage">
+    <canvas id="bus-view" tabindex="0" aria-label="九龍塘小巴街景。W 加速，S 煞車，Space 開門。"></canvas>
+    <section id="departure" class="paper departure" aria-labelledby="departure-title">
+      <div class="destination"><span>由 FROM</span><b>九龍塘站</b><small>Kowloon Tong Station</small>
+        <span>往 TO</span><h1 id="departure-title">廣播大廈</h1><small>Broadcasting House</small></div>
+      <div class="dispatch">
+        <p>沿路停四個站，泊正站牌先開門。<br><span>Brake at each stop and open the doors. Steering is automatic.</span></p>
+        <div class="services" role="group" aria-label="班次難度">
+          <button id="choose-local" type="button" aria-pressed="true">街坊班 <small>Local</small></button>
+          <button id="choose-express" type="button" aria-pressed="false">黃昏快班 <small>Express</small></button>
+        </div>
+        <p id="service-rules" class="detail"></p>
+        <button class="primary" id="depart" type="button">開車 <span>Start shift →</span></button>
+        <p id="best-record" class="record"></p>
+      </div>
+    </section>
+    <section id="next-stop-board" class="stop-board" aria-label="下一站" hidden>
+      <div class="board-head"><span>下一站 NEXT STOP</span><b id="stop-count"></b></div>
+      <strong id="stop-name"></strong><span id="stop-english"></span>
+      <div class="approach"><b id="stop-distance"></b><span id="stop-range"></span></div>
+      <div id="dock-guide" hidden><small>即時煞停位置 · Brake forecast</small><div class="dock-track"><i id="dock-zone"></i><b id="dock-pointer"></b></div></div>
+    </section>
+    <aside class="map-paper" id="route-map" aria-label="街道圖">
+      <div class="map-title"><strong>行車路線</strong><span>N ↑</span></div>
+      <canvas id="bus-map" width="420" height="260" aria-label="九龍塘街道圖，四個站由一至四順序編號"></canvas>
+      <div class="map-foot"><span id="street-name"></span><small id="street-english"></small></div>
+    </aside>
+    <div class="bay-marker" id="bay-marker" aria-hidden="true" hidden></div>
+    <div class="drive-cue" id="drive-cue" role="status" hidden></div>
+    <section id="pause-panel" class="paper overlay" aria-labelledby="pause-title" hidden>
+      <p class="overline">休息站 · PAUSED</p><h2 id="pause-title">泊低一陣。</h2><p>行車同計時已暫停。</p>
+      <button id="resume" class="primary" type="button">繼續行車 <span>Resume →</span></button>
+      <button id="leave-shift" class="plain" type="button">重新揀班次 · Change shift</button>
+    </section>
+    <section id="trip-ticket" class="paper overlay receipt" aria-labelledby="ticket-heading" hidden>
+      <p id="ticket-mode" class="overline"></p><h2 id="ticket-heading"></h2><p id="ticket-summary"></p>
+      <ol id="call-results" aria-label="各站評分"></ol><p id="ticket-best" class="detail"></p>
+      <button id="replay" class="primary" type="button">再揸一轉 <span>Replay →</span></button>
+      <button id="new-shift" class="plain" type="button">揀其他班次 · Change shift</button>
+    </section>
+    <section id="graphics-error" class="paper overlay" role="alert" hidden><h2>街景暫停</h2><p id="graphics-detail"></p><button class="primary" id="retry-view" type="button">重開街景 · Retry</button></section>
+    <noscript><p class="paper overlay">Enable JavaScript to drive the minibus.</p></noscript>
+  </main>
+  <section class="cab" aria-label="駕駛控制">
+    <div class="instruments"><div class="speed"><b id="speed">0</b><span>km/h</span></div>
+      <div class="clock"><small id="clock-label">行車時間</small><b id="trip-clock">0:00</b></div></div>
+    <div class="pedals" role="group" aria-label="油門、煞車同車門">
+      <button type="button" id="throttle"><kbd>W ↑</kbd><span>油門 <small>Drive</small></span></button>
+      <button type="button" id="brake"><kbd>S ↓</kbd><span>煞車 <small>Brake</small></span></button>
+      <button type="button" id="doors"><kbd>Space</kbd><span id="door-label">開門 <small>Doors</small></span></button>
+    </div>
+    <button type="button" id="pause" disabled>暫停 <small>Esc</small></button>
+  </section>
+  <footer><span id="scene-time"></span><span id="geo-position"></span><span>(c) OpenStreetMap contributors · ODbL</span></footer>
+  <dialog id="bus-help" aria-labelledby="help-title">
+    <div class="help-head"><h2 id="help-title">司機手冊 <small>Driver's guide</small></h2><button id="close-help" aria-label="關閉手冊" type="button">×</button></div>
+    <dl><dt>W / ↑</dt><dd>按住油門加速，放手滑行。<small>Hold to accelerate. Release to coast.</small></dd>
+      <dt>S / ↓</dt><dd>白色指針預計即時煞停位置，入黃格就按住煞車。<small>Brake when the white forecast pointer enters the amber zone. Aim for its centre.</small></dd>
+      <dt>Space</dt><dd>停定開門，泊位相差 1.5 米內得滿分。<small>Open the doors at a standstill. Within 1.5 m earns 100 points.</small></dd>
+      <dt>Esc</dt><dd>暫停或繼續。<small>Pause or resume the shift.</small></dd></dl>
+    <p>飛站可以重試，會加五秒，嗰站得 50 分。錯過快班時限可以即時再玩。手機按住畫面下方油門、煞車掣。</p>
+    <details><summary>地圖及班次資料 · Map notes</summary><p>道路、地名、鐵路同有記錄嘅樓高取自隨遊戲附送嘅九龍塘 OSM 數據。建築外框喺呢份快照只剩一個頂點，所以按用途同街道方向估算外形。站位同班次為遊戲設計。陽光按 2026 年 11 月 26 日香港時間計算。</p><p>Street lines, station records and tagged heights come from the bundled map. Building outlines and untagged heights are estimated. This is a fictional service.</p></details>
+  </dialog>
+</body>
+</html>

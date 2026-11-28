@@ -1,10 +1,11 @@
 (function (root, factory) {
   const common = typeof module === 'object' && module.exports;
   const load = name => common ? require('./' + name + '.js') : root.Rift[name];
-  const api = factory(load('math'), load('signal'), load('roster'), load('drills'), load('coils'), load('freight'), load('salvage'), load('projectiles'));
+  const api = factory(load('math'), load('signal'), load('roster'), load('drills'), load('coils'), load('freight'), load('salvage'), load('projectiles'), load('transit'),
+    common ? require('./bridge-relay') : root.Rift.bridgeRelay);
   if (common) module.exports=api;
   else (root.Rift=root.Rift||{}).battle=api;
-})(globalThis, function (M, Signal, Roster, Drills, Coils, Freight, Salvage, Projectiles) {
+})(globalThis, function (M, Signal, Roster, Drills, Coils, Freight, Salvage, Projectiles, Transit, Bridge) {
   'use strict';
 
   const STEP=1/30, DURATION=Drills.FORMATS.standard.duration, MAX_ENERGY=10, ENERGY_RATE=.46, CARD_LOCK=.78;
@@ -25,11 +26,12 @@
   function create(options={}) {
     const mode = typeof options.mode === 'string' && Object.hasOwn(Drills.FORMATS, options.mode) ? options.mode : 'standard';
     const {duration, seed = 73} = Drills.FORMATS[mode];
-    const s={mode, duration, deck:Roster.deckOrDefault(options.deck), objective:null, repaired:[0,0], intercepted:[0,0],
+    const s={mode, duration, difficulty:Drills.difficultyFor(mode,options.difficulty),
+      deck:Roster.deckOrDefault(options.deck), objective:null, repaired:[0,0], intercepted:[0,0],
       phase:'ready',resumePhase:'ready',time:duration,age:0,nextId:1,units:[],towers:[],shots:[],effects:[],log:[],
       energy:[7,7],locks:[{},{}],emitted:[[0,0],[0,0]],ai:options.ai!==false,aiIn:2.9,
       random:M.seeded(options.seed ?? seed),winner:null,reason:'',deployed:[0,0],destroyed:[0,0],
-      cache:Signal.create(), captures:[0,0], coils:Coils.create(),
+      cache:Signal.create(), captures:[0,0], coils:Coils.create(), transit:Transit.create(),
       guards:Array.from({length:2}, () => ({lane:null, until:0, readyAt:0, blocked:0}))};
     for (let team=0;team<2;team++) for (let lane=0;lane<2;lane++) {
       s.towers.push({id:s.nextId++,tower:true,team,lane,x:-direction(team)*TOWER_X,z:LANES[lane],hp:TOWER_HP,maxHp:TOWER_HP,cooldown:.5,fire:0,hit:0,aim:0});
@@ -40,6 +42,7 @@
       spawn(s,0,1,'strider',-1.72,-.15);
       spawn(s,1,0,'strider',1.70,.13); spawn(s,1,1,'wasp',3.0,.15); spawn(s,1,1,'ram',4.72,-.23);
     }
+    s.aiIn *= Drills.RIVALS[s.difficulty].cadence;
     log(s, Drills.FORMATS[mode].opening);
     return s;
   }
@@ -116,6 +119,39 @@
     if (result.ok) log(s, (team === 0 ? 'You set' : 'Vanta set') + ' a snare coil in Lane ' + laneName(lane) + '.', team);
     return result;
   }
+  function transfer(s, team, fromLane) {
+    const error = Transit.canTransfer(s, team, fromLane);
+    if (error) return {ok:false, error};
+    const unit = Transit.candidate(s, team, fromLane), toLane = 1 - fromLane, fromZ = unit.z;
+    const offset = unit.z - LANES[fromLane];
+    unit.lane = toLane;
+    unit.z = unit.prevZ = LANES[toLane] + offset;
+    unit.prevX = unit.x;
+    unit.moving = false;
+    s.energy[team] = Math.max(0, s.energy[team] - Transit.COST);
+    s.transit.readyAt[team] = s.age + Transit.RECHARGE;
+    s.transit.moved[team]++;
+    // Existing homing shots keep their target and follow it into the new lane;
+    // interception and splash must then use that destination lane as well.
+    for (const shot of s.shots) if (shot.targetId === unit.id) {
+      shot.lane = toLane;
+      shot.tx = unit.x;
+      shot.tz = unit.z;
+    }
+    const leave = effect(s, 'transfer', unit.x, fromZ, .25, team, .65);
+    Object.assign(leave, {tx:unit.x, ty:.25, tz:unit.z});
+    const arrive = effect(s, 'transfer', unit.x, unit.z, .25, team, .65);
+    Object.assign(arrive, {tx:unit.x, ty:.25, tz:fromZ, reverse:true});
+    log(s, (team === 0 ? 'You moved ' : 'Vanta moved ') + UNIT[unit.cardId].name +
+      ' over the footbridge: ' + laneName(fromLane) + ' → ' + laneName(toLane) + '.', team, 'transfer');
+    return {ok:true, unit, fromLane, toLane};
+  }
+  function linkRush(s, team, lane) {
+    s.energy[team] = Math.min(MAX_ENERGY, s.energy[team] + 1);
+    effect(s, 'cache', 0, LANES[lane], .28, team, .85);
+    log(s, (team === 0 ? 'You linked' : 'Vanta linked') + ' the green Lane ' + laneName(lane) +
+      ' route. +1 point, +1 energy.', team, 'greenlight');
+  }
   function dischargeCoil(s, team, field, count) {
     effect(s, 'snare', Coils.SOCKETS[field.socket], LANES[field.lane], .27, team, .55);
     const targets = count === 1 ? '1 machine' : count + ' machines';
@@ -173,6 +209,10 @@
         else if (cart.escorts[0] > cart.escorts[1]) weight += 1 + Math.max(0, cart.x) / Freight.DOCK;
       }
       if (s.mode === 'salvage') weight += Salvage.lanePriority(s, lane);
+      if (s.mode === 'rush' && s.objective.lane === lane && s.objective.phase !== 'claimed') weight += 1.6;
+      if (s.mode === 'bridge' && Bridge.gates[s.objective.score[1]]?.lane === lane) {
+        weight += 2 - Bridge.linkedCrew(s, 1, lane) * .7;
+      }
       for (const u of s.units) if (u.lane===lane) weight+=u.team===0?.34+(u.x+7)*.045:-.4;
       return weight;
     });
@@ -220,10 +260,15 @@
     s.phase='ended'; s.winner=winner; s.reason=reason;
     log(s,winner===null?'Match drawn.':winner===0?'Your circuit won the match.':'Vanta won the match.',winner,'result');
   }
-  function checkEnd(s) {
-    if (s.phase==='ended') return;
+  function relayTotals(s) {
     const hp=[0,0], standing=[0,0];
     for (const t of s.towers) {hp[t.team]+=t.hp; if (t.hp>0) standing[t.team]++;}
+    const towerLead = standing[0] - standing[1], hpLead = hp[0] - hp[1];
+    return {hp, standing, towerLead, hpLead, lead:towerLead || hpLead};
+  }
+  function checkEnd(s) {
+    if (s.phase==='ended') return;
+    const {standing,lead}=relayTotals(s);
     s.destroyed=[2-standing[1],2-standing[0]];
     if (s.mode !== 'standard') {
       const result = Drills.outcome(s);
@@ -231,8 +276,7 @@
     } else if (!standing[0] || !standing[1]) {
       finish(s,standing[0]===standing[1]?null:standing[0]>standing[1]?0:1,'Relay destruction');
     } else if (s.time<=0) {
-      const difference=standing[0]-standing[1] || hp[0]-hp[1];
-      finish(s,difference===0?null:difference>0?0:1,'Time limit');
+      finish(s,lead===0?null:lead>0?0:1,'Time limit');
     }
   }
   function advanceTowers(s, dt, damage) {
@@ -278,8 +322,8 @@
       }
       if (Coils.isSnared(u, s.age)) continue;
       const dir=direction(u.team);
-      let travel=c.speed*dt;
-      if (s.mode === 'salvage') travel = Math.min(travel, TOWER_X - u.x * dir);
+      let travel=c.speed*dt*(Transit.activeLane(s) === u.lane ? Transit.BOOST : 1);
+      if (s.mode === 'salvage' || s.mode === 'bridge') travel = Math.min(travel, TOWER_X - u.x * dir);
       for (const other of s.units) {
         // The service sled hugs the rail so reinforcements can overtake it.
         if (other.cardId === 'carrier') continue;
@@ -337,6 +381,14 @@
     }
   }
   function advanceObjective(s, from) {
+    if (s.mode === 'bridge') {
+      Bridge.advance(s, from, s.age, bridgeHandoff);
+      return;
+    }
+    if (s.mode === 'rush') {
+      Transit.advanceRush(s, from, s.age, linkRush);
+      return;
+    }
     if (s.mode === 'salvage') {
       Salvage.advance(s, bankFuses);
       return;
@@ -354,18 +406,26 @@
       log(s, (team === 0 ? 'You secured' : 'Vanta secured') + ' the Lane ' + laneName(lane) + ' signal cache.', team, 'cache');
     }
   }
+  function bridgeHandoff(s, team, leg) {
+    const gate = Bridge.gates[leg];
+    effect(s, 'handoff', -direction(team)*Bridge.THRESHOLD, LANES[gate.lane], .38, team, .85);
+    log(s, (team === 0 ? 'You reached ' : 'Vanta reached ') + gate.landmark.en +
+      ' · ' + Math.round(gate.meters) + ' m.', team, 'handoff');
+  }
   function advanceOpponent(s, dt) {
     if (s.mode === 'watch') {
       const wave = Drills.sendWave(s, spawn);
       if (wave) log(s, 'Wave ' + wave + ' entered Lane B.', 1, 'wave');
     } else if (s.ai && (s.aiIn-=dt)<=0) {
+      const fromLane = Transit.aiTransferLane(s);
+      if (fromLane !== null) transfer(s, 1, fromLane);
       const lane = aiGuardLane(s);
       if (lane !== null) guard(s, 1, lane);
       const move=aiChoice(s);
       if (move) deploy(s,1,move.lane,move.id);
-      const coil = !Drills.FORMATS[s.mode].drill && Coils.aiPlacement(s);
+      const coil = s.difficulty !== 'relaxed' && !Drills.FORMATS[s.mode].drill && Coils.aiPlacement(s);
       if (coil) placeCoil(s, 1, coil.lane, coil.socket);
-      s.aiIn=move?3.25+s.random()*2.7:1.1;
+      s.aiIn=(move?3.25+s.random()*2.7:1.1)*Drills.RIVALS[s.difficulty].cadence;
     }
   }
   function step(s, dt) {
@@ -406,5 +466,5 @@
     get alpha(){return this.carry/STEP;}
   }
   return {STEP,DURATION,MAX_ENERGY,ENERGY_RATE,CARD_LOCK,LANES,TOWER_X,TOWER_HP,CARDS,CARD,create,spawn,deploy,canDeploy,pause,aiChoice,targetFor,shotPoint:Projectiles.point,checkEnd,tick,formatTime,laneName,FixedClock,
-    GUARD_TIME,GUARD_RECHARGE,isGuarded,canGuard,guard,deploymentSites,placeCoil,freightRailZ};
+    GUARD_TIME,GUARD_RECHARGE,isGuarded,canGuard,guard,deploymentSites,placeCoil,freightRailZ,transfer,relayTotals};
 });

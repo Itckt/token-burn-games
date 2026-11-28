@@ -67,9 +67,15 @@ class Element extends Events {
 }
 
 function loadPage(options = {}) {
+  const entry = options.entry || 'index.html';
+  const markup = options.entry ? fs.readFileSync(path.join(root,entry),'utf8') : html;
+  const files = options.entry ? Array.from(markup.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g),
+    m=>path.join(path.dirname(entry),m[1])) : scripts;
+  const canvasId = options.canvasId || 'harbour';
   const gl = new RecordingGL(options), ids = new Map(), routes = [], speeds = [], errors = [];
   const document = new Events(), win = new Events();
   const frames = new Map();
+  const timers = new Map();
   const blobUrls = new Map();
   let now=0, nextId=0, nextUrl=0;
   function make(tag,attrs = {}) {
@@ -84,7 +90,7 @@ function loadPage(options = {}) {
           return el.ink;
         }
         assert.equal(type,'webgl');
-        assert.equal(el,ids.get('harbour'));
+        assert.equal(el,ids.get(canvasId));
         return options.noWebGL ? null : gl;
       };
     }
@@ -95,7 +101,7 @@ function loadPage(options = {}) {
     }
     return el;
   }
-  for (const [,tag,rest] of html.matchAll(/<([a-z][a-z0-9]*)\b([^>]*)>/g)) {
+  for (const [,tag,rest] of markup.matchAll(/<([a-z][a-z0-9]*)\b([^>]*)>/g)) {
     const attrs={};
     for (const [,name,value] of rest.matchAll(/\s+([\w-]+)(?:="([^"]*)")?/g)) attrs[name]=value || '';
     if (!attrs.id && !Object.hasOwn(attrs,'data-route') && !Object.hasOwn(attrs,'data-speed')) continue;
@@ -104,8 +110,8 @@ function loadPage(options = {}) {
     if (Object.hasOwn(attrs,'data-route')) { el.icon=make('canvas'); routes.push(el); }
     if (Object.hasOwn(attrs,'data-speed')) speeds.push(el);
   }
-  const canvas=ids.get('harbour');
-  for (const [,id,body] of html.matchAll(/<select id="([^"]+)"[^>]*>([\s\S]*?)<\/select>/g)) {
+  const canvas=ids.get(canvasId);
+  for (const [,id,body] of markup.matchAll(/<select id="([^"]+)"[^>]*>([\s\S]*?)<\/select>/g)) {
     ids.get(id).options = Array.from(body.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g),
       ([,value,label]) => ({value,label}));
   }
@@ -124,8 +130,11 @@ function loadPage(options = {}) {
     if (selector === '[data-speed]') return speeds;
     throw new Error('Unrecognised selector '+selector);
   };
-  const location=new URL('file:///nightferry/index.html'+(options.address || ''));
+  const location=new URL('file:///nightferry/'+entry+(options.address || ''));
   const globals=vm.createContext({document, window:win, location, URLSearchParams, devicePixelRatio:options.dpr || 1,
+    localStorage: options.storage,
+    setTimeout: (fn, delay = 0) => { timers.set(++nextId, {fn, at:now + delay}); return nextId; },
+    clearTimeout: id => timers.delete(id),
     URL: {createObjectURL(blob) {
       const url = 'blob:postcard-' + (++nextUrl);
       blobUrls.set(url, blob);
@@ -135,11 +144,12 @@ function loadPage(options = {}) {
     matchMedia:()=>({matches:!!options.reduced}),
     requestAnimationFrame:fn=>{ frames.set(++nextId,fn); return nextId; },
     cancelAnimationFrame:id=>frames.delete(id)});
-  for (const file of scripts) {
+  for (const file of files) {
     new vm.Script(fs.readFileSync(path.join(root,file),'utf8'),{filename:file}).runInContext(globals);
   }
   function tick(milliseconds = 1000/60) {
     now+=milliseconds;
+    for (const [id, timer] of [...timers]) if (timer.at <= now) { timers.delete(id); timer.fn(); }
     gl.draws=[];
     const callbacks=[...frames.values()]; frames.clear();
     callbacks.forEach(fn=>fn(now));

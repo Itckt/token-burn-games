@@ -72,7 +72,7 @@
         write('guard-instruction', boarding.instruction(ride));
         byId('departure-bell').disabled = !online || ride.paused || aspect !== 2;
       }
-      const name = daylight.shifts[ride.clock.shift].name, clock = daylight.clockLabel(ride.clock);
+      const name = ride.clock.hongKong ? '香港 HKT' : daylight.shifts[ride.clock.shift].name, clock = daylight.clockLabel(ride.clock);
       write('shift-name', name); write('service-clock', clock);
       byId('shift-toggle').setAttribute('aria-label', 'Change shift. ' + name + ', service time ' + clock);
     }

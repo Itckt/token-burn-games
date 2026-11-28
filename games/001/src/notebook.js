@@ -45,7 +45,7 @@
     }
   }
   class Notebook extends Collection {
-    constructor(places, getStorage) { super(places,getStorage,PREFIX); }
+    constructor(places, getStorage, prefix=PREFIX) { super(places,getStorage,prefix); }
     get stamps() { return this.entries; }
   }
   return {PREFIX, REACH, pressAt, Collection, Notebook};

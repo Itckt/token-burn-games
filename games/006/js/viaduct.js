@@ -10,6 +10,45 @@
   const lantern = paint(0xffdfad, 0, 0.96), roof = paint(0x525a66);
   const walls = [0xd7d8db, 0xb9cdd2, 0xddc7b0, 0xbdbecf].map(color =>
     paint(color, 29, 0, { scale: [10.4, 11.6] }));
+  const shopInks = [0xffd48b,0x96f6d3,0xffb9a4,0xbbe6ff];
+  const signBack = paint(0x19363a), aircon = paint(0xb6bab1);
+
+  function roofAndAircon(m, building, index) {
+    const { x, top, far, near } = building;
+    // A few boxed window units and a raised metal water tank give the towers
+    // a local silhouette without loading models or changing their draw pass.
+    for (const offset of [-1.85,1.20]) for (const drop of [2.8,5.7]) {
+      const left = x + offset, y = top - drop;
+      m.box(left,y,near+0.03,left+0.62,y+0.42,near+0.34,aircon);
+      m.quad([left+0.06,y+0.06,near+0.345],[left+0.56,y+0.06,near+0.345],
+        [left+0.56,y+0.36,near+0.345],[left+0.06,y+0.36,near+0.345],paint(0xe4e7dc,28));
+    }
+    if (index % 2) {
+      const z = far+4.6;
+      for (const dx of [-0.54,0.54]) m.box(x+dx-0.07,top+0.24,z-0.46,x+dx+0.07,top+0.61,z+0.46,girder);
+      m.box(x-0.70,top+0.59,z-0.56,x+0.70,top+1.72,z+0.56,metal);
+      for (const y of [top+0.66,top+1.25,top+1.69]) {
+        m.box(x-0.73,y,z-0.59,x+0.73,y+0.045,z+0.59,lip);
+      }
+    }
+  }
+
+  function shopSign(m, building, side, number, landmark) {
+    const { a, b, top, near } = building;
+    const x = side > 0 ? a-0.21 : b+0.21;
+    const far = landmark ? -8.72 : near-4.90, close = far+1.44;
+    const y1 = landmark ? 7.0 : Math.max(4.6,top-0.50), y0 = y1-5.76;
+    m.box(x-0.07,y0-0.11,far-0.10,x+0.07,y1+0.11,close+0.10,signBack);
+    const face = x - side*0.075, front = side > 0 ? far : close, back = side > 0 ? close : far;
+    const ink = { ...paint(0xffffff,21,0.92), uvRect: [0.5+number*0.125+0.002,0.004,0.121,0.992] };
+    m.quad([face,y0,front],[face,y0,back],[face,y1,back],[face,y1,front],ink);
+    const rim = paint(shopInks[number],0,0.88);
+    for (const z of [far-0.07,close+0.07]) m.tube([face,y0-0.08,z],[face,y1+0.08,z],0.023,rim,4);
+    for (const y of [y0+1.1,y1-0.8]) {
+      const wall = side > 0 ? a : b;
+      m.box(Math.min(x,wall),y,far+0.12,Math.max(x,wall),y+0.06,far+0.19,girder);
+    }
+  }
 
   function shuttleTrack(m, far, near) {
     m.box(TRACK_X-2.38,-1.22,far,TRACK_X+2.38,0.17,near,concrete);
@@ -100,12 +139,21 @@
       m.box(a, -16, far, b, top, near, walls[Math.floor(random() * walls.length)]);
       m.box(a - 0.13, top, far - 0.13, b + 0.13, top + 0.24, near + 0.13, roof);
       m.box(a + 1.1, top + 0.24, far + 1, x + 0.6, top + 1.3, far + 3.4, concrete);
+      const building = { x, a, b, top, far, near };
+      roofAndAircon(m,building,index);
+      return building;
     }
     for (const side of [-1, 1]) {
       if (side === 1 && !foothills && index * CHUNK === span.start + 96) {
         rooftopCourt(m, track + 15.6);
       } else if (!foothills || random() > 0.48) {
-        tower(track + side * (19 + random() * 14), 5.5 + random() * 4, random() * 11 - 3, 6 + random() * 5);
+        const x = track + side * (19 + random() * 14), width = 5.5 + random() * 4;
+        const top = random() * 11 - 3, depth = 6 + random() * 5;
+        const landmark = !foothills && side > 0 && index === 15;
+        const building = landmark ? tower(track+18.4,6.6,8.6,10) : tower(x,width,top,depth);
+        if (landmark || (!foothills && index % 3 === 1 && top > 4.7)) {
+          shopSign(m,building,side,landmark ? 0 : (index + (side > 0 ? 1 : 0)) % 4,landmark);
+        }
       }
       tower(track + side * (44 + random() * 14), 8 + random() * 6, 4 + random() * (foothills ? 9 : 18), 9 + random() * 3);
     }

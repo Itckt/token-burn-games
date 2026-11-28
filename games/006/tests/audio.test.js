@@ -190,3 +190,20 @@ test('the approach motif sounds once per leg and enabling sound midway through a
   assert.equal(motif().length, 3);
   reach('Arriving', 'Lok Fu'); assert.equal(motif().length, 6);
 });
+
+test('short-run sound is opt-in, plays one finite gate motif, and mutes independently of the suspended cab', async () => {
+  const {p,contexts}=audioFixture(); p.run();
+  p.api.railDiorama.createRenderer=()=>({scene:{pois:[]},render(){},project:()=>({visible:false}),dispose(){}});
+  p.id('rail-open').fire('click'); p.run(3); assert.equal(contexts.length,0);
+  await p.id('rail-sound').fire('click').done;
+  const ctx=contexts[0]; assert.equal(ctx.gains[0].gain.value,0);
+  assert.equal(p.id('sound').getAttribute('aria-pressed'),'true');
+  p.key('KeyW'); p.run(300,100);
+  assert.deepEqual(ctx.tones.slice(2).map(t=>t.frequency.value),[440,349]);
+  const output=ctx.tones.at(-1).connected.connected;
+  assert.equal(output.connected,ctx.destination); assert.ok(output.gain.value>0);
+  p.doc.hidden=true; p.doc.fire('visibilitychange'); assert.equal(output.gain.value,0);
+  p.doc.hidden=false; p.doc.fire('visibilitychange'); p.id('rail-close').fire('click'); p.run();
+  assert.equal(output.gain.value,0); assert.ok(ctx.gains[0].gain.value>0);
+  assert.equal(ctx.tones.length,4);
+});

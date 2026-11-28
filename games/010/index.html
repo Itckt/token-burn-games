@@ -1,17 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-HK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f5eb">
-  <title>Half Past Tea · Pocket Places</title>
+  <title>半刻茶餐廳 · Temple Street Tea Run</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script defer src="js/math.js"></script>
+  <script defer src="js/hk-climate.js"></script>
+  <script defer src="js/neighbourhood.js"></script>
   <script defer src="js/mesh.js"></script>
   <script defer src="js/blinds.js"></script>
   <script defer src="js/toast.js"></script>
   <script defer src="js/till.js"></script>
+  <script defer src="js/ymt-art.js"></script>
   <script defer src="js/art.js"></script>
   <script defer src="js/fan.js"></script>
   <script defer src="js/tea.js"></script>
@@ -34,6 +37,15 @@
   <script defer src="js/table-service.js"></script>
   <script defer src="js/postcard.js"></script>
   <script defer src="js/gestures.js"></script>
+  <script defer src="js/shift.js"></script>
+  <script defer src="js/discovery.js"></script>
+  <script defer src="js/experience.js"></script>
+  <script defer src="js/place-context.js"></script>
+  <script defer src="js/delivery-routes.js"></script>
+  <script defer src="js/delivery.js"></script>
+  <script defer src="js/district-model.js"></script>
+  <script defer src="js/district-view.js"></script>
+  <script defer src="js/delivery-desk.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -76,88 +88,85 @@
             <path d="m12.2 17.2 12.4-6.3m-8.3 8.5 12.4-6.3"/>
           </g><path d="m11.2 19.4 5.1 2.6v5.1l-5.1-2.5Z" fill="#eab888"/>
         </svg>
-        <span>Pocket Places</span>
+        <span>半刻 <small>HALF PAST TEA</small></span>
       </div>
+      <span class="open-sign"><i></i> 營業中 <span id="shop-time">15:30 HKT</span></span>
       <button class="guide-button" id="guide-open" type="button" aria-haspopup="dialog">
-        <svg class="icon"><use href="#i-help"/></svg>How to explore
+        <svg class="icon"><use href="#i-help"/></svg>玩法同操作
       </button>
     </div>
   </header>
 
   <main class="wrap" id="main">
-    <section class="intro" aria-labelledby="scene-title">
-      <div>
-        <p class="eyebrow"><span class="red-rule"></span>Interactive diorama</p>
-        <div class="title-line"><h1 id="scene-title">Half Past Tea</h1><span class="name-seal" lang="zh-Hant" aria-label="半刻">半<br>刻</span></div>
-        <p class="intro-copy">Take a seat in a miniature cha chaan teng. Pick an object to open its slip, dress the French toast or work the till.</p>
+    <section class="delivery-room" id="delivery-room" aria-labelledby="scene-title">
+      <div class="intro run-intro">
+        <div><p class="eyebrow"><span class="red-rule"></span>YAU MA TEI · 九龍油麻地</p>
+          <h1 id="scene-title">街坊送茶 <em lang="en">Temple Street Tea Run</em></h1>
+          <p class="intro-copy">沿住榕樹頭踩一轉單車。停準三個街口，親手將熱奶茶交畀街坊。</p>
+        </div>
+        <a class="shop-link" id="shop-link" href="#shop-desk">入舖沖茶 <span aria-hidden="true">↓</span></a>
       </div>
-      <div class="postmark" aria-label="Kowloon Tong, Hong Kong">
-        <svg class="post-waves" viewBox="0 0 100 40" aria-hidden="true"><path d="M1 9c14-8 24 8 41 0s25 6 41-1l16-3M1 18c14-8 24 8 41 0s25 6 41-1l16-3M1 27c14-8 24 8 41 0s25 6 41-1l16-3"/></svg>
-        <div class="post-oval" aria-hidden="true"><span lang="zh-Hant">九 龍 塘</span><b>Kowloon Tong</b><small>Hong Kong</small></div>
+      <div class="run-layout">
+        <div class="run-map" id="run-map">
+          <div class="run-map-head"><div class="district-sign"><b id="run-road-zh">榕樹頭</b><span id="run-road-en" lang="en">YUNG SHU TAU</span></div>
+            <div class="run-map-tools"><button type="button" id="run-camera" aria-pressed="true" title="行車時拉近鏡頭跟住單車"><svg class="icon" aria-hidden="true"><use href="#i-lens"/></svg>跟車</button><button type="button" id="run-light" title="切換午後同入夜街景"><svg class="icon" aria-hidden="true"><use id="run-light-glyph" href="#i-day"/></svg><span id="run-clock">15:30 HKT</span></button></div>
+          </div>
+          <div class="run-stage" id="run-stage" tabindex="0" role="group" aria-label="外賣街圖，單車自動沿路行，撳空白鍵或點圖煞車" aria-describedby="run-help">
+            <canvas id="run-canvas" aria-hidden="true"></canvas><canvas id="run-plan" aria-hidden="true" hidden></canvas>
+            <span class="run-compass" aria-hidden="true"><b>N</b><i id="run-north"></i></span>
+            <span class="map-caption" id="run-label-temple">天后廟</span><span class="map-caption" id="run-label-garden">榕樹頭花園</span>
+            <span class="stop-pin" id="run-pin-0">1</span><span class="stop-pin" id="run-pin-1">2</span><span class="stop-pin" id="run-pin-2">3</span>
+            <span class="stop-pin" id="run-sign-0" aria-hidden="true" hidden>A</span><span class="stop-pin" id="run-sign-1" aria-hidden="true" hidden>B</span><span class="stop-pin" id="run-sign-2" aria-hidden="true" hidden>C</span>
+            <span class="rider-pin" id="run-rider" aria-label="單車位置">你</span>
+          </div>
+          <div class="run-map-foot"><span><i></i>送茶路線 <b id="run-length">234 m</b></span><small id="run-map-kind">街區模型 · 3D</small><small>(c) OpenStreetMap contributors</small></div>
+        </div>
+        <section class="run-docket" aria-labelledby="run-stop">
+          <div class="docket-head"><span><svg class="icon" aria-hidden="true"><use href="#i-slip"/></svg>外賣單 <small lang="en">DELIVERY</small></span><label class="context-season"><select id="run-route" aria-label="揀送茶路單 · Delivery route"><option value="outbound">直送 · Direct</option><option value="market">認路 · Market</option></select></label><b id="run-number">01 / 03</b></div>
+          <h2 id="run-stop">街市街 × 廟街</h2><p class="run-address" id="run-address" lang="en">Market Street / Temple Street</p>
+          <ol class="run-stops" aria-label="三杯外賣進度"><li id="run-stop-0"><b>1</b><span id="run-name-0">街市街</span></li><li id="run-stop-1"><b>2</b><span id="run-name-1">上海街</span></li><li id="run-stop-2"><b>3</b><span id="run-name-2">廟街北口</span></li></ol>
+          <div class="trip-meter" id="trip-meter">
+            <div class="trip-readings"><div><span>距交收點 <small>TO STOP</small></span><strong><b id="run-distance">46</b> m</strong></div><div><span>車速 <small>SPEED</small></span><strong><b id="run-speed">0</b> km/h</strong></div><div><span>煞停需 <small>BRAKING</small></span><strong><b id="run-brakedist">0</b> m</strong></div></div>
+            <div class="brake-scale" id="brake-scale" aria-hidden="true"><span id="brake-zone"></span><i id="brake-needle"></i></div>
+          </div>
+          <ul class="run-receipt" id="run-receipt" aria-label="每站成績" hidden></ul>
+          <div class="run-help" role="status" aria-atomic="true"><p id="run-help">單車會自動前進。指針入綠格就撳煞車。</p><small id="run-help-en" lang="en">Brake as the needle enters green.</small></div>
+          <div class="run-help" id="run-junction" hidden><div class="prop-buttons" id="run-choices" role="group" aria-label="揀出口 · Choose a street sign" aria-describedby="run-help"></div></div>
+          <div class="run-mode" role="group" aria-label="送茶難度"><button type="button" id="run-guided" aria-pressed="true">學徒 · Guided</button><button type="button" id="run-express" aria-pressed="false">熟手 · Express</button></div>
+          <div class="run-actions">
+            <button type="button" id="run-action" aria-keyshortcuts="Space"><span><span id="run-action-label">接單出發</span> <small id="run-action-en" lang="en">Ride</small></span><kbd>Space</kbd></button>
+            <button type="button" id="run-pause" hidden>暫停</button>
+            <button type="button" id="run-exit" hidden>收單</button>
+          </div>
+          <div class="run-tally"><span>今更 <b id="run-score">0</b> 分</span><span id="run-best">最佳 —</span></div>
+        </section>
       </div>
+      <p class="run-source">街線、廟地同花園邊界源自本地 OSM 資料。五座廟堂、沿街樓房同樓高屬示意。<a href="data/README.md">地圖資料 ↗</a></p>
+    </section>
+
+    <section class="play-desk" id="shop-desk" aria-label="揀一個店內玩法">
+      <div class="desk-intro"><span class="desk-kicker">堂食 · HALF PAST TEA</span><h2>半刻茶餐廳</h2><p>招呼三位街坊。沖奶茶、整西多士，再找啱散銀。</p></div>
+      <div class="mode-actions">
+        <button type="button" id="shift-start" class="mode-button mode-primary"><svg class="icon" aria-hidden="true"><use href="#i-slip"/></svg><span><b>悠閒開更</b><small id="best-relaxed">慢慢做，唔使趕</small></span><span aria-hidden="true">→</span></button>
+        <button type="button" id="rush-start" class="mode-button"><svg class="icon" aria-hidden="true"><use href="#i-day"/></svg><span><b>三分鐘挑戰</b><small id="best-rush">180 秒速度小費</small></span></button>
+      </div>
+      <div class="desk-links"><button type="button" id="learn-start">第一次玩？帶我沖杯茶</button><button type="button" id="explore-start">自由行吓 · 街坊集印 ↗</button></div>
     </section>
 
     <div class="exhibit">
       <section class="viewer" id="viewer" aria-label="Interactive café miniature">
-        <div class="viewer-bar">
-          <div class="street-controls" role="group" aria-label="Street light and weather">
-            <span class="bar-label">Window</span>
-            <button type="button" id="light-afternoon" aria-pressed="true" title="Sunny afternoon"><svg class="icon" aria-hidden="true"><use href="#i-day"/></svg>Afternoon</button>
-            <button type="button" id="light-shower" aria-pressed="false" title="Rain on the glass"><svg class="icon" aria-hidden="true"><use href="#i-shower"/></svg>Shower</button>
-            <button type="button" id="light-evening" aria-pressed="false" title="Evening lamp light"><svg class="icon" aria-hidden="true"><use href="#i-evening"/></svg>Evening</button>
-          </div>
-          <div class="lens-controls">
-            <button type="button" id="fan-speed" title="Change fan speed (B)"><svg class="icon" aria-hidden="true"><use href="#i-fan"/></svg>Fan <span id="fan-label">Low</span></button>
-            <button type="button" id="lens-prev" class="lens-step" aria-label="Previous close-up" hidden><svg class="icon"><use href="#i-left"/></svg></button>
-            <button type="button" id="lens" aria-pressed="false" title="Look closer at the selected object (C)"><svg class="icon" aria-hidden="true"><use href="#i-lens"/></svg><span id="lens-label">Close-up</span></button>
-            <button type="button" id="lens-next" class="lens-step" aria-label="Next close-up" hidden><svg class="icon"><use href="#i-right"/></svg></button>
-          </div>
-        </div>
-        <div class="stage" id="stage">
-          <canvas id="scene" tabindex="0" aria-label="3D café. Drag or use arrow keys to orbit. Select objects in the scene or object index." aria-describedby="control-hints"></canvas>
-          <div id="markers" class="markers"></div>
-          <div class="field-popover" id="field-popover" hidden>
-            <button type="button" id="popover-close" class="tool" aria-label="Close caption"><svg class="icon"><use href="#i-close"/></svg></button>
-            <strong id="field-title"></strong><p id="field-caption"></p>
-          </div>
-          <div class="top-controls">
-            <button id="orbit" class="orbit-button" type="button" aria-pressed="true" aria-label="Auto-orbit" title="Pause auto-orbit (Space)">
-              <svg class="icon"><use href="#i-orbit"/></svg><span>Auto-orbit</span><span class="orbit-state"><svg class="icon"><use id="orbit-glyph" href="#i-pause"/></svg></span>
-            </button>
-            <button id="stand-up" type="button" class="orbit-button" title="Return to the diorama (Space)" hidden><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>Stand up</button>
-            <div class="button-group">
-              <button id="postcard-open" type="button" class="tool postcard-tool" aria-label="Make a postcard" aria-haspopup="dialog" title="Make a postcard (P)"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg><span>Postcard</span></button>
-              <button id="pins" class="tool" type="button" aria-pressed="false" aria-label="Show object pins" title="Show object pins"><svg class="icon"><use href="#i-pin"/></svg></button>
-              <button id="expand" class="tool" type="button" aria-pressed="false" aria-label="Expand view" title="Expand view (F)"><svg class="icon"><use id="expand-glyph" href="#i-expand"/></svg></button>
-            </div>
-          </div>
-          <div class="bottom-controls">
-            <div class="viewpoint">
-              <div class="compass" aria-hidden="true"><span>N</span><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width=".7" stroke-dasharray="1 3.4"/><g id="needle"><path d="m16 4 3.4 12-3.4 2.5-3.4-2.5Z" fill="#ae5038"/><path d="m16 28-3.4-12 3.4 1.5 3.4-1.5Z" fill="#637568"/></g></svg></div>
-              <label class="seat-picker"><svg class="icon" aria-hidden="true"><use href="#i-seat"/></svg><select id="seat-view" aria-label="Choose a seat or the diorama view" title="Choose a seat (V)"><option id="seat-wide" value="">Take a seat</option></select></label>
-            </div>
-            <div class="button-group zoom-group">
-              <button id="zoom-out" class="tool" type="button" aria-label="Zoom out" title="Zoom out (−)"><svg class="icon"><use href="#i-minus"/></svg></button>
-              <button id="zoom-in" class="tool" type="button" aria-label="Zoom in" title="Zoom in (+)"><svg class="icon"><use href="#i-plus"/></svg></button>
-              <button id="reset" class="tool reset" type="button" aria-label="Reset view" title="Reset view (R)"><svg class="icon"><use href="#i-reset"/></svg></button>
-            </div>
-          </div>
-          <div id="scene-error" class="scene-error" role="status" hidden>
-            <svg class="icon"><use href="#i-cube"/></svg><h2 id="error-title">WebGL is unavailable</h2>
-            <p id="error-copy">Open this file in a browser with WebGL and hardware acceleration enabled. The illustrated order slips are available below.</p>
-          </div>
-          <noscript><div class="no-script">Enable JavaScript to open the interactive café.</div></noscript>
-        </div>
-        <div class="hints" id="control-hints">
-          <span><svg class="icon"><use href="#i-hand"/></svg><span id="turn-hint">Drag to orbit</span></span>
-          <span><svg class="icon"><use href="#i-wheel"/></svg><span class="mouse-hint">Scroll to zoom</span><span class="touch-hint">Pinch to zoom</span></span>
-          <span><svg class="icon"><use href="#i-click"/></svg><span class="mouse-hint">Click to inspect</span><span class="touch-hint">Tap to inspect</span></span>
-          <div class="work-actions">
-            <button type="button" id="radio-quiet" class="ticket-toggle" hidden>Silence radio</button>
-            <button type="button" id="brew-toggle" class="ticket-toggle brew-toggle" aria-expanded="false" aria-controls="brew-bench"><svg class="icon" aria-hidden="true"><use href="#i-cup"/></svg>Tea bench</button>
-            <button type="button" id="ticket-toggle" class="ticket-toggle" aria-expanded="false" aria-controls="service-ticket"><svg class="icon" aria-hidden="true"><use href="#i-slip"/></svg><span id="ticket-label">Take a ticket</span></button>
-          </div>
-        </div>
+        <section class="shift-panel" id="shift-panel" aria-label="下午茶開更" hidden>
+          <div class="shift-head"><span class="shift-kicker">下午茶開更 <b id="shift-number">01</b> / 03</span><div class="shift-tools"><button type="button" id="shift-pause">暫停</button><button type="button" id="shift-exit">返去自由探索</button></div></div>
+          <div class="shift-main"><div><h2 id="shift-customer"></h2><p id="shift-order"></p><p id="shift-payment"></p></div><div class="shift-stats"><span>分數<b id="shift-score">0</b></span><span>連續完成<b id="shift-combo">0</b></span><strong id="shift-time">悠閒 · 冇限時</strong></div></div>
+          <div class="shift-workstations" role="group" aria-label="揀工位"><button type="button" id="shift-tea" aria-pressed="false">1 沖奶茶</button><button type="button" id="shift-toast" aria-pressed="false">2 整西多士</button><button type="button" id="shift-till" aria-pressed="false">3 找續</button><button type="button" id="shift-next" hidden>招呼下一位 →</button></div>
+          <p id="shift-feedback" role="status"></p>
+          <p id="shift-paused" class="pause-note" hidden>暫停中。離開視窗、開啟說明或明信片時，時間都會停低。</p>
+          <div id="shift-summary" class="shift-summary" hidden><div><strong id="summary-stars" aria-label="星級"></strong><b id="summary-score"></b><span>分</span></div><p id="summary-detail"></p><p id="summary-time"></p><a href="#delivery-room" id="shift-deliver">拎三杯出去送外賣 ↑</a></div>
+          <button type="button" id="shift-replay" class="replay-button" hidden>再開一更 →</button>
+        </section>
+        <section class="coach-panel" id="coach-panel" aria-labelledby="coach-title" hidden>
+          <div class="coach-number" aria-hidden="true">01</div><div><span id="coach-step" class="desk-kicker">新伙記實習</span><h2 id="coach-title"></h2><p id="coach-copy" role="status"></p><button type="button" id="coach-action" hidden>開更試吓 →</button></div><button type="button" id="coach-close" class="tool" aria-label="關閉新手實習"><svg class="icon"><use href="#i-close"/></svg></button>
+        </section>
         <section id="blind-panel" class="prop-panel" aria-labelledby="blind-title" hidden>
           <div class="blind-sample" aria-hidden="true"><i id="blind-swatch"></i></div>
           <div class="prop-work"><h3 id="blind-title">Window blinds</h3>
@@ -234,6 +243,78 @@
             <button type="button" id="service-next" hidden>Take next ticket</button>
           </div>
         </section>
+        <section class="real-context" aria-labelledby="real-context-title">
+          <div class="context-heading"><div><span class="desk-kicker">22.309914° N · 114.170694° E</span><h2 id="real-context-title">榕樹頭嘅一日</h2></div><button type="button" id="district-toggle" aria-controls="district-drawer" aria-expanded="false">睇真實街圖 ↗</button></div>
+          <div class="context-time-row"><label class="context-season">日期<select id="world-date" aria-label="揀香港日照參考日期"></select></label><label class="context-clock">香港時間 <output id="world-time-value" for="world-time">15:30</output><input id="world-time" type="range" min="0" max="1439" step="1" value="930" aria-label="遊戲時間，香港時間 UTC 加八" aria-describedby="world-time-note"></label><button type="button" id="world-rain" aria-pressed="false">雨窗：關</button></div>
+          <div class="context-presets" role="group" aria-label="跳到一個時間"><button type="button" id="world-morning">朝早 09:00</button><button type="button" id="world-afternoon">三點三</button><button type="button" id="world-six">傍晚 18:00</button><button type="button" id="world-sunset">今日嘅日落</button><span id="world-sky"></span></div>
+          <p id="world-daylight" class="context-almanac"></p>
+          <p id="world-normal" class="context-normal"></p>
+          <p id="world-time-note" class="context-fine">自選遊戲時間 · HKT UTC+8。氣候為天文台 1991–2020 正常值，唔係即時天氣；雨窗係自選情景。</p>
+          <div id="district-drawer" class="district-drawer" hidden>
+            <div class="district-map-wrap"><canvas id="district-map" width="640" height="640" role="img" aria-label="油麻地榕樹頭比例地圖"></canvas><p>街道中心線同兩個地塊按座標等比投影；線寬只供辨認。50 米比例尺，北向上。</p></div>
+            <div class="district-notes"><span class="desk-kicker">六個位置，逐個認</span><div id="district-places" class="district-places" role="group" aria-label="揀街道或地標"></div><div class="place-note" aria-live="polite" aria-atomic="true"><h3 id="place-name"></h3><p id="place-description"></p><b id="place-distance"></b><small id="place-coordinate"></small></div><p class="context-fine">廟街北段同南段中間隔住廟前花園。地圖保留呢個斷位，唔會畫一條路穿過榕樹頭。</p></div>
+          </div>
+          <p class="context-credit">地圖：<a id="osm-credit" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> · <a href="SOURCES.md">資料來源及精度說明</a><span>窗外係古蹟資料啟發嘅原創插畫；半刻係虛構小店，唔係實地全景。</span></p>
+        </section>
+        <div class="viewer-bar">
+          <div class="street-controls" role="group" aria-label="Street light and weather">
+            <span class="bar-label">窗景</span>
+            <button type="button" id="light-afternoon" aria-pressed="true" title="三點三晴窗"><svg class="icon" aria-hidden="true"><use href="#i-day"/></svg>午後</button>
+            <button type="button" id="light-shower" aria-pressed="false" title="三點三陣雨情景"><svg class="icon" aria-hidden="true"><use href="#i-shower"/></svg>陣雨</button>
+            <button type="button" id="light-evening" aria-pressed="false" title="日落後四十五分鐘"><svg class="icon" aria-hidden="true"><use href="#i-evening"/></svg>入夜</button>
+          </div>
+          <div class="lens-controls">
+            <button type="button" id="fan-speed" title="Change fan speed (B)"><svg class="icon" aria-hidden="true"><use href="#i-fan"/></svg>Fan <span id="fan-label">Low</span></button>
+            <button type="button" id="lens-prev" class="lens-step" aria-label="Previous close-up" hidden><svg class="icon"><use href="#i-left"/></svg></button>
+            <button type="button" id="lens" aria-pressed="false" title="Look closer at the selected object (C)"><svg class="icon" aria-hidden="true"><use href="#i-lens"/></svg><span id="lens-label">Close-up</span></button>
+            <button type="button" id="lens-next" class="lens-step" aria-label="Next close-up" hidden><svg class="icon"><use href="#i-right"/></svg></button>
+          </div>
+        </div>
+        <div class="stage" id="stage">
+          <canvas id="scene" tabindex="0" aria-label="3D café. Drag or use arrow keys to orbit. Select objects in the scene or object index." aria-describedby="control-hints"></canvas>
+          <div id="markers" class="markers"></div>
+          <div class="field-popover" id="field-popover" hidden>
+            <button type="button" id="popover-close" class="tool" aria-label="Close caption"><svg class="icon"><use href="#i-close"/></svg></button>
+            <strong id="field-title"></strong><p id="field-caption"></p>
+          </div>
+          <div class="top-controls">
+            <button id="orbit" class="orbit-button" type="button" aria-pressed="true" aria-label="Auto-orbit" title="Pause auto-orbit (Space)">
+              <svg class="icon"><use href="#i-orbit"/></svg><span>Auto-orbit</span><span class="orbit-state"><svg class="icon"><use id="orbit-glyph" href="#i-pause"/></svg></span>
+            </button>
+            <button id="stand-up" type="button" class="orbit-button" title="Return to the diorama (Space)" hidden><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>Stand up</button>
+            <div class="button-group">
+              <button id="postcard-open" type="button" class="tool postcard-tool" aria-label="Make a postcard" aria-haspopup="dialog" title="Make a postcard (P)"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg><span>Postcard</span></button>
+              <button id="pins" class="tool" type="button" aria-pressed="false" aria-label="Show object pins" title="Show object pins"><svg class="icon"><use href="#i-pin"/></svg></button>
+              <button id="expand" class="tool" type="button" aria-pressed="false" aria-label="Expand view" title="Expand view (F)"><svg class="icon"><use id="expand-glyph" href="#i-expand"/></svg></button>
+            </div>
+          </div>
+          <div class="bottom-controls">
+            <div class="viewpoint">
+              <div class="compass" aria-hidden="true"><span>N</span><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width=".7" stroke-dasharray="1 3.4"/><g id="needle"><path d="m16 4 3.4 12-3.4 2.5-3.4-2.5Z" fill="#ae5038"/><path d="m16 28-3.4-12 3.4 1.5 3.4-1.5Z" fill="#637568"/></g></svg></div>
+              <label class="seat-picker"><svg class="icon" aria-hidden="true"><use href="#i-seat"/></svg><select id="seat-view" aria-label="Choose a seat or the diorama view" title="Choose a seat (V)"><option id="seat-wide" value="">Take a seat</option></select></label>
+            </div>
+            <div class="button-group zoom-group">
+              <button id="zoom-out" class="tool" type="button" aria-label="Zoom out" title="Zoom out (−)"><svg class="icon"><use href="#i-minus"/></svg></button>
+              <button id="zoom-in" class="tool" type="button" aria-label="Zoom in" title="Zoom in (+)"><svg class="icon"><use href="#i-plus"/></svg></button>
+              <button id="reset" class="tool reset" type="button" aria-label="Reset view" title="Reset view (R)"><svg class="icon"><use href="#i-reset"/></svg></button>
+            </div>
+          </div>
+          <div id="scene-error" class="scene-error" role="status" hidden>
+            <svg class="icon"><use href="#i-cube"/></svg><h2 id="error-title">WebGL is unavailable</h2>
+            <p id="error-copy">Open this file in a browser with WebGL and hardware acceleration enabled. The illustrated order slips are available below.</p>
+          </div>
+          <noscript><div class="no-script">Enable JavaScript to open the interactive café.</div></noscript>
+        </div>
+        <div class="hints" id="control-hints">
+          <span><svg class="icon"><use href="#i-hand"/></svg><span id="turn-hint">Drag to orbit</span></span>
+          <span><svg class="icon"><use href="#i-wheel"/></svg><span class="mouse-hint">Scroll to zoom</span><span class="touch-hint">Pinch to zoom</span></span>
+          <span><svg class="icon"><use href="#i-click"/></svg><span class="mouse-hint">Click to inspect</span><span class="touch-hint">Tap to inspect</span></span>
+          <div class="work-actions">
+            <button type="button" id="radio-quiet" class="ticket-toggle" hidden>Silence radio</button>
+            <button type="button" id="brew-toggle" class="ticket-toggle brew-toggle" aria-expanded="false" aria-controls="brew-bench"><svg class="icon" aria-hidden="true"><use href="#i-cup"/></svg>Tea bench</button>
+            <button type="button" id="ticket-toggle" class="ticket-toggle" aria-expanded="false" aria-controls="service-ticket"><svg class="icon" aria-hidden="true"><use href="#i-slip"/></svg><span id="ticket-label">Take a ticket</span></button>
+          </div>
+        </div>
       </section>
 
       <aside class="ticket-wrap" aria-label="Selected object">
@@ -250,17 +331,30 @@
             <div class="paging"><button id="previous" type="button" aria-label="Previous object" title="Previous object"><svg class="icon"><use href="#i-left"/></svg></button><button id="next" type="button" aria-label="Next object" title="Next object"><svg class="icon"><use href="#i-right"/></svg></button></div>
           </div>
         </div>
+        <section class="neighbour-book" aria-labelledby="discovery-title">
+          <div class="neighbour-heading"><div><span class="desk-kicker">NEIGHBOURHOOD CLUB</span><h2 id="discovery-title">街坊集印</h2></div><b id="discovery-count">0 / 10</b></div>
+          <div class="discovery-progress-track" id="discovery-progress-track" role="progressbar" aria-label="物件探索進度" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span id="discovery-progress"></span></div>
+          <div id="discovery-stamps" class="discovery-stamps" aria-label="十件物件集印"></div>
+          <p id="discovery-copy">每搵到一件小物，就留低一個印。集齊十個，做半刻熟客。</p>
+          <button type="button" id="discovery-hint">俾個尋物提示</button>
+          <p id="discovery-announcement" class="sr-only" role="status"></p>
+          <div id="earned-badges" class="earned-badges" aria-label="已獲得獎章"></div>
+          <p id="save-note" class="save-note"></p>
+        </section>
       </aside>
     </div>
 
     <section class="catalog" aria-labelledby="index-title">
-      <div class="section-title"><h2 id="index-title">Object index</h2><span></span><svg class="index-star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0q0 7 8 8-7 0-8 8Q7 9 0 8q7-1 8-8Z"/></svg></div>
+      <div class="section-title"><h2 id="index-title">店內小物 <small>OBJECT INDEX</small></h2><span></span><svg class="index-star" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0q0 7 8 8-7 0-8 8Q7 9 0 8q7-1 8-8Z"/></svg></div>
       <div class="object-list" id="object-list" role="group" aria-label="Choose an object"></div>
     </section>
   </main>
 
   <dialog id="guide" aria-labelledby="guide-title">
-    <div class="dialog-head"><h2 id="guide-title">How to explore</h2><button type="button" id="guide-close" class="tool" aria-label="Close guide"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="dialog-head"><h2 id="guide-title">半刻玩法指南</h2><button type="button" id="guide-close" class="tool" aria-label="Close guide"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="guide-start"><h3>踩單車送三杯熱奶茶</h3><p>撳「接單出發」，單車會沿金線行。學徒睇指針，入綠格就撳一次「煞車」、空白鍵或街圖。熟手車速較快，要自己比較「距交收點」同「煞停需」幾多米。車停喺綠色交收區就送到一杯。</p><p>每杯 100 分，停得準再加最多 100 分，一次過送到加 50 分。太早或太遲都可以喺同一站前再試。撳「暫停」休息，或者「收單」返店。</p><p><b>認路單：</b>想試吓睇街牌，出發前將外賣單由「直送」換做「認路」。單車會喺要揀方向嘅路口自動停定；睇街坊提示，喺外賣單揀同地圖字母相同嘅出口。路口圖北向上，唔使鬥快。揀錯可以再揀；第一次就揀啱，交杯時加 50 分。</p></div>
+    <div class="guide-start"><h3>第一次玩？三步就上手。</h3><ol><li><b>沖茶：</b>睇配方，撳 + Tea 同 + Milk；四格夠一杯，錯咗可 Undo。</li><li><b>整西多：</b>喺工位揀 Whole / Triangles，再揀牛油、糖漿或煉奶。</li><li><b>找續：</b>睇已付款減總數，逐個硬幣放落碟，再 Hand over change。</li></ol><p>「悠閒開更」冇限時；「三分鐘挑戰」有速度加分。到鐘仍然做得埋，唔會鎖死。開說明、整明信片或切換視窗會自動停鐘。</p><p><b>街坊集印：</b>親手揀十件小物，收齊印章；唔知下一件喺邊，可以用尋物提示。</p></div>
+    <div class="guide-start"><h3>睇吓真實香港點樣改變窗景</h3><p>揀「傍晚 18:00」，再切換夏至同秋日：夏至仲有日光，十一月已經入暮。拖時間會同步掛鐘、窗景同近似太陽方向；雨窗可以獨立開關。</p><p>「睇真實街圖」用實際 OpenStreetMap 座標畫出廟街兩段、上海街、眾坊街、街市街同彌敦道。撳地標或下面按鈕，睇位置同直線距離。呢個係地理探索圖，唔係步行導航。</p><p>半刻小店、店內擺設同窗外畫面係原創詮釋。日出日落來自天文台年曆，氣候為 1991–2020 正常值；全部離線，唔係即時天氣。</p></div>
     <p>Pick a café object or its illustrated index entry to open an order slip. Turn on the pins to find the smallest pieces.</p>
     <dl>
       <dt>Orbit the café</dt><dd>Drag or <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dd>

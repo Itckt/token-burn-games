@@ -1,13 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-HK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f5ef">
-  <meta name="description" content="An offline, interactive three-dimensional atlas of our solar system.">
+  <meta name="theme-color" content="#132a30">
+  <meta name="description" content="由維港日落到西貢星空：真實香港座標、天文台 2026 年曆、離線 3D 太陽系同觀星任務。">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
-  <title>Solar system · Orbit Atlas</title>
+  <link rel="stylesheet" href="expedition.css">
+  <link rel="stylesheet" href="fieldwork.css">
+  <title>港星夜航 · Orbit Atlas</title>
   <script defer src="js/math.js"></script>
   <script defer src="js/catalog.js"></script>
   <script defer src="js/time.js"></script>
@@ -16,6 +18,8 @@
   <script defer src="js/encounters.js"></script>
   <script defer src="js/fieldlog.js"></script>
   <script defer src="js/lunar.js"></script>
+  <script defer src="js/hk-reference.js"></script>
+  <script defer src="js/hk-geography.js"></script>
   <script defer src="js/sky.js"></script>
   <script defer src="js/camera.js"></script>
   <script defer src="js/geometry.js"></script>
@@ -24,136 +28,232 @@
   <script defer src="js/renderer.js"></script>
   <script defer src="js/controls.js"></script>
   <script defer src="js/instruments.js"></script>
+  <script defer src="js/fieldwork.js"></script>
   <script defer src="js/observatory.js"></script>
   <script defer src="js/planner.js"></script>
+  <script defer src="js/expedition.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
   <header class="masthead">
     <div class="masthead-inner">
-      <div class="brand" aria-label="Orbit Atlas">
+      <div class="brand" aria-label="港星夜航 · Orbit Atlas">
         <span class="brand-mark" aria-hidden="true"><i></i><b></b></span>
-        <span>Orbit Atlas</span>
+        <span class="brand-type">港星夜航<small>ORBIT ATLAS <span>／</span> HONG KONG</small></span>
       </div>
       <div class="masthead-tools">
-        <button id="sky-open" class="station-button" type="button" aria-haspopup="dialog" aria-controls="observatory-dialog" title="Open the observing station (H)"><span class="ico ico-station" aria-hidden="true"></span>Observatory</button>
+        <button id="tutorial-open" class="tutorial-open" type="button" aria-controls="tutorial-card" title="重睇三步入門導賞">導賞</button>
+        <button id="sky-open" class="station-button" type="button" aria-haspopup="dialog" aria-controls="observatory-dialog" title="開啟觀星站 (H)"><span class="ico ico-station" aria-hidden="true"></span>觀星站</button>
         <span class="masthead-divider" aria-hidden="true"></span>
-        <button id="help-open" class="help-button" type="button" aria-haspopup="dialog">
-          Controls <kbd>?</kbd>
+        <button id="help-open" class="help-button" type="button" aria-haspopup="dialog" aria-controls="controls-dialog">
+          操作 <kbd>?</kbd>
         </button>
       </div>
     </div>
   </header>
 
   <main class="page">
+    <section class="harbour-game" id="harbour-game" aria-labelledby="harbour-title">
+      <header class="harbour-heading">
+        <div><p class="harbour-place">尖沙咀文化中心海旁 <span>TSIM SHA TSUI</span></p>
+          <h1 id="harbour-title">維港追光 <em lang="en">Harbour Afterglow</em></h1></div>
+        <button type="button" class="harbour-link" id="atlas-browse">太陽系星圖 <span aria-hidden="true">↓</span></button>
+      </header>
+      <div class="harbour-modebar">
+        <div class="harbour-switch" role="group" aria-label="選擇拍攝委託">
+          <button type="button" id="harbour-roofs" aria-pressed="true"><i class="roll-icon" aria-hidden="true"></i>樓頂候光</button>
+          <button type="button" id="harbour-transit" aria-pressed="false"><i class="ferry-icon" aria-hidden="true"></i>天星過鏡</button>
+        </div>
+        <p id="harbour-climate" class="harbour-climate">1 月平均雲量 62% · 相對濕度 74%</p>
+      </div>
+      <div class="harbour-bench">
+        <div class="harbour-camera">
+          <div class="harbour-finder" id="harbour-finder">
+            <canvas id="harbour-view" tabindex="0" aria-label="維港攝影取景器" aria-describedby="harbour-help harbour-guide"></canvas>
+            <div class="harbour-waterline" id="harbour-waterline" hidden></div>
+            <div id="harbour-sightline" class="harbour-sightline" aria-hidden="true" hidden></div>
+            <div class="harbour-pins" id="harbour-pins" aria-hidden="true"></div>
+            <div id="harbour-chart-boat" class="harbour-chart-boat" aria-hidden="true" hidden><i></i></div>
+            <div class="harbour-corners" aria-hidden="true"></div>
+            <div class="harbour-hud"><span id="harbour-mode">T6 ／ 觀景台</span><span id="harbour-clock">17:36 HKT</span></div>
+            <div id="harbour-reticle" class="harbour-reticle" aria-hidden="true" hidden></div>
+            <div class="harbour-hud lower"><span id="harbour-guide">尖沙咀望向港島</span><span id="harbour-angles">201° · +5°</span></div>
+          </div>
+          <div class="harbour-transport">
+            <div class="harbour-timing" id="harbour-sun-dial">
+              <div class="harbour-dial-head"><label for="harbour-time">香港時間</label><output id="harbour-window" for="harbour-time"></output></div>
+              <div class="harbour-track" id="harbour-track"><input id="harbour-time" type="range" step="1" disabled></div>
+            </div>
+            <div class="harbour-timing harbour-passage" id="harbour-passage" hidden>
+              <div class="harbour-dial-head"><span>船身距離取景線</span><span id="harbour-offset"></span></div>
+              <div class="passage-scale" aria-hidden="true"><i id="harbour-gate-band"></i><b id="harbour-needle"></b></div>
+            </div>
+            <button type="button" id="harbour-hold" class="harbour-hold" disabled>定格</button>
+            <button type="button" id="harbour-step" class="harbour-hold" hidden>行 1 秒</button>
+            <button type="button" id="harbour-action" class="harbour-action"><i aria-hidden="true"></i><span id="harbour-action-text">裝菲林，開始</span></button>
+          </div>
+          <p id="harbour-feedback" class="harbour-feedback" role="status">喺指定光線下拍齊三座地標嘅樓頂，每張最高 100 分。</p>
+        </div>
+        <aside class="harbour-desk" aria-label="拍攝委託">
+          <div class="harbour-desk-head"><span>拍攝委託</span><span><span id="harbour-score" hidden></span><span id="harbour-count">0 / 3</span></span></div>
+          <h2 id="harbour-assignment">一卷維港暮色</h2>
+          <p id="harbour-clue">由金色餘暉影到華燈初上。揀一日，跟住天文台嘅日落時間出發。</p>
+          <div class="harbour-route" id="harbour-route" hidden>
+            <div><span>尖沙咀 <b aria-hidden="true">→</b> 灣仔</span><output id="harbour-distance"></output></div>
+            <div class="harbour-route-line" id="harbour-route-line" aria-hidden="true"><i id="harbour-route-boat"></i></div>
+          </div>
+          <div class="harbour-almanac">
+            <label for="harbour-date">拍攝日期<input type="date" id="harbour-date" min="2026-01-01" max="2026-12-31" value="2026-01-01"></label>
+            <div>天文台日落<strong id="harbour-sunset">17:51 HKT</strong></div>
+          </div>
+          <ol class="harbour-film" id="harbour-film" aria-label="三格菲林"></ol>
+          <div class="harbour-tools"><span id="harbour-best">全卷 300 分</span><button type="button" id="field-open" aria-haspopup="dialog" aria-controls="observatory-dialog">出發去海旁 ↗</button></div>
+        </aside>
+      </div>
+      <div class="harbour-controls">
+        <p id="harbour-help"><b>取景</b> <span id="harbour-instructions">點樓頂置中，或拖動畫面。方向鍵每下 1°，按住 Shift 微調 ¼°，空格拍攝。拖時間尺可以停錶。</span></p>
+        <div class="harbour-pad" role="group" aria-label="每下微調一度">
+          <button type="button" id="harbour-left" aria-label="向左一度" disabled>←</button>
+          <button type="button" id="harbour-right" aria-label="向右一度" disabled>→</button>
+          <button type="button" id="harbour-up" aria-label="向上一度" disabled>↑</button>
+          <button type="button" id="harbour-down" aria-label="向下一度" disabled>↓</button>
+        </div>
+      </div>
+      <div class="harbour-provenance">
+        <details class="harbour-source"><summary>取景資料與場景比例</summary>
+          <p>三座塔由政府地標座標同公布高度定位。太平山頂以約 552 m 標示，附近山脊同樓宇立面為原創佈景。天星過鏡採用尖沙咀同灣仔碼頭嘅概略位置，船程、航速同班次為遊戲設定。太陽方向由 T6 視點推算，雲層同遠景霧色參考天文台 1991–2020 月平均雲量同相對濕度。<a href="docs/HK_GEOGRAPHY.md">地標資料來源</a> · <a href="data/hko/HKO-NOTICES.txt">天文台資料條款</a></p>
+        </details>
+        <small>街圖署名（本包未附街圖）<span lang="en">(c) OpenStreetMap contributors</span></small>
+      </div>
+    </section>
     <section class="page-heading" aria-labelledby="page-title">
-      <div class="heading-title"><span class="heading-rule" aria-hidden="true"></span><h1 id="page-title">Solar system</h1></div>
+      <div class="heading-title">
+        <span class="heading-rule" aria-hidden="true"></span>
+        <div><p class="heading-eyebrow">九龍塘出發 <span>22.34° N · 114.18° E</span></p><h2 id="page-title">太陽系星圖</h2></div>
+      </div>
+      <svg class="hong-kong-skyline" viewBox="0 0 240 62" aria-hidden="true" focusable="false">
+        <path class="skyline-hill" d="M0 49 20 41 38 44 58 30 74 36 98 16 114 30 138 21 160 36 181 31 213 45 240 40" />
+        <path class="skyline-city" d="M0 54H17V40H25V54H35V30H48V54H58V39H67V54H78V18L85 8 92 18V54H104V35H116V54H127V26H138V54H149V15L158 5 167 15V54H179V38H190V54H202V27H211V54H226V43H240M17 59H228" />
+        <circle cx="211" cy="10" r="3" />
+      </svg>
       <div class="clock-panel">
-        <span id="run-status" class="run-status"><i aria-hidden="true"></i><span id="status-text">Running</span></span>
-        <button class="date-block" id="time-open" type="button" aria-haspopup="dialog" aria-controls="time-dialog" title="Set simulation time (T)">
-          <span class="micro">Simulation date · UTC</span>
+        <span id="run-status" class="run-status"><i aria-hidden="true"></i><span id="status-text">運行中</span></span>
+        <button class="date-block" id="time-open" type="button" aria-haspopup="dialog" aria-controls="time-dialog" title="設定模擬時間 (T)">
+          <span class="micro">模擬日期 · UTC</span>
           <span class="date-line"><time id="sim-date" datetime="2026-01-01">01 Jan 2026</time>
             <span id="sim-hour">00:00</span><span class="ico ico-calendar" aria-hidden="true"></span></span>
-          <span class="sr-only">Set simulation time</span>
+          <span class="sr-only">設定模擬時間</span>
         </button>
       </div>
     </section>
 
+    <section class="tutorial-card" id="tutorial-card" aria-labelledby="tutorial-title">
+      <div class="tutorial-orbit" aria-hidden="true"><i></i><span>01</span></div>
+      <div class="tutorial-text">
+        <div class="tutorial-meta"><span>三步入門</span><span id="tutorial-progress">1 / 3</span></div>
+        <h2 id="tutorial-title">第一站：搵到土星</h2>
+        <p id="tutorial-copy" aria-live="polite">喺星圖或下方行星卡揀 Saturn；佢有一圈好易認嘅星環。</p>
+      </div>
+      <div class="tutorial-actions"><button type="button" id="tutorial-action">帶我去土星 <span aria-hidden="true">↗</span></button><button type="button" id="tutorial-skip">略過導賞</button></div>
+    </section>
+    <section id="expedition-host" aria-label="夜航任務"></section>
+
     <div class="dashboard">
-      <section class="stage-panel" id="stage-panel" aria-label="Orbital simulation">
+      <section class="stage-panel" id="stage-panel" aria-label="太陽系軌道模擬">
         <div class="stage" id="stage">
-          <canvas id="space" tabindex="0" aria-label="Interactive 3D solar system. Use arrow keys to orbit and plus or minus to zoom. Select planets in the index below."></canvas>
-          <div class="map-labels" id="map-labels" aria-label="Map objects"></div>
+          <canvas id="space" tabindex="0" aria-label="互動 3D 太陽系。聚焦星圖後用方向鍵轉視角，加減號縮放；亦可喺下方行星卡揀目標。"></canvas>
+          <div class="map-labels" id="map-labels" aria-label="星圖天體"></div>
           <div class="selection-marker" id="selection-marker" hidden aria-hidden="true"></div>
-          <div class="view-chip"><span class="ico ico-orbit" aria-hidden="true"></span><span id="view-name">System overview</span></div>
-          <button type="button" id="expand" class="map-button expand-button" title="Expand map" aria-label="Expand map" aria-pressed="false"><span class="ico ico-expand" aria-hidden="true"></span></button>
+          <div class="view-chip"><span class="ico ico-orbit" aria-hidden="true"></span><span id="view-name">太陽系全景</span></div>
+          <button type="button" id="expand" class="map-button expand-button" title="放大星圖" aria-label="放大星圖" aria-pressed="false"><span class="ico ico-expand" aria-hidden="true"></span></button>
           <div class="map-keys" aria-hidden="true">
-            <div class="map-key" id="sweep-key"><span class="key-peri">Perihelion</span><span class="key-aphe">Aphelion</span></div>
+            <div class="map-key" id="sweep-key"><span class="key-peri">近日點</span><span class="key-aphe">遠日點</span></div>
             <div class="map-key trail-key" id="trail-key" hidden><span id="trail-from"></span><span id="trail-to"></span><small id="trail-spacing"></small></div>
           </div>
-          <div class="stage-hint" aria-hidden="true"><span class="ico ico-mouse"></span><span class="mouse-hint">Drag to orbit <b>·</b> Scroll to zoom</span><span class="touch-hint">Drag to orbit <b>·</b> Pinch to zoom</span></div>
-          <div class="map-navigation" aria-label="Camera controls">
-            <button type="button" id="zoom-out" title="Zoom out (−)" aria-label="Zoom out"><span class="ico ico-minus" aria-hidden="true"></span></button>
-            <button type="button" id="home" title="Reset system view (0)" aria-label="Reset system view"><span class="ico ico-target" aria-hidden="true"></span></button>
-            <button type="button" id="zoom-in" title="Zoom in (+)" aria-label="Zoom in"><span class="ico ico-plus" aria-hidden="true"></span></button>
+          <div class="stage-hint" aria-hidden="true"><span class="ico ico-mouse"></span><span class="mouse-hint">拖動轉視角 <b>·</b> 滾輪縮放</span><span class="touch-hint">單指轉視角 <b>·</b> 雙指縮放</span></div>
+          <div class="map-navigation" aria-label="視角控制">
+            <button type="button" id="zoom-out" title="拉遠 (−)" aria-label="拉遠"><span class="ico ico-minus" aria-hidden="true"></span></button>
+            <button type="button" id="home" title="返回全景 (0)" aria-label="返回全景"><span class="ico ico-target" aria-hidden="true"></span></button>
+            <button type="button" id="zoom-in" title="拉近 (+)" aria-label="拉近"><span class="ico ico-plus" aria-hidden="true"></span></button>
           </div>
           <div class="graphics-error" id="graphics-error" role="alert" hidden>
             <div><span class="error-orbit ico ico-orbit" aria-hidden="true"></span>
-              <h2 id="error-title">3D view unavailable</h2>
-              <p id="error-detail">This atlas needs WebGL. Enable graphics acceleration in your browser, then reload the page.</p>
-              <button id="retry" type="button">Reload atlas</button>
+              <h2 id="error-title">暫時未能顯示 3D 星圖</h2>
+              <p id="error-detail">星圖需要 WebGL。請喺瀏覽器開啟圖形加速，再重新載入。</p>
+              <button id="retry" type="button">重新載入</button>
             </div>
           </div>
-          <noscript><div class="no-script">Enable JavaScript to run the orbital simulation.</div></noscript>
+          <noscript><div class="no-script">請開啟 JavaScript，以啟動太陽系模擬。</div></noscript>
         </div>
         <div class="stage-toolbar">
           <div class="playback">
             <div class="transport">
-              <button type="button" id="reverse" class="reverse-button" aria-label="Reverse time" aria-pressed="false" title="Reverse time (R)"><span class="ico ico-reverse" aria-hidden="true"></span></button>
-              <button type="button" id="play" class="play-button" aria-label="Pause simulation" title="Pause simulation (Space)"><span id="play-icon" class="ico ico-pause" aria-hidden="true"></span></button>
+              <button type="button" id="reverse" class="reverse-button" aria-label="倒轉時間" aria-pressed="false" title="倒轉時間 (R)"><span class="ico ico-reverse" aria-hidden="true"></span></button>
+              <button type="button" id="play" class="play-button" aria-label="暫停模擬" title="暫停模擬 (Space)"><span id="play-icon" class="ico ico-pause" aria-hidden="true"></span></button>
             </div>
             <div class="speed-control">
-              <div class="speed-caption"><label for="speed">Time speed</label><output id="speed-value" for="speed">1 d/s</output></div>
+              <div class="speed-caption"><label for="speed">時間速度</label><output id="speed-value" for="speed">1 d/s</output></div>
               <input type="range" id="speed" min="0" max="6" step="1" value="2" aria-valuetext="1 day per second">
             </div>
           </div>
-          <div class="layer-controls" aria-label="Map layers">
-            <button type="button" class="layer" id="toggle-orbits" aria-pressed="true" title="Toggle orbital paths (O)"><span class="ico ico-orbit" aria-hidden="true"></span>Orbits</button>
-            <button type="button" class="layer" id="toggle-labels" aria-pressed="true" title="Toggle planet labels (L)"><span class="ico ico-label" aria-hidden="true"></span>Labels</button>
+          <div class="layer-controls" aria-label="星圖圖層">
+            <button type="button" class="layer" id="toggle-orbits" aria-pressed="true" title="顯示或隱藏軌道 (O)"><span class="ico ico-orbit" aria-hidden="true"></span>軌道</button>
+            <button type="button" class="layer" id="toggle-labels" aria-pressed="true" title="顯示或隱藏名稱 (L)"><span class="ico ico-label" aria-hidden="true"></span>名稱</button>
           </div>
         </div>
       </section>
 
       <aside class="profile" aria-labelledby="profile-name">
         <div class="profile-top">
-          <span class="micro">Selected body</span>
+          <span class="micro">目前目標</span>
           <div class="cycle">
-            <button type="button" id="previous" aria-label="Inspect previous planet" title="Previous planet"><span class="ico ico-prev" aria-hidden="true"></span></button>
-            <button type="button" id="next" aria-label="Inspect next planet" title="Next planet"><span class="ico ico-next" aria-hidden="true"></span></button>
+            <button type="button" id="previous" aria-label="上一粒行星" title="上一粒行星"><span class="ico ico-prev" aria-hidden="true"></span></button>
+            <button type="button" id="next" aria-label="下一粒行星" title="下一粒行星"><span class="ico ico-next" aria-hidden="true"></span></button>
           </div>
         </div>
         <div class="specimen" id="specimen">
           <div class="plate-grid" aria-hidden="true"></div><i class="plate-orbit" aria-hidden="true"></i>
           <i class="plate-tick tick-a" aria-hidden="true"></i><i class="plate-tick tick-b" aria-hidden="true"></i>
-          <canvas id="portrait" role="img" aria-label="Illustrated globe of Earth"></canvas>
+          <canvas id="portrait" role="img" aria-label="地球模型"></canvas>
         </div>
         <div class="profile-details">
+          <p id="profile-local-name" class="profile-local-name">地球</p>
           <h2 id="profile-name">Earth</h2>
           <p class="family"><i id="family-dot" aria-hidden="true"></i><span id="family">Terrestrial planet</span></p>
           <p class="description" id="description">Liquid oceans, shifting clouds and a thin atmosphere shape our home world.</p>
           <dl class="facts">
-            <div><dt id="distance-label">Sun distance</dt><dd id="distance">0.983 AU</dd></div>
-            <div><dt id="period-label">Orbital period</dt><dd id="period">365.26 d</dd></div>
-            <div><dt>Diameter</dt><dd id="diameter">12,742 km</dd></div>
+            <div><dt id="distance-label">距離太陽</dt><dd id="distance">0.983 AU</dd></div>
+            <div><dt id="period-label">公轉一圈</dt><dd id="period">365.26 d</dd></div>
+            <div><dt>直徑</dt><dd id="diameter">12,742 km</dd></div>
           </dl>
-          <button type="button" class="follow-button" id="follow"><span class="ico ico-target" aria-hidden="true"></span><span id="follow-text">Follow Earth</span></button>
+          <button type="button" class="follow-button" id="follow"><span class="ico ico-target" aria-hidden="true"></span><span id="follow-text">追蹤 Earth</span></button>
         </div>
       </aside>
 
       <section class="catalog" aria-labelledby="catalog-title">
-        <div class="catalog-heading"><h2 id="catalog-title">Planet index</h2><span>Mean distance from Sun</span></div>
-        <div class="planet-list" id="planet-list" role="group" aria-label="Select a planet"></div>
+        <div class="catalog-heading"><h2 id="catalog-title">揀一站，出發</h2><span>平均日距 · AU</span></div>
+        <div class="planet-list" id="planet-list" role="group" aria-label="選擇行星"></div>
       </section>
     </div>
     <div class="instruments">
       <section class="instrument" aria-labelledby="study-title">
         <div class="instrument-head">
-          <h2 id="study-title">Orbit study</h2>
-          <button class="overlay-toggle sweeps-toggle" type="button" id="toggle-sweeps" aria-pressed="true" title="Toggle equal-time sectors (S)">Area sweeps</button>
+          <h2 id="study-title">軌道研究</h2>
+          <button class="overlay-toggle sweeps-toggle" type="button" id="toggle-sweeps" aria-pressed="true" title="顯示或隱藏等時掃掠面積 (S)">等時面積</button>
         </div>
-        <p id="study-empty" class="empty-study" hidden>The Sun sits at the focus. Select a planet to study its orbit.</p>
+        <p id="study-empty" class="empty-study" hidden>太陽位於軌道焦點。揀一粒行星，就可以研究佢嘅軌道。</p>
         <div id="study-data">
           <div class="instrument-subject"><strong id="study-body">Earth</strong><span id="study-speed"></span>
-            <button id="frame-orbit" class="frame-orbit" type="button" aria-pressed="false" title="Frame the selected orbit (V)"><span class="ico ico-target" aria-hidden="true"></span><span id="frame-text">Frame orbit</span></button>
+            <button id="frame-orbit" class="frame-orbit" type="button" aria-pressed="false" title="睇晒所選行星嘅軌道 (V)"><span class="ico ico-target" aria-hidden="true"></span><span id="frame-text">睇全軌道</span></button>
           </div>
           <div class="apsis-pair">
             <button class="apsis perihelion" id="visit-perihelion" type="button">
-              <span class="apsis-caption" id="perihelion-label">Next perihelion</span>
+              <span class="apsis-caption" id="perihelion-label">下一個近日點</span>
               <strong id="perihelion-distance"></strong>
               <span class="event-time" id="perihelion-date"></span>
             </button>
             <button class="apsis aphelion" id="visit-aphelion" type="button">
-              <span class="apsis-caption" id="aphelion-label">Next aphelion</span>
+              <span class="apsis-caption" id="aphelion-label">下一個遠日點</span>
               <strong id="aphelion-distance"></strong>
               <span class="event-time" id="aphelion-date"></span>
             </button>
@@ -163,84 +263,138 @@
       </section>
       <section class="instrument" aria-labelledby="range-title">
         <div class="instrument-head">
-          <h2 id="range-title">Signal range</h2>
-          <button class="overlay-toggle link-toggle" type="button" id="toggle-link" aria-pressed="false" title="Toggle the signal path (M)">Map link</button>
+          <h2 id="range-title">星際通訊</h2>
+          <button class="overlay-toggle link-toggle" type="button" id="toggle-link" aria-pressed="false" title="顯示或隱藏通訊連線 (M)">連線</button>
         </div>
         <div class="range-pair">
           <strong id="range-from">Earth</strong><span class="route-arrow" aria-hidden="true">→</span>
-          <label class="sr-only" for="range-target">Signal destination</label><select id="range-target"></select>
-          <button id="frame-pair" class="frame-orbit" type="button" aria-pressed="false" title="Track both bodies (P)"><span class="ico ico-target" aria-hidden="true"></span><span id="pair-text">Frame pair</span></button>
+          <label class="sr-only" for="range-target">訊號目的地</label><select id="range-target"></select>
+          <button id="frame-pair" class="frame-orbit" type="button" aria-pressed="false" title="同時追蹤兩個天體 (P)"><span class="ico ico-target" aria-hidden="true"></span><span id="pair-text">雙星同框</span></button>
         </div>
         <dl class="range-values">
-          <div><dt>Separation</dt><dd id="range-distance"></dd></div>
-          <div><dt>One-way light time</dt><dd id="range-delay"></dd></div>
-          <div><dt>Range rate</dt><dd id="range-rate"></dd></div>
+          <div><dt>相隔距離</dt><dd id="range-distance"></dd></div>
+          <div><dt>單程光行時間</dt><dd id="range-delay"></dd></div>
+          <div><dt>距離變化速度</dt><dd id="range-rate"></dd></div>
         </dl>
-        <p class="instrument-note">Measured between centers at the displayed time. A positive range rate means the bodies are moving apart.</p>
+        <p class="instrument-note">顯示呢一刻兩個天體中心嘅距離。變化速度係正數，即係佢哋愈行愈遠。</p>
         <div class="range-tools">
-          <button type="button" id="encounter-open" class="planner-open" aria-haspopup="dialog" aria-controls="encounter-dialog" title="Open the encounter planner (E)">Encounter planner <span aria-hidden="true">↗</span></button>
-          <label for="trail-span">Motion trails <select id="trail-span" title="Lookback for the selected pair">
-            <option value="off">Off</option><option value="7">7 days</option><option value="30">30 days</option><option value="quarter">¼ inner orbit</option>
+          <button type="button" id="encounter-open" class="planner-open" aria-haspopup="dialog" aria-controls="encounter-dialog" title="開啟會合計劃 (E)">會合計劃 <span aria-hidden="true">↗</span></button>
+          <label for="trail-span">航跡 <select id="trail-span" title="兩個目標嘅過去航跡">
+            <option value="off">關閉</option><option value="7">7 日</option><option value="30">30 日</option><option value="quarter">內圈 ¼ 周期</option>
           </select></label>
         </div>
       </section>
     </div>
-    <footer class="page-footer"><span><i class="scale-mark" aria-hidden="true"></i>Body sizes and orbital spacing are illustrative.</span><span>Keplerian orbits <b>·</b> J2000 elements</span></footer>
+    <footer class="page-footer"><span><i class="scale-mark" aria-hidden="true"></i>天體大小、軌道間距經調整，方便觀察。</span><span>日落資料來自香港天文台 ／ DATA.GOV.HK</span><span>OSM 街圖（本包未收錄） · (c) OpenStreetMap contributors</span></footer>
   </main>
 
   <dialog id="controls-dialog" aria-labelledby="controls-title">
-    <div class="dialog-head"><h2 id="controls-title">Controls</h2><button id="help-close" type="button" aria-label="Close controls"><span class="ico ico-close" aria-hidden="true"></span></button></div>
-    <p>Choose a body on the map or in the planet index. Follow it to travel alongside its orbit.</p>
+    <div class="dialog-head"><h2 id="controls-title">操作指南</h2><button id="help-close" type="button" aria-label="關閉操作指南"><span class="ico ico-close" aria-hidden="true"></span></button></div>
+    <p>先喺星圖或行星卡揀一個目標，再按「追蹤」，沿住佢嘅軌道一齊行。第一次玩？頁頂「導賞」有三步實習。</p>
     <dl class="help-rows">
-      <div><dt>Orbit the camera</dt><dd>Drag or arrow keys</dd></div>
-      <div><dt>Zoom</dt><dd>Scroll, pinch or <kbd>+</kbd> <kbd>−</kbd></dd></div>
-      <div><dt>Pause / resume</dt><dd><kbd>Space</kbd></dd></div>
-      <div><dt>Decrease / increase speed</dt><dd><kbd>[</kbd> <kbd>]</kbd></dd></div>
-      <div><dt>Reverse time</dt><dd><kbd>R</kbd></dd></div>
-      <div><dt>Set a UTC date and time</dt><dd>Click the date or <kbd>T</kbd></dd></div>
-      <div><dt>Open the local sky and eyepiece</dt><dd>Observatory or <kbd>H</kbd></dd></div>
-      <div><dt>Step back / forward one day</dt><dd><kbd>,</kbd> <kbd>.</kbd></dd></div>
-      <div><dt>Select a planet</dt><dd><kbd>1</kbd> – <kbd>8</kbd></dd></div>
-      <div><dt>Follow selected body</dt><dd>Double-click or <kbd>F</kbd></dd></div>
-      <div><dt>Frame the selected orbit</dt><dd>Frame orbit or <kbd>V</kbd></dd></div>
-      <div><dt>Track both signal endpoints</dt><dd>Frame pair or <kbd>P</kbd></dd></div>
-      <div><dt>Plan and save encounters</dt><dd>Encounter planner or <kbd>E</kbd></dd></div>
-      <div><dt>Reset system view</dt><dd><kbd>0</kbd></dd></div>
-      <div><dt>Orbital paths / labels</dt><dd><kbd>O</kbd> <kbd>L</kbd></dd></div>
-      <div><dt>Area sweeps / signal link</dt><dd><kbd>S</kbd> <kbd>M</kbd></dd></div>
-      <div><dt>Exit expanded or focused view</dt><dd><kbd>Esc</kbd></dd></div>
+      <div><dt>維港追光</dt><dd>點樓頂或拖動取景，<kbd>↑↓←→</kbd> 微調，<kbd>Space</kbd> 拍攝。綠色準星表示構圖同時間都啱。</dd></div>
+      <div><dt>轉動視角</dt><dd>拖動；星圖內用方向鍵</dd></div>
+      <div><dt>拉近／拉遠</dt><dd>滾輪、雙指縮放或 <kbd>+</kbd> <kbd>−</kbd></dd></div>
+      <div><dt>暫停／繼續</dt><dd><kbd>Space</kbd></dd></div>
+      <div><dt>減慢／加快時間</dt><dd><kbd>[</kbd> <kbd>]</kbd></dd></div>
+      <div><dt>倒轉時間</dt><dd><kbd>R</kbd></dd></div>
+      <div><dt>設定 UTC 日期及時間</dt><dd>按日期或 <kbd>T</kbd></dd></div>
+      <div><dt>開啟本地星空及目鏡</dt><dd>觀星站或 <kbd>H</kbd></dd></div>
+      <div><dt>退後／向前一日</dt><dd><kbd>,</kbd> <kbd>.</kbd></dd></div>
+      <div><dt>揀行星</dt><dd><kbd>1</kbd> – <kbd>8</kbd></dd></div>
+      <div><dt>追蹤目標</dt><dd>雙擊或 <kbd>F</kbd></dd></div>
+      <div><dt>顯示完整軌道</dt><dd>睇全軌道或 <kbd>V</kbd></dd></div>
+      <div><dt>追蹤通訊兩端</dt><dd>雙星同框或 <kbd>P</kbd></dd></div>
+      <div><dt>計劃及記錄會合</dt><dd>會合計劃或 <kbd>E</kbd></dd></div>
+      <div><dt>返回太陽系全景</dt><dd><kbd>0</kbd></dd></div>
+      <div><dt>軌道／名稱</dt><dd><kbd>O</kbd> <kbd>L</kbd></dd></div>
+      <div><dt>等時面積／通訊連線</dt><dd><kbd>S</kbd> <kbd>M</kbd></dd></div>
+      <div><dt>退出放大或追蹤視角</dt><dd><kbd>Esc</kbd></dd></div>
     </dl>
-    <p class="help-note">One day per second advances the simulation by one Earth day every real second. Distances in AU use the mean Earth–Sun separation as one unit.</p>
-    <p class="help-note">In Orbit study, choose an apsis to pause there. The two colored sectors each cover one twelfth of a revolution in time. In Signal range, choose a destination and turn on Map link to see the connection.</p>
-    <p class="help-note">Follow Earth to see the Moon orbit. Select the Moon to open its eyepiece. In the observatory, choose a station and target, then move the time slider or select a rise, transit or set. Choose Use time in atlas to pause the main clock at that instant.</p>
-    <p class="help-note">In Signal range, Frame pair keeps both endpoints in view. Motion trails mark six equal time intervals into the past. Open the encounter planner to scrub their separation, select a turning point, or save a field note. Visit in atlas applies the previewed pair and pauses at its exact time.</p>
+    <p class="help-note">1 d/s 代表現實每過一秒，模擬就行一個地球日。1 AU 約等於地球同太陽嘅平均距離。星圖大小經調整；數值用實際模型距離。</p>
+    <p class="help-note">「軌道研究」可以跳去近日點或遠日點並暫停。兩個色塊各自代表 1/12 公轉周期掃過嘅面積。「星際通訊」揀目的地，再開「連線」，就會見到兩端。</p>
+    <p class="help-note">追蹤 Earth 就會見到月球；揀月球可開目鏡。放大地球，青綠圈係九龍塘近似位置；香港轉到背面時標記會收起。觀星站預設喺九龍塘，揀目標後可拖時間或按升起、上中天、落下；「套用到星圖」會將模擬停喺嗰一刻。</p>
+    <p class="help-note">「出發去海旁」會開尖沙咀實景取景圖。用面向／仰角滑桿認地標同天體，再試三張實地取景卡。時間線下面有天文台 2026 全年官方時間對照；天空雲圖係歷史月平均示意，唔係即時天氣。</p>
+    <p class="help-note">「雙星同框」會同時追蹤兩端，航跡上六個點相隔相同時間。會合計劃可預覽距離變化、跳去轉折點同儲觀測筆記。「前往星圖」會套用兩個目標及時間。</p>
   </dialog>
   <dialog id="time-dialog" aria-labelledby="time-title">
-    <div class="dialog-head"><h2 id="time-title">Simulation time</h2><button id="time-close" type="button" aria-label="Close time navigator"><span class="ico ico-close" aria-hidden="true"></span></button></div>
+    <div class="dialog-head"><h2 id="time-title">模擬時間</h2><button id="time-close" type="button" aria-label="關閉時間設定"><span class="ico ico-close" aria-hidden="true"></span></button></div>
     <form id="time-form" novalidate>
-      <label for="time-input">Date and time (UTC)</label>
+      <label for="time-input">日期及時間（UTC）</label>
       <input id="time-input" type="datetime-local" min="0001-01-01T00:00" max="9999-12-31T23:59" step="60" required aria-describedby="time-error">
-      <p id="time-error" role="alert" hidden>Enter a valid UTC date and minute, from year 0001 through 9999.</p>
-      <button class="time-submit" type="submit">Jump and pause</button>
+      <p id="time-error" role="alert" hidden>請輸入有效 UTC 日期及分鐘，年份範圍為 0001 至 9999。</p>
+      <button class="time-submit" type="submit">跳去呢刻並暫停</button>
     </form>
-    <div class="day-steps" aria-label="Step from the current simulation time">
-      <button type="button" id="step-back">−1 day <kbd>,</kbd></button>
-      <button type="button" id="step-ahead">+1 day <kbd>.</kbd></button>
+    <div class="day-steps" aria-label="由目前時間前進或退後">
+      <button type="button" id="step-back">−1 日 <kbd>,</kbd></button>
+      <button type="button" id="step-ahead">+1 日 <kbd>.</kbd></button>
     </div>
   </dialog>
   <dialog id="observatory-dialog" aria-labelledby="observatory-title">
-    <div class="dialog-head"><h2 id="observatory-title">Observatory</h2><button id="sky-close" type="button" aria-label="Close observatory"><span class="ico ico-close" aria-hidden="true"></span></button></div>
+    <div class="dialog-head"><h2 id="observatory-title">觀星站</h2><button id="sky-close" type="button" aria-label="關閉觀星站"><span class="ico ico-close" aria-hidden="true"></span></button></div>
     <div class="observatory-selects">
-      <label for="sky-site">Station<select id="sky-site"></select></label>
-      <label for="sky-target">Target<select id="sky-target"></select></label>
+      <label for="sky-site">地點<select id="sky-site"></select></label>
+      <label for="sky-target">目標<select id="sky-target"></select></label>
     </div>
+    <section class="field-station" aria-labelledby="field-station-title">
+      <div class="field-section-head"><h3 id="field-station-title">香港實地觀星</h3><span class="field-kicker">離線資料版 · 2026</span></div>
+      <div class="field-site-buttons" aria-label="真實香港觀測點">
+        <button type="button" id="field-harbour">尖沙咀海旁</button><button type="button" id="field-astropark">西貢天文公園</button><button type="button" id="field-hko">天文台基準點</button>
+      </div>
+      <p id="field-intro">揀一個實地站，用真實座標探索香港天空。</p>
+      <div id="field-scene" hidden>
+        <div class="field-location"><div><strong id="field-place"></strong><span id="field-coordinate"></span></div><time id="field-clock"></time></div>
+        <div class="field-viewport">
+          <svg id="field-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" aria-labelledby="field-view-title field-view-description">
+            <title id="field-view-title">香港方位取景圖</title><desc id="field-view-description">橫向為方位角，縱向為仰角；建築頂部按資料估算，地面與外形為原創示意。</desc>
+            <defs><linearGradient id="field-gradient" x1="0" y1="0" x2="0" y2="1"><stop id="field-sky-top" offset="0" stop-color="#152e46"/><stop id="field-sky-bottom" offset="1" stop-color="#a7836f"/></linearGradient></defs>
+            <rect width="960" height="360" fill="url(#field-gradient)"/>
+            <g id="field-clouds"></g>
+            <rect id="field-ground" x="0" y="180" width="960" height="360" fill="#1c5158"/>
+            <g id="field-water-lines"></g><g id="field-grid"></g><g id="field-buildings"></g>
+            <line id="field-horizon" x1="0" y1="180" x2="960" y2="180" stroke="#d1e1d5" stroke-opacity=".55" stroke-dasharray="6 6"/>
+            <g id="field-targets"></g>
+            <g class="field-crosshair" aria-hidden="true"><path d="M436 162V146H452 M508 146H524V162 M524 198V214H508 M452 214H436V198"/><circle cx="480" cy="180" r="3"/></g>
+            <text id="field-direction" x="18" y="28" fill="#f6f4de" font-size="17"></text>
+          </svg>
+          <span id="field-scene-tag" class="field-scene-tag">方位取景圖 · 90° 視野</span>
+        </div>
+        <p class="field-aim-status" id="field-aim-status" role="status"></p>
+        <div class="field-aim-controls">
+          <label for="field-bearing">面向 <output id="field-bearing-value" for="field-bearing"></output><input id="field-bearing" type="range" min="0" max="359.5" step="0.5" value="200"></label>
+          <label for="field-elevation">仰角 <output id="field-elevation-value" for="field-elevation"></output><input id="field-elevation" type="range" min="-10" max="90" step="0.5" value="5"></label>
+          <button type="button" id="field-align">對準目標</button>
+        </div>
+        <div class="field-nudges" aria-label="每次微調一度"><button id="field-left" type="button" aria-label="面向向左一度">← 面向 1°</button><button id="field-right" type="button" aria-label="面向向右一度">面向 1° →</button><button id="field-down" type="button" aria-label="仰角降低一度">↓ 仰角 1°</button><button id="field-up" type="button" aria-label="仰角提高一度">仰角 1° ↑</button></div>
+        <label class="field-time-control" for="field-minute"><span>香港時間預覽</span><output id="field-time-value" for="field-minute"></output><input id="field-minute" type="range" min="0" max="1439" step="1" value="1056"></label>
+        <div class="field-weather-controls"><label for="field-weather">天空情境<select id="field-weather"><option value="normal">按月平均雲量示意</option><option value="clear">晴空練習（假設）</option></select></label><span id="field-weather-summary"></span></div>
+        <p class="field-data-note">氣候資料：香港天文台／香港特區政府，1991–2020 月平均。雲圖係示意，唔係當日天氣、預報或觀星成功率。</p>
+        <div id="field-landmarks" class="field-landmarks" aria-label="真實地標方向與尺度"></div>
+        <section id="field-park" class="field-park" hidden aria-label="天文公園設施與日影實習">
+          <div class="field-park-sign"><span>天文公園<small>ASTROPARK</small></span><span>西貢 · 萬宜水庫西壩<small>SAI KUNG / WEST SEA COFFERDAM</small></span></div>
+          <div class="field-park-grid">
+            <div class="field-instrument-facts"><h4>由真實設施開始</h4><p id="field-facilities"></p><div class="field-instrument-drawing" aria-hidden="true"><i class="field-armillary"></i><span>渾儀 3.16 m</span><i class="field-pier tall"></i><span>高柱約 1.3 m</span><i class="field-pier short"></i><span>矮柱約 1 m</span></div><p class="field-data-note">儀器按高度比較；擺位係原創示意。</p></div>
+            <div class="field-shadow-panel"><h4>1 米直杆 · 日影實習</h4><svg id="field-shadow-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 150" role="img" aria-label="由太陽方位及仰角計算嘅一米直杆影子"><circle cx="110" cy="76" r="52" fill="none" stroke="#7b9285" stroke-dasharray="3 5"/><path d="M110 18V134M52 76H168" stroke="#b9c7b9"/><text x="110" y="13" text-anchor="middle">北 N</text><text x="110" y="148" text-anchor="middle">南 S</text><text x="180" y="80">東 E</text><text x="8" y="80">西 W</text><line id="field-shadow-line" x1="110" y1="76" x2="110" y2="76" stroke="#1c5558" stroke-width="7" stroke-linecap="round"/><circle cx="110" cy="76" r="5" fill="#d17a3a"/></svg><p id="field-shadow-readout"></p></div>
+          </div>
+        </section>
+        <p class="field-data-note" id="field-geometry-note"></p>
+        <section class="field-mission" aria-labelledby="field-mission-title">
+          <div class="field-section-head"><h4 id="field-mission-title">實地取景冊</h4><span id="field-mission-count">0 / 3</span></div>
+          <p>開一張實習卡，撥「面向」同「仰角」將指定天體帶入準星，再記低呢一刻。</p>
+          <div id="field-mission-cards" class="field-mission-cards"></div>
+          <p id="field-mission-instruction"></p>
+          <div class="field-mission-actions"><button type="button" id="field-capture">記低呢一刻</button><button type="button" id="field-end-mission">結束練習</button><span id="field-save-status"></span></div>
+          <p id="field-mission-feedback" role="status"></p>
+        </section>
+      </div>
+    </section>
     <div class="observing-grid">
       <section class="finder-panel" aria-labelledby="finder-title">
-        <div class="instrument-head"><h3 id="finder-title">Local sky</h3><span id="sky-light"></span></div>
+        <div class="instrument-head"><h3 id="finder-title">本地星空</h3><span id="sky-light"></span></div>
         <div class="compass">
           <span class="north" aria-hidden="true">N</span><span class="east" aria-hidden="true">E</span>
           <span class="south" aria-hidden="true">S</span><span class="west" aria-hidden="true">W</span>
-          <div class="sky-disk" id="sky-map" role="group" aria-label="Targets above the horizon, north up and east left">
+          <div class="sky-disk" id="sky-map" role="group" aria-label="地平線以上嘅目標，上北左東">
             <i class="alt-ring ring-thirty" aria-hidden="true"><span>30°</span></i>
             <i class="alt-ring ring-sixty" aria-hidden="true"><span>60°</span></i>
           </div>
@@ -248,27 +402,27 @@
         <p id="sky-visible"></p>
       </section>
       <section class="eyepiece-panel" aria-labelledby="eyepiece-title">
-        <div class="instrument-head"><h3 id="eyepiece-title">Eyepiece</h3><span>Celestial north up</span></div>
+        <div class="instrument-head"><h3 id="eyepiece-title">目鏡</h3><span>上方為天球北方</span></div>
         <div class="eyepiece-well" id="eyepiece-well">
-          <canvas id="eyepiece" role="img" aria-label="Target as seen from the station"></canvas>
-          <p id="eyepiece-error" hidden>WebGL is unavailable. Phase and position are listed below.</p>
+          <canvas id="eyepiece" role="img" aria-label="由觀星站望到嘅目標"></canvas>
+          <p id="eyepiece-error" hidden>WebGL 未能使用。下方仍可睇月相及位置數值。</p>
         </div>
         <dl class="sky-facts">
-          <div><dt>Illuminated</dt><dd id="sky-phase"></dd><dd id="sky-phase-name" hidden></dd></div>
-          <div><dt>Angular diameter</dt><dd id="sky-size"></dd></div>
-          <div><dt>Altitude</dt><dd id="sky-alt"></dd></div>
-          <div><dt>Bearing</dt><dd id="sky-az"></dd></div>
-          <div class="elongation"><dt>Angle from Sun</dt><dd id="sky-elongation"></dd></div>
+          <div><dt>受光比例</dt><dd id="sky-phase"></dd><dd id="sky-phase-name" hidden></dd></div>
+          <div><dt>視直徑</dt><dd id="sky-size"></dd></div>
+          <div><dt>仰角</dt><dd id="sky-alt"></dd></div>
+          <div><dt>方位角</dt><dd id="sky-az"></dd></div>
+          <div class="elongation"><dt>與太陽角距</dt><dd id="sky-elongation"></dd></div>
         </dl>
       </section>
     </div>
     <section class="observing-day" aria-labelledby="planner-title">
-      <div class="plan-head"><h3 id="planner-title">Altitude through the day</h3>
-        <div class="day-nav"><button id="sky-prev" type="button" aria-label="Previous observing day"><span class="ico ico-prev" aria-hidden="true"></span></button>
-          <span id="sky-date"></span><button id="sky-next" type="button" aria-label="Next observing day"><span class="ico ico-next" aria-hidden="true"></span></button>
+      <div class="plan-head"><h3 id="planner-title">一日之內嘅高度</h3>
+        <div class="day-nav"><button id="sky-prev" type="button" aria-label="上一個觀測日"><span class="ico ico-prev" aria-hidden="true"></span></button>
+          <span id="sky-date"></span><button id="sky-next" type="button" aria-label="下一個觀測日"><span class="ico ico-next" aria-hidden="true"></span></button>
         </div>
       </div>
-      <label class="sky-time-label" for="sky-minute"><span>Preview time</span><output for="sky-minute" id="sky-time"></output></label>
+      <label class="sky-time-label" for="sky-minute"><span>預覽時間</span><output for="sky-minute" id="sky-time"></output></label>
       <div class="altitude-strip">
         <div class="altitude-fill" id="altitude-fill"></div>
         <span class="horizon-zero" aria-hidden="true">0°</span>
@@ -276,47 +430,56 @@
         <input type="range" id="sky-minute" min="0" max="1439" step="1" value="480" aria-describedby="plan-note">
       </div>
       <div class="hour-ticks" id="hour-ticks" aria-hidden="true"></div>
-      <div class="sky-events" id="sky-events" role="group" aria-label="Preview today's horizon and upper meridian crossings"></div>
+      <div class="sky-events" id="sky-events" role="group" aria-label="預覽今日升起、上中天及落下時間"></div>
       <p id="plan-note"></p>
     </section>
-    <div class="observatory-footer"><p>Previewing station time. Applying it pauses the simulation.</p><button type="button" id="sky-apply" class="time-submit">Use time in atlas</button></div>
+    <section id="hk-reference-panel" class="hk-reference-panel" aria-labelledby="hk-reference-title" hidden>
+      <div class="field-section-head"><h3 id="hk-reference-title">天文台 2026 年曆對照</h3><span id="hk-reference-date"></span></div>
+      <p id="hk-reference-status"></p>
+      <div id="hk-reference-events" class="hk-reference-events"></div>
+      <p id="hk-reference-comparison"></p>
+      <p class="field-data-note">官方日／月出沒指正常大氣下，上邊緣越過無遮擋地平線。本遊戲用天體中心、平地平線同簡化軌道；兩者會有時間差。表格以香港天文台平均海平面為準，唔係每個場地嘅實測。</p>
+    </section>
+    <p class="field-source-footer">資料：香港天文台／香港特別行政區政府、香港太空館、政府電影取景庫及 NASA/JPL。日月開放數據經 DATA.GOV.HK 提供。<a href="docs/SOURCES.md" target="_blank" rel="noopener">來源、日期同模型界線</a> · <a href="data/hko/HKO-NOTICES.txt" target="_blank" rel="noopener">天文台資料使用條件及免責聲明</a></p>
+    <div id="sky-mission-host" aria-label="九龍塘夜更任務"></div>
+    <div class="observatory-footer"><p>呢度顯示觀測站當地時間；套用後會暫停模擬。</p><button type="button" id="sky-apply" class="time-submit">套用到星圖</button></div>
   </dialog>
   <dialog id="encounter-dialog" aria-labelledby="encounter-title">
-    <div class="dialog-head"><h2 id="encounter-title">Encounter planner</h2><button id="encounter-close" type="button" aria-label="Close encounter planner"><span class="ico ico-close" aria-hidden="true"></span></button></div>
+    <div class="dialog-head"><h2 id="encounter-title">會合計劃</h2><button id="encounter-close" type="button" aria-label="關閉會合計劃"><span class="ico ico-close" aria-hidden="true"></span></button></div>
     <div class="observatory-selects encounter-selects">
-      <label for="encounter-from">First body<select id="encounter-from"></select></label>
-      <label for="encounter-to">Second body<select id="encounter-to"></select></label>
+      <label for="encounter-from">第一個目標<select id="encounter-from"></select></label>
+      <label for="encounter-to">第二個目標<select id="encounter-to"></select></label>
     </div>
     <section class="encounter-plot" aria-labelledby="separation-title">
-      <div class="plan-head"><h3 id="separation-title">Separation through time</h3><div class="window-nav">
-        <button id="encounter-prev" type="button" aria-label="Earlier encounter window">‹ Earlier</button>
-        <button id="encounter-next" type="button" aria-label="Later encounter window">Later ›</button>
+      <div class="plan-head"><h3 id="separation-title">距離隨時間變化</h3><div class="window-nav">
+        <button id="encounter-prev" type="button" aria-label="上一個會合周期">‹ 早啲</button>
+        <button id="encounter-next" type="button" aria-label="下一個會合周期">遲啲 ›</button>
       </div></div>
       <div class="distance-chart">
         <div class="distance-axis" aria-hidden="true"><span id="encounter-high"></span><span id="encounter-low"></span></div>
         <div class="distance-plot">
           <div id="encounter-fill"></div><div id="encounter-line"></div><div id="encounter-guide"></div><i id="encounter-dot"></i>
-          <label class="sr-only" for="encounter-cursor">Preview an encounter date</label>
+          <label class="sr-only" for="encounter-cursor">預覽會合日期</label>
           <input type="range" id="encounter-cursor" min="0" max="1000" step="1" value="0" aria-describedby="encounter-instructions">
         </div>
         <div class="distance-dates" aria-hidden="true"><span id="window-start"></span><span id="window-end"></span></div>
       </div>
       <div class="encounter-readout"><strong id="encounter-range"></strong><span id="encounter-rate"></span><time id="encounter-time"></time></div>
     </section>
-    <p class="instrument-note" id="encounter-instructions">Browse one mean encounter cycle at a time. Drag the chart or choose a turning point to preview its UTC time.</p>
-    <div id="encounter-events" class="encounter-events" role="group" aria-label="Separation turning points"></div>
-    <p class="instrument-note" id="encounter-empty" hidden>No turning point falls in this window.</p>
+    <p class="instrument-note" id="encounter-instructions">每次顯示一個平均會合周期。拖動圖表或揀轉折點，就可以預覽當時嘅 UTC 時間。</p>
+    <div id="encounter-events" class="encounter-events" role="group" aria-label="距離轉折點"></div>
+    <p class="instrument-note" id="encounter-empty" hidden>呢段時間冇距離轉折點。</p>
     <details id="field-log" class="field-log">
-      <summary>Field notes <span id="note-count"></span></summary>
+      <summary>觀測筆記 <span id="note-count"></span></summary>
       <form id="note-form">
-        <label class="sr-only" for="note-name">Observation name (optional)</label>
-        <input id="note-name" type="text" maxlength="60" placeholder="Observation name (optional)">
-        <button type="submit" class="note-save">Save preview</button>
+        <label class="sr-only" for="note-name">觀測名稱（可留空）</label>
+        <input id="note-name" type="text" maxlength="60" placeholder="例如：九龍塘放學後">
+        <button type="submit" class="note-save">儲低呢刻</button>
       </form>
-      <ul id="note-list" aria-label="Saved observations"></ul>
+      <ul id="note-list" aria-label="已儲存觀測"></ul>
       <p id="note-status" role="status"></p>
     </details>
-    <div class="observatory-footer"><p>Visiting sets both signal endpoints and pauses the clock.</p><button type="button" id="encounter-apply" class="time-submit">Visit in atlas</button></div>
+    <div class="observatory-footer"><p>前往星圖會套用兩個通訊目標，並暫停時間。</p><button type="button" id="encounter-apply" class="time-submit">前往星圖</button></div>
   </dialog>
   <div class="sr-only" id="announcer" aria-live="polite"></div>
 </body>

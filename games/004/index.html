@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-HK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101619">
-  <title>Nightferry — Victoria Harbour</title>
+  <title>夜渡 Nightferry — 維港攝影夜遊</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
   <script defer src="js/math.js"></script>
@@ -22,28 +22,44 @@
   <script defer src="js/lanterns.js"></script>
   <script defer src="js/lookouts.js"></script>
   <script defer src="js/flight.js"></script>
+  <script defer src="js/real-data.js"></script>
+  <script defer src="js/real-conditions.js"></script>
+  <script defer src="js/real-world.js"></script>
+  <script defer src="js/real-tour.js"></script>
   <script defer src="js/textures.js"></script>
   <script defer src="js/shaders.js"></script>
   <script defer src="js/renderer.js"></script>
   <script defer src="js/chart.js"></script>
   <script defer src="js/postcard.js"></script>
+  <script defer src="js/journey.js"></script>
+  <script defer src="js/experience.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
   <main class="app">
     <header class="masthead">
+      <div class="masthead-main">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"><i></i><b></b></span>
         <span class="wordmark">Nightferry</span><span class="brand-divider"></span>
         <span class="brand-han" lang="zh-HK">夜渡</span>
       </div>
       <div class="header-tools">
+        <button id="real-mode" class="real-mode-switch" aria-pressed="false" title="政府地理資料重建 · 中環至尖沙咀">實景維港 ↗</button>
         <span class="live-state"><i></i><span id="render-label">LIVE RENDER</span></span>
         <span class="tool-divider"></span>
+        <button class="header-action help-action" id="help-button" title="新手教學 (H)" aria-label="開啟新手教學"><span aria-hidden="true">?</span><span class="button-name">點樣玩</span></button>
         <button class="header-action" id="postcard" title="Take a postcard (P)" aria-label="Take a postcard" aria-haspopup="dialog"><span class="camera-icon" aria-hidden="true"></span><span class="button-name">Postcard</span></button>
         <button class="header-action" id="regenerate" title="Generate a new skyline (G)" aria-label="Generate a new skyline"><span class="dice" aria-hidden="true"></span><span class="button-name">New skyline</span></button>
         <button class="fullscreen" id="fullscreen" title="Enter fullscreen (F)" aria-label="Enter fullscreen" aria-pressed="false"><span class="corners" aria-hidden="true"></span></button>
       </div>
+      </div>
+      <a id="street-shift" class="departure" href="mong-kok/index.html" title="駕駛紅頂小巴，行經旺角三個街站">
+        <i class="departure-bus" aria-hidden="true"></i>
+        <span class="departure-name"><strong>旺角夜更</strong><small>Mong Kok Night Shift</small></span>
+        <span class="departure-route"><b>旺角東站 <i>→</i> 通菜街 <i>→</i> 朗豪坊</b><small>777 m · (c) OpenStreetMap contributors</small></span>
+        <span class="departure-open">揸小巴 <small>Drive</small> ↗</span>
+      </a>
     </header>
     <section class="viewport" aria-labelledby="place">
       <canvas id="harbour" aria-label="A red-sailed junk crosses Victoria Harbour beneath neon shop signs. Cable cars cross the rooftops behind a working quayside clock. Drag or use the arrow keys to look around." tabindex="0"></canvas>
@@ -51,27 +67,45 @@
       <div class="scene-header">
         <div class="location">
           <div class="eyebrow"><span class="red-rule"></span>HONG KONG <span class="slash">/</span> <span class="han" lang="zh-HK">香港</span></div>
-          <h1 id="place">Victoria <em>Harbour</em></h1>
-          <p class="coordinates"><span class="crosshair" aria-hidden="true"></span>22°17′ N <span>·</span> 114°10′ E</p>
+          <h1 id="place">霓虹未眠 <em>夜渡維港</em></h1>
+          <p class="coordinates"><span class="crosshair" aria-hidden="true"></span>HONG KONG INSPIRED <span>·</span> 原創港灣夜遊</p>
         </div>
         <div class="sky-controls" role="group" aria-label="Harbour conditions">
           <div class="condition-control">
             <label for="lighting">Light</label>
             <select id="lighting" title="Time of day (T)">
-              <option value="midnight">Midnight</option>
-              <option value="blue">Blue hour</option>
-              <option value="dawn">First light</option>
+              <option value="midnight">午夜 Midnight</option>
+              <option value="blue">藍調 Blue hour</option>
+              <option value="dawn">晨光 First light</option>
             </select>
           </div>
           <div class="condition-control">
             <label for="weather">Weather</label>
             <select id="weather" title="Harbour weather (W)">
-              <option value="moonlit">Clear</option>
-              <option value="mist">Sea mist</option>
-              <option value="squall">Rain squall</option>
+              <option value="moonlit">晴朗 Clear</option>
+              <option value="mist">海霧 Sea mist</option>
+              <option value="squall">驟雨 Rain squall</option>
             </select>
           </div>
         </div>
+      </div>
+      <div id="real-heading" class="real-heading" hidden>
+        <p class="eyebrow">VICTORIA HARBOUR · 22.289° N</p>
+        <h2>一程真實嘅維港。</h2>
+        <p>中環 ↔ 尖沙咀 <span>2026.11.26</span></p>
+      </div>
+      <div id="real-clock-card" class="real-clock-card" hidden>
+        <strong id="real-clock">17:00 HKT</strong>
+        <span id="real-tide">鰂魚涌預報潮位</span>
+        <span id="real-weather-readout">十一月氣候參考情景</span>
+        <span id="real-wind-readout">東風 · 氣候參考</span>
+      </div>
+      <p id="real-attribution" class="real-attribution" hidden>地圖 © 香港特區政府地政總署、運輸署 · CSDI / DATA.GOV.HK · Wikidata CC0<br>天文資料 © 香港特區政府／香港天文台 · 非官方產品、非即時資料 · <a href="THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">來源使用條件</a></p>
+      <div id="viewfinder" class="viewfinder" aria-hidden="true"><i></i><i></i><i></i><i></i><span id="focus-tag">尋找下一個故事</span></div>
+      <div id="photo-flash" class="photo-flash" aria-hidden="true"></div>
+      <div class="scene-actions">
+        <button id="recenter" title="鏡頭回中 (R)">回中 <kbd>R</kbd></button>
+        <button id="focus-mode" title="收起介面 (M)" aria-pressed="false">淨睇風景 <kbd>M</kbd></button>
       </div>
       <div class="flight-progress">
         <label id="deck-time" for="timeline" hidden>Ferry &amp; harbour time</label>
@@ -87,21 +121,28 @@
         <div class="lookout-control">
           <label for="lookout">Look at</label>
           <select id="lookout" title="Track a harbour subject (L)">
-            <option value="route">Route view</option>
-            <option value="wheel">Pier wheel</option>
-            <option value="tram">Quay tram</option>
-            <option value="junk">Red-sailed junk</option>
-            <option value="lanterns">Lantern show</option>
-            <option value="landing">Floating pier</option>
-            <option value="beacon">Harbour beacon</option>
-            <option value="cargo">Cargo crane</option>
-            <option value="cableway">Hill cableway</option>
-            <option value="timehouse">Time ball tower</option>
+            <option value="route">路線視角 Route view</option>
+            <option value="wheel">碼頭摩天輪 Pier wheel</option>
+            <option value="tram">海旁電車 Quay tram</option>
+            <option value="junk">紅帆帆船 Red-sailed junk</option>
+            <option value="lanterns">海上燈陣 Lantern show</option>
+            <option value="landing">浮動碼頭 Floating pier</option>
+            <option value="beacon">海港燈塔 Harbour beacon</option>
+            <option value="cargo">貨運吊機 Cargo crane</option>
+            <option value="cableway">山腰纜車 Hill cableway</option>
+            <option value="timehouse">報時鐘樓 Time ball tower</option>
           </select>
         </div>
         <output id="lookout-call" aria-live="polite" hidden></output>
         <button id="next-event" title="Jump to the next harbour event (N)" aria-keyshortcuts="N" hidden><span id="event-label"></span><kbd aria-hidden="true">N</kbd></button>
         <button id="glass" title="Cycle spotting glass magnification (B)" aria-keyshortcuts="B"><span>Spotting glass</span><strong id="glass-power">1×</strong></button>
+      </aside>
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+      <aside id="tutorial" class="tutorial" aria-labelledby="tutorial-title" hidden>
+        <div class="tutorial-top"><span id="tutorial-step">初次夜遊</span><button id="tutorial-close" aria-label="收起新手教學">×</button></div>
+        <h2 id="tutorial-title">今晚，影低你嘅香港。</h2>
+        <p id="tutorial-copy" aria-live="polite">跟住三個小步驟，學識轉鏡、追蹤景物同拍照集印。冇限時，慢慢嚟。</p>
+        <div class="tutorial-actions"><button id="tutorial-next" aria-describedby="tutorial-copy">開始教學</button><button id="tutorial-skip">直接探索</button></div>
       </aside>
       <div id="error-panel" class="error-panel" role="alert" hidden>
         <h2 id="error-title">WebGL is unavailable</h2>
@@ -109,6 +150,66 @@
       </div>
       <noscript><div class="error-panel"><h2>JavaScript is required</h2><p>Enable JavaScript and reopen this file to start the flight.</p></div></noscript>
     </section>
+    <aside id="journey-panel" class="journey-panel" aria-labelledby="journey-title">
+      <div class="journey-heading"><div><p class="eyebrow">NIGHTFERRY PHOTO CLUB</p><h2 id="journey-title">夜渡集印</h2></div><span id="passport-count" class="passport-count" aria-label="已收集印章">0 / 6</span><button id="journey-expand" aria-expanded="false">任務詳情 ＋</button></div>
+      <p class="journey-intro">六個港灣故事，等你親手影低。</p>
+      <div id="passport-view">
+        <label class="label" for="mission-select">今晚想影邊一幕？</label>
+        <select id="mission-select" class="mission-select" aria-label="選擇攝影集印任務">
+          <option value="red-sail">01 · 一帆夜色</option>
+          <option value="tram-stop">02 · 叮叮到站</option>
+          <option value="night-bloom">03 · 夜空開花</option>
+          <option value="mist-beacon">04 · 霧裏引航</option>
+          <option value="cargo-landing">05 · 穩穩落貨</option>
+          <option value="time-signal">06 · 準點一瞬</option>
+        </select>
+        <div class="stamp-strip" aria-label="集印進度">
+          <span id="stamp-junk" role="img" title="一帆夜色">帆</span><span id="stamp-tram" role="img" title="叮叮到站">車</span><span id="stamp-lanterns" role="img" title="夜空開花">花</span><span id="stamp-beacon" role="img" title="霧裏引航">燈</span><span id="stamp-cargo" role="img" title="穩穩落貨">港</span><span id="stamp-timehouse" role="img" title="準點一瞬">鐘</span>
+        </div>
+      </div>
+      <div id="challenge-view" class="challenge-view" hidden>
+        <div class="challenge-top"><span id="challenge-count">第 1 / 3 幕</span><strong id="challenge-clock">01:30</strong></div>
+        <progress id="challenge-progress" max="90" value="90" aria-label="挑戰剩餘時間"></progress>
+        <p id="challenge-score">0 分</p>
+      </div>
+      <div class="mission-card">
+        <div class="mission-kicker"><span id="mission-number">PHOTO COMMISSION 01</span><span id="mission-stars"></span></div>
+        <h3 id="mission-title">紅帆過海</h3>
+        <p id="mission-tip">跟住紅帆船，等佢入鏡，再按快門。</p>
+        <button id="guide-target" class="guide-target">帶我搵景 <span aria-hidden="true">↗</span></button>
+        <p id="shot-status" class="shot-status" role="status" aria-live="polite">先揀追蹤目標</p>
+        <button id="shutter" class="shutter"><span class="shutter-symbol" aria-hidden="true"></span><span>快門 · 留低呢一刻</span><kbd>C</kbd></button>
+        <p class="export-note">想儲相？按上方 Postcard <kbd>P</kbd>。</p>
+      </div>
+      <p id="mission-about" class="mission-about"></p>
+      <div id="challenge-result" class="challenge-result" role="status" hidden><h3 id="result-title"></h3><p id="result-copy"></p><button id="back-passport">返去集印</button></div>
+      <div class="challenge-entry"><div><h3>夜更攝影挑戰</h3><p>90 秒 · 三個目標 · 一鏡一分寸</p></div><button id="start-challenge">開工 ↗</button></div>
+      <button id="end-challenge" class="end-challenge" hidden>結束今次挑戰</button>
+      <div class="journey-foot"><span id="record-label">最高紀錄 0 分</span><span id="save-state">進度只存喺呢個瀏覽器</span></div>
+    </aside>
+    <aside id="real-panel" class="real-panel" aria-labelledby="real-title" hidden>
+      <div class="real-panel-heading"><div><p class="eyebrow">THE HARBOUR FIELD BOOK</p><h2 id="real-title">維港實景手記</h2></div><strong id="real-count">0 / 6</strong></div>
+      <p class="real-intro">沿住真實海岸，認識六個地標。揀景、轉鏡、按 C，留低你嘅一頁。</p>
+      <label for="real-subject">想睇邊個地標？</label>
+      <select id="real-subject" class="mission-select">
+        <option value="ifc2">01 · 國際金融中心二期</option>
+        <option value="boc">02 · 中銀大廈</option>
+        <option value="wheel">03 · 香港摩天輪</option>
+        <option value="clock">04 · 尖沙咀鐘樓</option>
+        <option value="culturalCentre">05 · 香港文化中心</option>
+        <option value="spaceMuseum">06 · 香港太空館</option>
+      </select>
+      <div class="real-fact"><p id="real-feature-fact"></p><small id="real-feature-note"></small></div>
+      <button id="real-guide" class="guide-target">帶我睇呢個地標 ↗</button>
+      <p id="real-shot-status" class="shot-status" role="status" aria-live="polite"></p>
+      <button id="real-shutter" class="shutter">留低實景印章 <kbd>C</kbd></button>
+      <button id="real-next-subject" class="guide-target next-page" hidden></button>
+      <a id="real-book-complete" class="street-shift next-page" href="mong-kok/index.html" hidden>六景集齊！去旺角揸小巴 ↗</a>
+      <p id="real-save-status" class="export-note">印章只存喺呢個瀏覽器 · 上方 Postcard 可儲 PNG</p>
+      <div class="real-map-heading"><span>政府道路 / 海岸線</span><span>同一水平比例</span></div>
+      <canvas id="real-map" width="520" height="370" role="img" aria-label="中環至尖沙咀政府道路及海岸線；北向上，附五百米比例尺"></canvas>
+      <details class="real-notes"><summary>資料點樣變成畫面？</summary><p>1 個場景單位 = 10 米，水平同樓高比例一致。道路按 1:1,000 資料；海岸按 1:50,000 地圖線條。地標位置係近似標記，普通大廈係填景，唔係逐棟測繪。</p><p>潮位用鰂魚涌天文預報（米／海圖基準面），太陽方位同曙暮光用近似模型。航線及船期為遊戲示意，唔係 AIS 航跡。詳見 SOURCES.md。</p></details>
+    </aside>
     <footer class="console">
       <div class="control-row">
         <div class="routes-group">
@@ -132,11 +233,23 @@
           <button id="play" class="play" title="Pause flight (Space)"><span class="play-glyph" aria-hidden="true"></span><span id="play-label">Pause flight</span></button>
         </div>
       </div>
-      <div class="help">
+      <details class="controls-help"><summary>操作速查 <span>拖鏡 · C 快門 · Space 暫停 · H 教學</span></summary><div class="help">
         <span class="drag-hint"><i class="mouse" aria-hidden="true"></i>Drag to look</span>
+        <span><kbd>C</kbd> 快門集印</span><span><kbd>H</kbd> 教學</span><span><kbd>M</kbd> 淨睇風景</span><span>滾輪放大</span>
         <span><kbd>Space</kbd> Play / pause</span><span><kbd>1–4</kbd> Routes</span><span><kbd>Arrows</kbd> Look</span>
         <span><kbd>R</kbd> Recenter</span><span><kbd>S</kbd> Speed</span><span><kbd>T</kbd> Light</span><span><kbd>W</kbd> Weather</span><span><kbd>L</kbd> Lookout</span><span><kbd>B</kbd> Glass</span><span>Tap chart to track</span><span id="postcard-hint"><kbd>P</kbd> Postcard</span><span><kbd>G</kbd> New skyline</span><span id="fullscreen-hint"><kbd>F</kbd> Fullscreen</span>
+      </div></details>
+    </footer>
+    <footer id="real-console" class="real-console" hidden>
+      <div class="real-route-controls" role="group" aria-label="實景視角">
+        <button id="real-view-crossing">1 天星過海</button><button id="real-view-tst" class="active">2 尖沙咀海濱</button><button id="real-view-central">3 中環碼頭</button><button id="real-view-aerial">4 兩岸鳥瞰</button>
       </div>
+      <div class="real-time-controls">
+        <div class="real-clock-slider"><label for="real-time">香港時間 <span>日出 06:43 · 日落 17:38</span></label><input id="real-time" type="range" min="0" max="1440" step="1" value="1020" aria-label="2026 年 11 月 26 日香港時間"><div><span>00:00</span><span>12:00</span><span>24:00</span></div></div>
+        <div class="real-weather-control"><label for="real-weather">天氣參考情景</label><select id="real-weather"><option value="seasonal">十一月東風</option><option value="clear">清朗少雲</option><option value="drizzle">微雨薄霧</option></select></div>
+        <button id="real-glass">望遠 1×</button><button id="real-play" class="play">暫停時間</button>
+      </div>
+      <div class="real-help"><span id="real-transport">30× 時間 · 渡輪航程為示意</span><span>拖鏡 / 方向鍵 · 滾輪放大 · C 集印 · P 儲相 · Space 暫停 · R 回中 · M 淨睇風景</span></div>
     </footer>
   </main>
   <dialog id="postcard-dialog" aria-labelledby="postcard-title">

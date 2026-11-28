@@ -8,11 +8,12 @@
   'use strict';
 
   // A rules change that affects playback needs a new film version.
-  const KEY = 'rift-relay.shelf.v1', LIMIT = 3;
+  const KEY = 'rift-relay.shelf.v2', LIMIT = 3;
   function valid(entry) {
-    if (!entry || entry.version !== 1) return false;
+    if (!entry || entry.version !== Replay.RULES_VERSION) return false;
     const {setup, ticks, winner, orders} = entry;
     if (!setup || typeof setup.mode !== 'string' || !Object.hasOwn(Drills.FORMATS, setup.mode) ||
+        (setup.difficulty !== undefined && setup.difficulty !== Drills.difficultyFor(setup.mode, setup.difficulty)) ||
         !Roster.validDeck(setup.deck) || typeof setup.ai !== 'boolean' || typeof setup.opening !== 'boolean' ||
         !Number.isInteger(setup.seed) || setup.seed < 0 || setup.seed > 0xffffffff) return false;
     if (!Number.isInteger(ticks) || ticks <= 0 || ticks > Math.ceil(Drills.FORMATS[setup.mode].duration / B.STEP) ||
@@ -25,14 +26,14 @@
         if (!setup.deck.includes(order.card)) return false;
       } else if (order.kind === 'coil') {
         if (!Number.isInteger(order.socket) || order.socket < 0 || order.socket >= Coils.SOCKETS.length) return false;
-      } else if (order.kind !== 'guard') return false;
+      } else if (order.kind !== 'guard' && order.kind !== 'transfer') return false;
       previous = order.step;
     }
     return true;
   }
   function pack(tape) {
     if (!tape.setup || tape.match.phase !== 'ended') return null;
-    return {version:1, setup:{...tape.setup, deck:[...tape.setup.deck]}, ticks:tape.length, winner:tape.match.winner,
+    return {version:Replay.RULES_VERSION, setup:{...tape.setup, deck:[...tape.setup.deck]}, ticks:tape.length, winner:tape.match.winner,
       orders:tape.orders.map(order => ({...order}))};
   }
   function rebuild(entry) {

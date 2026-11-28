@@ -175,3 +175,25 @@ test("rewinding at peak strength re-sorts clouds and a phase-only edit updates f
   renderer.render(state, view); assert.equal(gl.uploads, uploads);
   renderer.dispose();
 });
+
+test("water highlights follow simulation time, freeze on pause and reuse the existing sea pass", () => {
+  const { gl, renderer, state, view } = scene();
+  const water = () => gl.draws.filter(draw => draw.name === "sea").at(-1).uniforms;
+  renderer.render(state, view);
+  const first = water().uWaterPhase, resources = gl.resources.length;
+  s.advance(state, 0.5); renderer.render(state, view);
+  assert.notEqual(water().uWaterPhase, first);
+  assert.equal(water().uStrength, state.strength);
+  state.playing = false;
+  const paused = water().uWaterPhase;
+  s.advance(state, 30); renderer.render(state, view);
+  assert.equal(water().uWaterPhase, paused);
+  const uploads = gl.uploads;
+  renderer.render(state, view);
+  assert.equal(gl.uploads, uploads);
+  assert.equal(gl.resources.length, resources);
+  assert.deepEqual(gl.draws.slice(-4).map(draw => draw.name), ["sea", "rain", "deck", "cloud"]);
+  state.playing = true; s.advance(state, 3600 * 7); renderer.render(state, view);
+  assert.ok(water().uWaterPhase >= 0 && water().uWaterPhase < m.TAU);
+  renderer.dispose();
+});

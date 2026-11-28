@@ -2,6 +2,8 @@
 (function () {
   'use strict';
   const till = typeof module === 'object' && module.exports ? require('./till.js') : PocketPlaces.till;
+  const ymt = typeof module === 'object' && module.exports ? require('./ymt-art.js') : PocketPlaces.ymtArt;
+  const climate = typeof module === 'object' && module.exports ? require('./hk-climate.js') : PocketPlaces.hkClimate;
   const SIZE = 2048;
   const blocks = {
     marquee:[10,10,1510,288],menu:[10,320,535,445],poster:[1565,430,300,395],
@@ -76,7 +78,7 @@
     star(c,63,154,21,cream); star(c,237,129,15,teal);
     type(c,'HOUSE MILK TEA',w/2,334,25,teal); rect(c,78,360,144,3,red);
   }
-  function clock(c,w,h) {
+  function clock(c,w,h,minutes=930) {
     c.clearRect(0,0,w,h); const r=w*.49;
     c.save(); c.translate(w/2,h/2); circle(c,0,0,r,'#fff1d2');
     for (let i=0;i<60;i++) {
@@ -90,8 +92,9 @@
       c.save(); c.rotate(angle); c.strokeStyle=color; c.lineWidth=width; c.lineCap='round';
       c.beginPath(); c.moveTo(0,11); c.lineTo(0,-length); c.stroke(); c.restore();
     }
-    hand(3.5*Math.PI/6,r*.44,13,teal); hand(Math.PI,r*.69,9,teal);
-    hand(1.65*Math.PI,r*.76,3,red); circle(c,0,0,11,red); c.restore();
+    const angles=climate.wallClockAngles(minutes) || climate.wallClockAngles(930);
+    hand(angles.hour*Math.PI/180,r*.44,13,teal); hand(angles.minute*Math.PI/180,r*.69,9,teal);
+    circle(c,0,0,11,red); c.restore();
   }
   function plaque(c,w,h) {
     rect(c,0,0,w,h,teal); c.strokeStyle='#dfc998'; c.lineWidth=4; c.strokeRect(9,9,w-18,h-18);
@@ -127,47 +130,7 @@
     rect(c,238,161,177,2,'#b38e61');
   }
   function street(c,w,h,night=false) {
-    const sky=c.createLinearGradient(0,0,0,h);
-    sky.addColorStop(0,night ? '#293454' : '#b4d5cf');
-    sky.addColorStop(1,night ? '#a47f83' : '#f9d8a7');
-    rect(c,0,0,w,h,sky);
-    if (night) {
-      circle(c,468,27,9,'#ffe4a5');
-      for (const [x,y] of [[60,29],[350,70],[523,41],[880,34],[1472,23]]) circle(c,x,y,2,'#f9dfb0');
-    }
-    const houses=[[0,99,152,'#dfbc94'],[136,46,132,'#c0bea0'],[258,130,160,'#bcae91'],
-      [400,64,116,'#d9af8c'],[528,98,174,'#c5bf9f'],[684,25,144,'#e3b79b'],
-      [817,122,139,'#c0b197'],[943,74,182,'#d7c6a7'],[1116,47,134,'#dfb8a0'],
-      [1240,115,173,'#bcc1a8'],[1391,69,165,'#d4bda3']];
-    const nightWalls=['#58657b','#435768','#706577','#526574'];
-    const windows=['#263f52','#e6aa70','#31485d','#f5d89d','#8ba3ab'];
-    for (const [index,[x,y,width,dayColor]] of houses.entries()) {
-      const color=night ? nightWalls[index%nightWalls.length] : dayColor;
-      rect(c,x,y,width,h-y,color); rect(c,x+7,y-10,width-19,10,color);
-      rect(c,x+17,y-23,width*.2,15,night ? '#4b586b' : '#abb8a7');
-      rect(c,x-3,y+11,width+6,6,night ? '#404e60' : '#a1ad97');
-      for(let row=0;row<7;row++) for(let col=0;col<3;col++) {
-        const xx=x+14+col*(width-22)/3, yy=y+28+row*46;
-        rect(c,xx,yy,23,27,night ? windows[(row*3+col+index*2)%windows.length] : '#8fa99d');
-        rect(c,xx+10,yy,2,27,night ? color : '#cfccb1');
-        rect(c,xx-2,yy+25,27,4,night ? '#777b85' : '#e6cfac');
-        if ((row+col)%3===0) {
-          rect(c,xx+12,yy+23,17,10,night ? '#6a747f' : '#c9c4b0');
-          rect(c,xx+15,yy+27,10,2,night ? '#4e5c6d' : '#99a89a');
-        }
-      }
-    }
-    // Shop awnings and angled reflections are part of the window print.
-    for(let i=0;i<12;i++) rect(c,82+i*18,336,18,19,i%2 ? (night ? '#b89c87' : '#e9c8a9') : '#a86e61');
-    rect(c,1068,224,31,101,night ? '#d9775c' : '#b37361'); type(c,'茶',1083,258,22,'#fff0d0',chinese);
-    rect(c,0,387,w,12,night ? '#8c8290' : '#c8bea4');
-    rect(c,0,399,w,49,night ? '#454e63' : '#929e93');
-    for (let x=18;x<w;x+=112) rect(c,x,431,54,3,night ? '#938e91' : '#ddd0ad');
-    rect(c,0,0,w,h,night ? 'rgba(101,129,160,.12)' : 'rgba(173,213,198,.30)');
-    c.fillStyle=night ? 'rgba(229,209,175,.10)' : 'rgba(255,249,214,.22)';
-    for(const x of [74,141,593,1049,1116,1412]) {
-      c.beginPath(); c.moveTo(x,0); c.lineTo(x+29,0); c.lineTo(x-168,h); c.lineTo(x-205,h); c.fill();
-    }
+    ymt.paint(c,w,h,night);
   }
   function minibus(c,w,h) {
     c.clearRect(0,0,w,h);
@@ -245,17 +208,26 @@
     toastPlain:(c,w,h)=>toastPrint(c,w,h,0), toastSyrup:(c,w,h)=>toastPrint(c,w,h,1),
     toastMilk:(c,w,h)=>toastPrint(c,w,h,2),
     streetNight:(c,w,h)=>street(c,w,h,true)};
-  function makeAtlas() {
+  function makeAtlas(minutes=930) {
     const canvas=document.createElement('canvas'); canvas.width=canvas.height=SIZE;
     const c=canvas.getContext('2d');
     c.fillStyle='#ffffff'; c.fillRect(0,0,SIZE,SIZE);
     for (const [name,[x,y,w,h]] of Object.entries(blocks)) {
       c.save(); c.translate(x,y); c.beginPath(); c.rect(0,0,w,h); c.clip();
-      painters[name](c,w,h); c.restore();
+      if (name==='clock') clock(c,w,h,minutes); else painters[name](c,w,h);
+      c.restore();
     }
     return canvas;
   }
-  const api={SIZE,blocks,regions,makeAtlas};
+  function updateClock(canvas,minutes) {
+    if (!climate.wallClockAngles(minutes) || canvas.width!==SIZE || canvas.height!==SIZE) return false;
+    const c=canvas.getContext('2d');
+    if (!c) return false;
+    const [x,y,w,h]=blocks.clock;
+    c.save(); c.translate(x,y); c.beginPath(); c.rect(0,0,w,h); c.clip();
+    clock(c,w,h,minutes); c.restore(); return true;
+  }
+  const api={SIZE,blocks,regions,makeAtlas,updateClock};
   if(typeof module==='object' && module.exports) module.exports=api;
   else PocketPlaces.art=api;
 })();

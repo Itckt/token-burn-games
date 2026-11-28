@@ -6,6 +6,9 @@
 })(globalThis, function (M, Replay) {
   "use strict";
   const TIME_LIMIT = 90, RECENT_LIMIT = 3;
+  // A stopped marble should not occupy the release gate for the full race
+  // deadline. Count only continuous, simulated seconds at a near-zero speed.
+  const STALL_LIMIT = 6, STALL_SPEED = 0.12;
 
   // Intersect the swept centre of the marble with the finite optical gate.
   function crossing(gate, from, to) {
@@ -63,6 +66,7 @@
       if (ball.onTable) run.state = "off-track";
       else if (finish !== null) run.state = "finished";
       else if (ball.age >= TIME_LIMIT) run.state = "timed-out";
+      else if (ball.stillAge >= STALL_LIMIT) run.state = "stalled";
       const terminal = run.state !== "rolling";
       Replay.recordStep(ball, dt, terminal);
       if (!terminal) return;
@@ -89,5 +93,6 @@
       }
     }
   }
-  return {SAMPLE_HZ: Replay.SAMPLE_HZ, TIME_LIMIT, RECENT_LIMIT, crossing, attempt, ghostPosition: Replay.position, TimingBoard};
+  return {SAMPLE_HZ: Replay.SAMPLE_HZ, TIME_LIMIT, RECENT_LIMIT, STALL_LIMIT, STALL_SPEED,
+    crossing, attempt, ghostPosition: Replay.position, TimingBoard};
 });

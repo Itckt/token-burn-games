@@ -148,12 +148,22 @@ test("the double-click entry loads every script in dependency order from local c
   }
   assert.equal(scripts.at(-1), "js/app.js");
   assert.ok(context.Isobar.renderer.makeRenderer);
-  const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
-  assert.doesNotMatch(css, /@import\b|url\s*\(/);
-  for (const [, url] of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
-    if (url === "data:,") continue;
-    assert.doesNotMatch(url, /:|^\/|\.\./);
-    assert.ok(fs.statSync(path.join(root, url)).isFile());
+  for (const cssName of fs.readdirSync(root).filter(name => name.endsWith(".css"))) {
+    assert.doesNotMatch(fs.readFileSync(path.join(root, cssName), "utf8"), /@import\b|url\s*\(/);
+  }
+  for (const [, tag, attrs] of html.matchAll(/<(\w+)\b([^>]*)>/g)) {
+    for (const [, attribute, url] of attrs.matchAll(/\b(href|src)="([^"]+)"/g)) {
+      if (url === "data:,") continue;
+      // Evidence links are user-initiated navigation, never runtime assets.
+      // Every script, stylesheet and image still has to exist in this ZIP.
+      if (tag === "a" && attribute === "href" && /^https:\/\//.test(url)) {
+        assert.match(attrs, /target="_blank"/);
+        assert.match(attrs, /rel="noopener noreferrer"/);
+        continue;
+      }
+      assert.doesNotMatch(url, /:|^\/|\.\./);
+      assert.ok(fs.statSync(path.join(root, url)).isFile());
+    }
   }
 });
 

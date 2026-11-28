@@ -117,7 +117,7 @@ test("a relief tap with a page offset samples the surface under the pointer and 
   const width = 900, height = 420, left = 23, top = 81;
   p.get("stage").getBoundingClientRect = () => ({ width, height, left, top });
   p.data("stage", "2").click(); p.data("imagery", "pressure").click(); p.key("p"); p.step();
-  assert.match(p.get("probe-hint").textContent, /pressure surface/);
+  assert.match(p.get("probe-hint").textContent, /氣壓地形/);
   const view = math.cameraFrame(math.makeCamera(), width / height), pose = p.last();
   const x = 1.32, z = -0.9, y = relief.height(relief.surface(pose), x, z);
   const pixel = math.project(view.vp, [x, y, z], width, height);

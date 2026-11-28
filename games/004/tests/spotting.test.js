@@ -185,3 +185,42 @@ test('event jumps, deck scrubs and both render passes share the dial hands, sign
   p.key(' '); p.tick(0); check(72.1);
   assert.equal(p.frames.size, 0);
 });
+
+
+test('a touch radius uses CSS pixels without stealing a closer marker or extending outside the chart', () => {
+  const p = loadPage({reduced:true, dpr:2}); p.ready(); p.tick();
+  const canvas = p.id('chart'), Chart = p.globals.HarbourChart.Chart;
+  const picker = new Chart(canvas);
+  const state = F.createFlight(true);
+  picker.setCity(p.globals.HarbourCity.generateCity());
+  picker.draw(state, F.camera(state), 1.5);
+  for (const [width, height] of [[145,49], [168,68], [336,136]]) {
+    const left = 83.5, top = 121.75;
+    canvas.getBoundingClientRect = () => ({left, top, width, height});
+    const [jx, jy] = picker.markers.junk;
+    const x = left + jx * width / 168, y = top + jy * height / 68 + 18;
+    assert.equal(picker.pick(x, y), null, 'the original nine-pixel radius is unchanged');
+    assert.equal(picker.pick(x, y, 12), null, 'a mouse does not snap this far');
+    assert.equal(picker.pick(x, y, 22), 'junk', 'a finger eighteen CSS pixels away still selects the junk');
+    const [cx, cy] = picker.markers.timehouse;
+    assert.equal(picker.pick(left + cx * width / 168 - 0.5, top + cy * height / 68, 22), 'timehouse',
+      'the last marker in the list beats every farther overlapping touch target');
+    const [wx] = picker.markers.cableway;
+    assert.equal(picker.pick(left + wx * width / 168, top - 1, 22), null);
+    assert.equal(picker.pick(left + width, top + height / 2, 22), null);
+    for (const radius of [0, -1, NaN, Infinity]) assert.equal(picker.pick(x, y, radius), null);
+  }
+});
+
+test('chart contexts are acquired inside guarded drawing and a missing context stops cleanly', () => {
+  const p = loadPage({reduced:true}); p.ready(); p.tick();
+  const chart = p.id('chart');
+  chart.getContext = () => null;
+  // Construction must remain safe before app.start establishes its error boundary.
+  assert.doesNotThrow(() => new p.globals.HarbourChart.Chart(chart));
+  p.win.emit('resize'); p.tick();
+  assert.equal(p.canvas.dataset.status, 'unavailable');
+  assert.equal(p.id('error-panel').hidden, false);
+  assert.ok(p.errors.some(error => error.includes('Chart Canvas 2D is unavailable')));
+  assert.equal(p.frames.size, 0);
+});

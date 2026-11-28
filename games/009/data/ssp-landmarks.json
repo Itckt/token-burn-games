@@ -1,0 +1,109 @@
+{
+  "retrieved": "2026-11-26",
+  "description": "Unmodified official ALS lookup responses for the two scene label points. FEHD map marker is a distinct reference point, not an entrance.",
+  "alsMarket": {
+    "RequestAddress": {
+      "AddressLine": [
+        "Pei Ho Street Municipal Services Building"
+      ]
+    },
+    "SuggestedAddress": [
+      {
+        "Address": {
+          "PremisesAddress": {
+            "EngPremisesAddress": {
+              "BuildingName": "PEI HO STREET MUNICIPAL SERVICES BUILDING",
+              "EngStreet": {
+                "StreetName": "KI LUNG STREET",
+                "BuildingNoFrom": "333"
+              },
+              "EngDistrict": {
+                "DcDistrict": "SHAM SHUI PO DISTRICT"
+              },
+              "Region": "KLN"
+            },
+            "ChiPremisesAddress": {
+              "Region": "九龍",
+              "ChiDistrict": {
+                "DcDistrict": "深水埗區"
+              },
+              "ChiStreet": {
+                "StreetName": "基隆街",
+                "BuildingNoFrom": "333"
+              },
+              "BuildingName": "北河街市政大廈"
+            },
+            "GeoAddress": "3464621134T20050430",
+            "GeospatialInformation": {
+              "Northing": "821134",
+              "Easting": "834646",
+              "Latitude": "22.32924",
+              "Longitude": "114.16113"
+            }
+          }
+        },
+        "ValidationInformation": {
+          "Score": 64.28
+        }
+      }
+    ]
+  },
+  "alsGolden": {
+    "RequestAddress": {
+      "AddressLine": [
+        "Golden Computer Centre"
+      ]
+    },
+    "SuggestedAddress": [
+      {
+        "Address": {
+          "PremisesAddress": {
+            "EngPremisesAddress": {
+              "BuildingName": "GOLDEN COMPUTER CENTRE",
+              "EngStreet": {
+                "StreetName": "FUK WA STREET",
+                "BuildingNoFrom": "146",
+                "BuildingNoTo": "152"
+              },
+              "EngDistrict": {
+                "DcDistrict": "SHAM SHUI PO DISTRICT"
+              },
+              "Region": "KLN"
+            },
+            "ChiPremisesAddress": {
+              "Region": "九龍",
+              "ChiDistrict": {
+                "DcDistrict": "深水埗區"
+              },
+              "ChiStreet": {
+                "StreetName": "福華街",
+                "BuildingNoFrom": "146",
+                "BuildingNoTo": "152"
+              },
+              "BuildingName": "高登電腦中心"
+            },
+            "GeoAddress": "3474121443P20060311",
+            "GeospatialInformation": {
+              "Northing": "821443",
+              "Easting": "834741",
+              "Latitude": "22.33203",
+              "Longitude": "114.16205"
+            }
+          }
+        },
+        "ValidationInformation": {
+          "Score": 70.0
+        }
+      }
+    ]
+  },
+  "fehdMarket": {
+    "source": "https://www.fehd.gov.hk/english/map/fehd_map_e.xml",
+    "mapID": "651",
+    "name_e": "PEI HO STREET MARKET",
+    "address_e": "PEI HO STREET MUNICIPAL SERVICES BUILDING, 333 KI LUNG STREET, SHAM SHUI PO, KLN",
+    "map_coordinate": "22.32952,114.16100",
+    "updateDate": "2026-11-16 10:47:47"
+  },
+  "nameCaution": "ALS labels the 146–152 Fuk Wa Street address Golden Computer Centre / 高登電腦中心; HKTB associates that address with Golden Computer Arcade / 黃金電腦商場 and Centre with 94A Yen Chow Street. The scene deliberately uses a combined area label and does not claim an exact entrance."
+}

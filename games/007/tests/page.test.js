@@ -24,14 +24,18 @@ test("the file entry point loads every local script once, in dependency order, w
     assert.match(tag, /\bdefer\b/);
     assert.doesNotMatch(tag, /type=['"]module/);
   }
-  for (const [, reference] of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+  for (const [, tag, reference] of html.matchAll(/<([\w:-]+)\b[^>]*?\b(?:href|src)="([^"]+)"[^>]*>/g)) {
     if (reference.startsWith("#")) { assert.ok(ids.includes(reference.slice(1)), reference); continue; }
     if (reference.startsWith("data:")) continue;
-    assert.match(reference, /^(?:js\/[a-z]+\.js|styles\.css)$/);
+    if (tag === "a" && reference.startsWith("https://")) continue; // Sources are optional links, never runtime assets.
+    if (tag === "a" && reference === "data/hko-notice.html") { assert.ok(fs.statSync(path.join(root, reference)).isFile()); continue; }
+    assert.match(reference, /^(?:js\/[a-z]+\.js|(?:styles|world)\.css)$/);
     assert.ok(fs.statSync(path.join(root, reference)).isFile());
   }
-  const css = fs.readFileSync(path.join(root, "styles.css"), "utf8");
-  assert.doesNotMatch(css, /@import\b|url\(\s*['"]?(?:https?:|\/\/)/i);
+  for (const file of ["styles.css", "world.css"]) {
+    const css = fs.readFileSync(path.join(root, file), "utf8");
+    assert.doesNotMatch(css, /@import\b|url\(\s*['"]?(?:https?:|\/\/)/i);
+  }
   for (const script of scripts) {
     const source = fs.readFileSync(path.join(root, script), "utf8");
     assert.doesNotMatch(source, /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|importScripts)\s*\(/);
@@ -46,14 +50,14 @@ test("startup draws the mixed cube, builds six labeled controls and then stops r
   const page = boot();
   assert.equal(page.settle(), 1);
   assert.equal(page.frames.size, 0);
-  assert.equal(page.text("puzzle-state"), "Mixed");
+  assert.equal(page.text("puzzle-state"), "未還原");
   assert.equal(page.text("turn-count"), "08");
   assert.equal(page.text("last-turn"), "U′");
   assert.deepEqual(page.moves(), cube.STARTER.map(m => m.replace("'", "′")));
   assert.equal(page.get("guide-faces").children.length, 6);
-  assert.deepEqual(page.get("face-grid").children.map(b => b.textContent), cube.FACES);
+  assert.deepEqual(page.get("face-grid").children.map(b => b.lastElementChild.textContent), cube.FACES);
   for (const [i, b] of page.get("face-grid").children.entries()) {
-    assert.match(b.getAttribute("aria-label"), /clockwise/);
+    assert.match(b.getAttribute("aria-label"), /順時針/);
     assert.equal(b.style.getPropertyValue("--face"), cube.FACE[cube.FACES[i]].color);
   }
   assert.equal(page.get("render-error").hidden, true);
@@ -69,18 +73,18 @@ test("startup draws the mixed cube, builds six labeled controls and then stops r
 test("face buttons, Prime, Shift, undo, speed and reset update both the puzzle and its readouts", () => {
   const page = boot();
   page.click("reset-cube");
-  assert.equal(page.text("puzzle-state"), "Solved");
+  assert.equal(page.text("puzzle-state"), "已還原");
   assert.ok(page.get("solve").disabled && page.get("undo").disabled);
   assert.deepEqual(page.moves(), []);
   page.get("face-grid").children[1].click();
-  assert.equal(page.text("puzzle-state"), "Turning");
+  assert.equal(page.text("puzzle-state"), "轉動中");
   assert.equal(page.text("turn-count"), "00");
   page.key("f", page.canvas, { shiftKey: true });
   page.settle();
   assert.deepEqual(page.moves(), ["R", "F′"]);
   page.click("prime");
   assert.equal(page.get("prime").getAttribute("aria-pressed"), "true");
-  assert.equal(page.get("face-grid").children[0].textContent, "U′");
+  assert.equal(page.get("face-grid").children[0].lastElementChild.textContent, "U′");
   page.get("face-grid").children[0].click();
   page.settle();
   assert.equal(page.text("last-turn"), "U′");
@@ -91,19 +95,19 @@ test("face buttons, Prime, Shift, undo, speed and reset update both the puzzle a
   page.get("speed").emit("input");
   assert.equal(page.text("speed-value"), "2×");
   assert.equal(page.get("speed").style.getPropertyValue("--fill"), "100%");
-  assert.equal(page.get("speed").getAttribute("aria-valuetext"), "2 times");
+  assert.equal(page.get("speed").getAttribute("aria-valuetext"), "2 倍");
   page.click("reset-cube");
   page.settle();
   assert.equal(page.text("turn-count"), "00");
   assert.equal(page.text("last-turn"), "—");
-  assert.match(page.get("sequence").textContent, /scramble to start/);
-  assert.match(page.text("announcement"), /Solved/);
+  assert.match(page.get("sequence").textContent, /撳「打亂」開始/);
+  assert.match(page.text("announcement"), /已還原/);
 });
 
 test("scramble animates, locks competing commands and can be canceled midway with reset", () => {
   const page = boot();
   page.key("s");
-  assert.equal(page.text("puzzle-state"), "Scrambling");
+  assert.equal(page.text("puzzle-state"), "打亂中");
   assert.equal(page.moves().length, 20);
   assert.ok(page.get("scramble").disabled && page.get("solve").disabled);
   assert.ok(page.get("face-grid").children.every(b => b.disabled));
@@ -116,40 +120,40 @@ test("scramble animates, locks competing commands and can be canceled midway wit
   page.click("reset-cube");
   page.settle();
   assert.deepEqual(page.moves(), []);
-  assert.equal(page.text("puzzle-state"), "Solved");
+  assert.equal(page.text("puzzle-state"), "已還原");
   page.click("scramble");
   const planned = page.moves();
   page.settle();
   assert.deepEqual(page.moves(), planned);
-  assert.equal(page.text("sequence-label"), "Scramble");
+  assert.equal(page.text("sequence-label"), "打亂方塊");
   assert.equal(page.text("turn-count"), "20");
-  assert.equal(page.text("puzzle-state"), "Mixed");
+  assert.equal(page.text("puzzle-state"), "未還原");
   assert.equal(page.get("solve").disabled, false);
 });
 
 test("automatic solution playback pauses mid-layer, advances exactly one step and finishes solved", () => {
   const page = boot();
   page.key(" ");
-  assert.equal(page.text("puzzle-state"), "Planning");
+  assert.equal(page.text("puzzle-state"), "計算中");
   const worker = page.workers[0], { ticket, state } = worker.requests[0];
   assert.deepEqual(state, cube.coordinates(cube.apply(cube.create(), cube.STARTER)));
   const moves = solver.solve(state), length = cube.simplify(moves).length;
   worker.reply({ ticket, moves });
-  assert.equal(page.text("solve-label"), "Pause");
-  assert.equal(page.text("timeline-title"), "Solution steps");
+  assert.equal(page.text("solve-label"), "暫停");
+  assert.equal(page.text("timeline-title"), "還原步驟");
   assert.equal(page.text("sequence-label"), "0 / " + length);
   page.frame();
   page.frame(60);
   page.click("solve");
   page.settle();
-  assert.equal(page.text("puzzle-state"), "Paused");
+  assert.equal(page.text("puzzle-state"), "已暫停");
   assert.equal(page.get("step").hidden, false);
   const partial = page.getGL().draws.map(d => d.model);
   page.frame(4000);
   assert.deepEqual(page.getGL().draws.map(d => d.model), partial);
   page.click("step");
   page.settle();
-  assert.equal(page.text("puzzle-state"), "Paused");
+  assert.equal(page.text("puzzle-state"), "已暫停");
   assert.equal(page.text("sequence-label"), "1 / " + length);
   assert.equal(page.text("turn-count"), "09");
   const current = page.get("sequence").children.filter(token => token.getAttribute("aria-current") === "step");
@@ -157,7 +161,7 @@ test("automatic solution playback pauses mid-layer, advances exactly one step an
   assert.equal(current[0].textContent, page.moves()[1]);
   page.key(" ");
   page.settle();
-  assert.equal(page.text("puzzle-state"), "Solved");
+  assert.equal(page.text("puzzle-state"), "已還原");
   assert.equal(page.text("sequence-label"), length + " / " + length);
   assert.equal(Number(page.text("turn-count")), 8 + length);
   assert.ok(page.get("step").hidden && page.get("solve").disabled);
@@ -181,11 +185,11 @@ test("reset retires a pending worker and late or duplicate replies cannot change
   const current = page.workers[1], ticket = current.requests[0].ticket;
   old.reply({ ticket: oldTicket, moves: ["R"] });
   current.reply({ ticket: oldTicket, moves: ["R"] });
-  assert.equal(page.text("puzzle-state"), "Planning");
+  assert.equal(page.text("puzzle-state"), "計算中");
   current.reply({ ticket, moves: ["L'"] });
   current.reply({ ticket, moves: ["U"] });
   page.settle();
-  assert.equal(page.text("puzzle-state"), "Solved");
+  assert.equal(page.text("puzzle-state"), "已還原");
   assert.deepEqual(page.moves(), ["L′"]);
 });
 
@@ -197,9 +201,9 @@ test("blocked workers, asynchronous worker errors, and invalid replies all recov
     if (failure === "error") worker.fail();
     if (failure === "bad route") worker.reply({ ticket: worker.requests[0].ticket, moves: ["D"] });
     if (failure === "worker reply error") worker.reply({ ticket: worker.requests[0].ticket, error: "failed" });
-    assert.equal(page.text("puzzle-state"), "Solving");
+    assert.equal(page.text("puzzle-state"), "還原中");
     page.settle();
-    assert.equal(page.text("puzzle-state"), "Solved");
+    assert.equal(page.text("puzzle-state"), "已還原");
     assert.equal(page.moves().length, cube.STARTER.length);
   }
 });
@@ -210,7 +214,7 @@ test("the guide, expanded view and keyboard shortcuts respect focus and modifier
   assert.ok(page.get("guide").open);
   page.key("r");
   page.key(" ");
-  assert.equal(page.text("puzzle-state"), "Mixed");
+  assert.equal(page.text("puzzle-state"), "未還原");
   page.click("guide-close");
   assert.equal(page.get("guide").open, false);
   page.click("nav-simulator");
@@ -223,7 +227,7 @@ test("the guide, expanded view and keyboard shortcuts respect focus and modifier
   page.key("Escape");
   assert.equal(page.get("expand-icon").getAttribute("href"), "#i-expand");
   assert.equal(page.document.body.classList.contains("expanded-view"), false);
-  for (const modifier of ["ctrlKey", "altKey", "metaKey", "repeat"]) page.key("r", page.canvas, { [modifier]: true });
+  for (const modifier of ["ctrlKey", "altKey", "metaKey", "repeat", "isComposing"]) page.key("r", page.canvas, { [modifier]: true });
   page.key("f", page.get("speed"));
   assert.equal(page.key(" ", page.get("prime")).defaultPrevented, false);
   page.settle();

@@ -21,7 +21,7 @@ for (const op of ['beginPath','closePath','moveTo','lineTo','arc','stroke','fill
 class RecordingGL {
   constructor(options = {}) {
     this.options = options;
-    const names = ['VERTEX_SHADER','FRAGMENT_SHADER','COMPILE_STATUS','LINK_STATUS','ARRAY_BUFFER',
+    const names = ['VERTEX_SHADER','FRAGMENT_SHADER','HIGH_FLOAT','COMPILE_STATUS','LINK_STATUS','ARRAY_BUFFER',
       'STATIC_DRAW','TEXTURE_2D','RGBA','UNSIGNED_BYTE','TEXTURE_MIN_FILTER','TEXTURE_MAG_FILTER',
       'TEXTURE_WRAP_S','TEXTURE_WRAP_T','LINEAR_MIPMAP_LINEAR','LINEAR','NEAREST','CLAMP_TO_EDGE',
       'FRAMEBUFFER','RENDERBUFFER','DEPTH_COMPONENT16','DEPTH_ATTACHMENT','COLOR_ATTACHMENT0',
@@ -46,6 +46,10 @@ class RecordingGL {
   }
   isContextLost() { return this.lost; }
   getExtension(name) { return name === 'OES_standard_derivatives' && this.options.derivatives !== false ? {} : null; }
+  getShaderPrecisionFormat(type,precision) {
+    assert.equal(type,this.FRAGMENT_SHADER); assert.equal(precision,this.HIGH_FLOAT);
+    return {precision:this.options.highp===false?0:23};
+  }
   getParameter(key) {
     assert.ok(key === this.MAX_TEXTURE_SIZE || key === this.MAX_RENDERBUFFER_SIZE);
     return this.options.maxSize || 4096;
@@ -58,7 +62,11 @@ class RecordingGL {
   createShader(type) { return {type}; }
   shaderSource(s,source) { s.source = source; }
   compileShader(s) { assert.ok(s.source.includes('void main()')); }
-  getShaderParameter(s,key) { assert.equal(key,this.COMPILE_STATUS); return !this.options.compileFailure; }
+  getShaderParameter(s,key) {
+    assert.equal(key,this.COMPILE_STATUS);
+    return !this.options.compileFailure && !(this.options.highp===false &&
+      s.type===this.FRAGMENT_SHADER && /precision highp float/.test(s.source));
+  }
   getShaderInfoLog() { return 'simulated compiler failure'; }
   attachShader(p,s) { p.shaders.push(s); }
   deleteShader(s) { s.deleted = true; }

@@ -1,11 +1,14 @@
 "use strict";
 
 function bindTwistTimeline(session, byId, changed) {
+  const faceNames = { U: "上", R: "右", F: "前", D: "下", L: "左", B: "後" };
+  const sourceNames = { "Starter mix": "熱身開局", "Free play": "自由練習", "Scramble": "打亂方塊",
+    "Time trial": "計時挑戰", "Algorithm": "公式練習", "Auto-solve": "自動還原" };
   const sequence = byId("sequence"), slider = byId("review-position");
   const back = byId("back-step"), step = byId("step"), replay = byId("replay");
   const tokens = [], empty = document.createElement("span");
   empty.className = "sequence-empty";
-  empty.textContent = "Turn a face or scramble to start.";
+  empty.textContent = "轉一面，或者撳「打亂」開始。";
   let shownMoves = null, selected = null;
 
   slider.addEventListener("input", () => { if (session.seek(slider.valueAsNumber)) changed(); });
@@ -32,7 +35,10 @@ function bindTwistTimeline(session, byId, changed) {
       const move = moves[tokens.length], token = document.createElement("span");
       token.className = "move-token";
       token.textContent = TwistNotation.formatMove(move);
-      token.title = (tokens.length + 1) + ". " + TwistNotation.moveName(move);
+      const { face, turns } = TwistCube.describe(move);
+      const direction = turns === 2 ? "半轉 180°" : turns < 0 ? "逆時針 90°" : "順時針 90°";
+      token.title = "第 " + (tokens.length + 1) + " 步：" + TwistNotation.formatMove(move) +
+        "（" + faceNames[face] + "面" + direction + "）";
       token.style.setProperty("--face", TwistCube.FACE[move[0]].color);
       sequence.append(token);
       tokens.push(token);
@@ -55,10 +61,10 @@ function bindTwistTimeline(session, byId, changed) {
   return function refreshTimeline() {
     const review = session.playback, planned = !!review || session.mode === "scrambling";
     const moves = planned ? session.plan : session.history;
-    const titles = { solving: "Solution steps", algorithm: "Algorithm steps", scrambling: "Scramble sequence" };
-    byId("timeline-title").textContent = titles[review || session.mode] || "Move history";
-    byId("sequence-label").textContent = planned ? session.cursor + " / " + moves.length : session.source;
-    sequence.setAttribute("aria-label", planned ? session.cursor + " of " + moves.length + " turns complete" : "Move history");
+    const titles = { solving: "還原步驟", algorithm: "公式步驟", scrambling: "打亂次序" };
+    byId("timeline-title").textContent = titles[review || session.mode] || "轉動記錄";
+    byId("sequence-label").textContent = planned ? session.cursor + " / " + moves.length : sourceNames[session.source] || session.source;
+    sequence.setAttribute("aria-label", planned ? "已完成 " + session.cursor + " / " + moves.length + " 步" : "轉動記錄");
     step.hidden = !session.playing || !(session.paused || session.singleStep);
     step.disabled = !session.paused;
     back.hidden = !review || (session.playing && !session.paused);
@@ -68,7 +74,7 @@ function bindTwistTimeline(session, byId, changed) {
     if (review) {
       slider.max = moves.length;
       slider.value = session.cursor;
-      slider.setAttribute("aria-valuetext", session.cursor + " of " + moves.length + " turns complete");
+      slider.setAttribute("aria-valuetext", "已完成 " + session.cursor + " / " + moves.length + " 步");
     }
     updateTokens(moves, planned);
   };

@@ -46,7 +46,7 @@ test("a tap samples the world position under the cursor after a page offset and 
   const width = 900, height = 420, left = 73, top = 180;
   p.get("stage").getBoundingClientRect = () => ({ left, top, width, height, right: left + width, bottom: top + height });
   p.get("probe-toggle").click(); p.step();
-  assert.match(p.get("probe-location").textContent, /^Eyewall/);
+  assert.match(p.get("probe-location").textContent, /^眼壁/);
   const start = p.last(), view = m.cameraFrame(m.makeCamera(), width / height);
   const point = { x: 3.2, z: -2.4 }, pixel = m.project(view.vp, [point.x, 0, point.z], width, height);
   const x = left + pixel.x, y = top + pixel.y;
@@ -62,19 +62,19 @@ test("a tap samples the world position under the cursor after a page offset and 
   const prior = p.get("probe-location").textContent;
   tap(canvas, left + 5, top + 5); p.step();
   assert.equal(p.get("probe-location").textContent, prior);
-  assert.match(p.get("probe-hint").textContent, /within 120 km/);
+  assert.match(p.get("probe-hint").textContent, /120 km 範圍內/);
   tap(canvas, left + width / 2, top + height / 2); p.step();
-  assert.equal(p.get("probe-location").textContent, "Eye · 0.0 km");
+  assert.equal(p.get("probe-location").textContent, "風眼 · 0.0 km");
   assert.equal(p.get("probe-rain").textContent, "0.0");
   assert.equal(p.get("eye-marker").style.opacity, "0");
   assert.equal(p.get("probe-marker").hidden, false);
-  assert.match(p.get("probe-hint").textContent, /Tap the sea/);
+  assert.match(p.get("probe-hint").textContent, /點選海面/);
 });
 
 test("probe presets and keyboard movement work while paused and stay within the instrument range", () => {
   const p = createPage({ reducedMotion: true }), canvas = p.get("storm-canvas");
   p.key("p"); p.step();
-  p.data("probe", "band").click(); assert.match(p.get("probe-location").textContent, /^Rainband/);
+  p.data("probe", "band").click(); assert.match(p.get("probe-location").textContent, /^雨帶/);
   p.data("probe", "eye").click(); canvas.focus();
   p.key("ArrowUp", { target: canvas, shiftKey: true });
   assert.match(p.get("probe-location").textContent, /5\.0 km · 000°/);
@@ -89,7 +89,7 @@ test("probe presets and keyboard movement work while paused and stay within the 
   assert.equal(p.doc.activeElement, p.get("probe-toggle"));
   assert.equal(p.get("probe-tray").hidden, true); assert.equal(p.get("probe-marker").hidden, true);
   assert.equal(p.get("eye-marker").style.opacity, "1");
-  p.key("p"); p.step(); assert.equal(p.get("probe-location").textContent, "Eye · 0.0 km");
+  p.key("p"); p.step(); assert.equal(p.get("probe-location").textContent, "風眼 · 0.0 km");
   assert.equal(p.frames.size, 0);
 });
 

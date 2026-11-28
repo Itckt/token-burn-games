@@ -12,6 +12,11 @@
   const sectionPanel = common ? require("./section-panel.js") : root.Isobar.sectionPanel;
   const notebook = common ? require("./notebook.js") : root.Isobar.notebook;
   const notebookPanel = common ? require("./notebook-panel.js") : root.Isobar.notebookPanel;
+  const playPanel = common ? require("./play-panel.js") : root.Isobar.playPanel;
+  const realityPanel = common ? require("./reality-panel.js") : root.Isobar.realityPanel;
+  const harbourPanel = common ? require("./harbour-panel.js") : root.Isobar.harbourPanel;
+  const STAGE_NAMES = { Formation: "形成期", Deepening: "增強期", Peak: "最強期", Decay: "減弱期" };
+  const LEVEL_NAMES = ["微弱", "漸起", "增強", "清勁", "強勁", "猛烈", "強烈", "非常強烈", "暴烈", "極強"];
 
   function mount(doc, win) {
     const get = id => doc.getElementById(id);
@@ -29,13 +34,15 @@
     let width = 1, height = 1, pixelRatio = 1, lastYaw = NaN, lastPitch = NaN;
     let suspended = false, destroyed = false, previousFocus = null, resizeObserver = null;
     let fullscreenPending = false;
+    let play = null, reality = null, harbour = null, archivePlaying = false;
 
     function listen(target, type, handler, options) {
       target.addEventListener(type, handler, options);
       listeners.push(() => target.removeEventListener(type, handler, options));
     }
 
-    const tools = instruments.mount({ doc, get, all, listen, state, schedule, resize });
+    const tools = instruments.mount({ doc, get, all, listen, state, schedule, resize,
+      canInteract: () => (!play || !play.inputBlocked()) && (!reality || !reality.active()) });
     const station = stationPanel.mount({ get, listen, state, probe: tools });
     const section = sectionPanel.mount({ doc, get, all, listen, state, schedule, resize, openProbe: tools.openAt });
     notebookPanel.mount({ win, get, all, listen,
@@ -45,7 +52,7 @@
     get("cycle-chapters").style.gridTemplateColumns = cycle.STAGES.map(s => (s.end - s.start) + "fr").join(" ");
 
     function schedule() {
-      if (!destroyed && graphics && !doc.hidden && !suspended && raf === null) raf = win.requestAnimationFrame(frame);
+      if (!destroyed && graphics && !doc.hidden && !suspended && !harbour?.inVoyage() && (!reality || !reality.active()) && raf === null) raf = win.requestAnimationFrame(frame);
     }
 
     function stopFrames() {
@@ -70,9 +77,9 @@
 
     function syncCyclePosition() {
       const time = cycleStage ? state.time : 0;
-      const name = cycleStage ? cycleStage.name : "Manual control";
+      const name = cycleStage ? STAGE_NAMES[cycleStage.name] || cycleStage.name : "手動控制";
       cycleSlider.value = time.toFixed(1);
-      cycleSlider.setAttribute("aria-valuetext", time.toFixed(1) + " seconds, " + (cycleStage || cycle.STAGES[0]).name);
+      cycleSlider.setAttribute("aria-valuetext", time.toFixed(1) + " 秒，" + (STAGE_NAMES[(cycleStage || cycle.STAGES[0]).name] || name));
       get("cycle-stage").textContent = name;
       get("cycle-position").textContent = ui.clock(time) + " / " + ui.clock(cycle.DURATION);
       get("cycle-plot").dataset.active = String(Boolean(cycleStage));
@@ -93,11 +100,11 @@
       if (signalChanged) syncSignal();
     }
 
-    function loadPose(pose, play = false) {
-      if (!pose) return;
+    function loadPose(pose, playing = false, force = false) {
+      if (!pose || (play && play.locked() && !force)) return;
       station.finish("Finished before time change");
       applyPose(pose);
-      state.playing = play && Boolean(graphics);
+      state.playing = playing && Boolean(graphics);
       history = ui.makeHistory(state.strength, state.time, cycleStage ? cycle.readingsAt : undefined);
       lastTimestamp = null;
       if (!cycleStage) syncCyclePosition();
@@ -107,6 +114,7 @@
     function seekCycle(seconds, play = false) { loadPose(cycle.at(seconds), play); }
 
     function leaveCycle() {
+      if (play && play.locked()) return;
       cycleStage = null;
       if (doc.activeElement === get("cycle-exit")) get("cycle-play").focus({ preventScroll: true });
       syncCyclePosition();
@@ -138,9 +146,11 @@
 
     function frame(timestamp) {
       raf = null;
-      if (!graphics || doc.hidden || suspended || destroyed) return;
-      const dt = lastTimestamp === null ? 0 : math.clamp((timestamp - lastTimestamp) / 1000, 0, 0.08);
+      if (!graphics || doc.hidden || suspended || destroyed || harbour?.inVoyage()) return;
+      const elapsed = lastTimestamp === null ? 0 : Math.max(0, (timestamp - lastTimestamp) / 1000);
+      const dt = math.clamp(elapsed, 0, 0.08);
       lastTimestamp = timestamp;
+      if (play) play.update(elapsed);
       const ended = stepStorm(dt);
       math.easeCamera(camera, dt);
       if ((win.devicePixelRatio || 1) !== pixelRatio) resize();
@@ -154,7 +164,7 @@
       syncClock();
       if (ended || timestamp - lastMetrics >= 160) { updateMetrics(); lastMetrics = timestamp; }
       const moving = ["yaw", "pitch", "distance"].some(key => Math.abs(camera[key] - camera.target[key]) > 0.0001);
-      if (state.playing || moving) schedule(); else lastTimestamp = null;
+      if (state.playing || moving || (play && play.running())) schedule(); else lastTimestamp = null;
     }
 
     function resize() {
@@ -167,6 +177,7 @@
       ui.cycleCurve(get("cycle-curve"));
       station.controls(); station.chart();
       updateMetrics();
+      if (reality) reality.resize();
       schedule();
     }
 
@@ -180,39 +191,57 @@
 
     function syncPlayback() {
       station.controls(Boolean(graphics));
-      const status = graphics ? (state.playing ? "running" : "paused") : "offline";
+      const locked = play && play.locked(), running = locked ? play.running() : state.playing;
+      const status = graphics ? (running ? "running" : "paused") : "offline";
       get("system-state").dataset.state = status;
-      get("status-text").textContent = { running: "Simulation running", paused: "Simulation paused", offline: "Graphics offline" }[status];
-      pause.disabled = !graphics;
-      buttonIcon(pause, state.playing ? "pause" : "play", state.playing ? "Pause simulation" : "Resume simulation", "Space");
+      get("status-text").textContent = locked && graphics ? (running ? "追雨挑戰進行中" : "任務快照已定格") :
+        { running: "模擬運行中", paused: "模擬已暫停", offline: "圖像暫時未能顯示" }[status];
+      pause.disabled = !graphics || (locked && !play.hasTimer());
+      const labelPause = locked ? (running ? "暫停挑戰計時" : "繼續挑戰計時") : state.playing ? "暫停模擬" : "繼續模擬";
+      buttonIcon(pause, running ? "pause" : "play", labelPause, "Space");
       const cyclePlaying = cycleStage && state.playing;
-      const label = !cycleStage ? "Play life cycle" : cyclePlaying ? "Pause life cycle" :
-        state.time === cycle.DURATION ? "Replay life cycle" : "Resume life cycle";
+      const label = !cycleStage ? "播放颱風一生" : cyclePlaying ? "暫停颱風一生" :
+        state.time === cycle.DURATION ? "重播颱風一生" : "繼續颱風一生";
       const cyclePlay = get("cycle-play"), icon = cyclePlay.querySelector("[data-icon]");
-      cyclePlay.disabled = !graphics;
+      cyclePlay.disabled = !graphics || locked;
       get("cycle-play-label").textContent = label;
       icon.dataset.icon = cyclePlaying ? "pause" : "play";
       ui.drawIcon(icon);
       get("cycle-exit").hidden = !cycleStage;
-      for (const button of speedButtons) button.setAttribute("aria-pressed", String(Number(button.dataset.speed) === state.speed));
+      for (const button of speedButtons) {
+        button.setAttribute("aria-pressed", String(Number(button.dataset.speed) === state.speed));
+        button.disabled = Boolean(locked);
+      }
+      for (const control of [cycleSlider, ...stageButtons, ...signalSliders, ...all("[data-recall]")]) control.disabled = Boolean(locked);
+      get("signal-down").disabled = Boolean(locked) || state.signal === 1;
+      get("signal-up").disabled = Boolean(locked) || state.signal === 10;
+      if (play) play.render();
+      if (reality) {
+        reality.render();
+        if (reality.active()) {
+          get("system-state").dataset.state = "paused";
+          get("status-text").textContent = "香港歷史檔案 · 離線資料";
+        }
+      }
     }
 
     function syncSignal() {
-      const name = storm.LEVELS[state.signal - 1];
+      const name = LEVEL_NAMES[state.signal - 1];
       for (const slider of signalSliders) {
         slider.value = String(state.signal);
         slider.style.setProperty("--fill", storm.normalized(state.signal) * 100 + "%");
-        slider.setAttribute("aria-valuetext", state.signal + " of 10, " + name);
+        slider.setAttribute("aria-valuetext", "模擬強度 " + state.signal + " / 10，" + name);
       }
       const digits = String(state.signal).padStart(2, "0");
       get("signal-output").textContent = digits;
       get("viewport-signal-output").textContent = digits + " / 10";
       get("level-name").textContent = name;
-      get("signal-down").disabled = state.signal === 1;
-      get("signal-up").disabled = state.signal === 10;
+      get("signal-down").disabled = Boolean(play && play.locked()) || state.signal === 1;
+      get("signal-up").disabled = Boolean(play && play.locked()) || state.signal === 10;
     }
 
     function changeSignal(value) {
+      if (play && play.locked()) { syncSignal(); return; }
       if (!Number.isFinite(Number(value))) return;
       const takeover = Boolean(cycleStage);
       if (!storm.setSignal(state, value) && !takeover) return;
@@ -225,6 +254,7 @@
 
     function togglePlayback() {
       if (!graphics) return;
+      if (play && play.locked()) { play.togglePause(); return; }
       if (cycleStage && state.time === cycle.DURATION) { seekCycle(0, true); return; }
       state.playing = !state.playing;
       lastTimestamp = null;
@@ -251,8 +281,10 @@
       const expanded = doc.fullscreenElement === viewport || viewport.classList.contains("is-expanded");
       if (!expanded && doc.activeElement === viewportSlider) expand.focus({ preventScroll: true });
       get("viewport-signal-control").hidden = !expanded;
-      buttonIcon(expand, expanded ? "shrink" : "expand", expanded ? "Exit expanded view" : "Expand viewport", "F");
+      buttonIcon(expand, expanded ? "shrink" : "expand", expanded ? "退出放大畫面" : "放大畫面", "F");
       expand.setAttribute("aria-pressed", String(expanded));
+      get("reality-fullscreen").setAttribute("aria-pressed", String(expanded));
+      get("reality-fullscreen").setAttribute("aria-label", expanded ? "退出放大實景畫面" : "放大實景地圖畫面");
       resize();
     }
 
@@ -279,6 +311,8 @@
       dialog.showModal();
       get("help-close").focus();
       icons.forEach(ui.drawIcon);
+      lastTimestamp = null;
+      if (play) { play.render(); syncPlayback(); }
     }
 
     function reportGraphics(title, detail) {
@@ -295,8 +329,8 @@
         graphics = renderer.makeRenderer(canvas);
       } catch (error) {
         const missing = error.message === "WebGL is unavailable";
-        reportGraphics(missing ? error.message : "The 3D view could not start",
-          "Open this file in a browser with WebGL and hardware acceleration enabled, then reload the page.");
+        reportGraphics(missing ? "WebGL 暫時未能使用" : "3D 畫面未能啟動",
+          "請用支援 WebGL 嘅瀏覽器開啟呢個檔案，啟用硬件加速後重新載入。");
         if (!missing) win.console.warn("Isobar graphics initialization:", error.message);
         return;
       }
@@ -316,12 +350,12 @@
       });
     }
     for (const button of speedButtons) {
-      listen(button, "click", () => { state.speed = Number(button.dataset.speed); syncPlayback(); schedule(); });
+      listen(button, "click", () => { if (play && play.locked()) return; state.speed = Number(button.dataset.speed); syncPlayback(); schedule(); });
     }
     for (const button of viewButtons) listen(button, "click", () => chooseView(button.dataset.view));
     listen(get("reset-view"), "click", () => chooseView("orbit"));
     listen(pause, "click", togglePlayback);
-    listen(get("cycle-play"), "click", () => { if (cycleStage) togglePlayback(); else seekCycle(0, true); });
+    listen(get("cycle-play"), "click", () => { if (play && play.locked()) return; if (cycleStage) togglePlayback(); else seekCycle(0, true); });
     listen(get("cycle-exit"), "click", leaveCycle);
     listen(cycleSlider, "input", () => seekCycle(Number(cycleSlider.value)));
     for (const button of stageButtons) {
@@ -331,7 +365,10 @@
     listen(doc, "fullscreenchange", syncExpanded);
     listen(get("help-open"), "click", openHelp);
     listen(get("help-close"), "click", () => dialog.close());
-    listen(dialog, "close", () => { if (previousFocus) previousFocus.focus({ preventScroll: true }); });
+    listen(dialog, "close", () => {
+      if (previousFocus) previousFocus.focus({ preventScroll: true });
+      lastTimestamp = null; syncPlayback(); schedule();
+    });
     listen(dialog, "click", event => {
       if (event.target !== dialog) return;
       const box = dialog.getBoundingClientRect();
@@ -341,11 +378,18 @@
     listen(doc, "keydown", event => {
       if (event.altKey || event.metaKey || event.ctrlKey) return;
       const key = event.key.toLowerCase();
+      if (get("welcome-dialog").open) {
+        if (harbour && harbour.keydown(event)) return;
+        if (key === "escape" && !event.repeat) { event.preventDefault(); get("welcome-dialog").close(); }
+        return;
+      }
       if (dialog.open) {
         if (key === "escape" || key === "?") { event.preventDefault(); if (!event.repeat) dialog.close(); }
         return;
       }
+      if (reality && reality.active() && !["f", "?", "escape"].includes(key)) return;
       const target = event.target;
+      if (play && play.inputBlocked() && ![" ", "escape", "?", "f"].includes(key)) return;
       if (target.isContentEditable || target.tagName === "TEXTAREA" || (target.tagName === "INPUT" && !["range", "checkbox"].includes(target.type))) return;
       if (target.tagName === "INPUT" && (key.startsWith("arrow") || key === " ")) return;
       if (key === " " && target.tagName === "BUTTON") return;
@@ -371,9 +415,9 @@
         case "v": tools.imagery(state.imagery === "radar" ? "cloud" : "radar"); break;
         case "g": tools.imagery(state.imagery === "wind" ? "cloud" : "wind"); break;
         case "i": tools.imagery(state.imagery === "pressure" ? "cloud" : "pressure"); break;
-        case "b": tools.imagery(state.imagery === "doppler" ? "cloud" : "doppler"); break;
-        case "c": tools.toggleCompare(); break;
-        case "x": section.toggle(); break;
+        case "b": if (play) play.setWorkspace(true); tools.imagery(state.imagery === "doppler" ? "cloud" : "doppler"); break;
+        case "c": if (play) play.setWorkspace(true); tools.toggleCompare(); break;
+        case "x": if (play) play.setWorkspace(true); section.toggle(); break;
         case "f": toggleExpanded(); break;
         case "?": openHelp(); break;
         case "escape":
@@ -385,7 +429,7 @@
     });
 
     const cancelGestures = gestures.bind(canvas, listen, {
-      available: () => Boolean(graphics), probing: tools.probing, turn, magnify, pageHeight: () => height,
+      available: () => Boolean(graphics) && (!play || !play.inputBlocked()) && (!reality || !reality.active()), probing: tools.probing, turn, magnify, pageHeight: () => height,
       pick(x, y) {
         const rect = stage.getBoundingClientRect();
         const view = math.cameraFrame(camera, width / height);
@@ -399,7 +443,7 @@
       cancelGestures();
       if (graphics) graphics.dispose();
       graphics = null;
-      reportGraphics("Graphics connection interrupted", "The storm will resume when the browser restores its WebGL context.");
+      reportGraphics("圖像連線暫時中斷", "瀏覽器恢復 WebGL 後，風暴同任務會由原位繼續。");
     });
     listen(canvas, "webglcontextrestored", startGraphics);
     listen(doc, "visibilitychange", () => { if (doc.hidden) { cancelGestures(); stopFrames(); } else schedule(); });
@@ -413,6 +457,8 @@
     function destroy() {
       destroyed = true;
       stopFrames();
+      if (reality) reality.cancelPointers();
+      if (harbour) harbour.destroy();
       if (resizeObserver) resizeObserver.disconnect();
       listeners.forEach(remove => remove());
       if (graphics) graphics.dispose();
@@ -423,8 +469,73 @@
       suspended = true; cancelGestures(); stopFrames();
     });
     listen(win, "pageshow", () => { suspended = false; schedule(); });
+    play = playPanel.mount({ doc, win, get, all, listen, state, probe: tools,
+      online: () => Boolean(graphics), resize,
+      onWelcome: () => harbour.open(),
+      changed() { lastTimestamp = null; if (play && play.inputBlocked()) cancelGestures(); syncPlayback(); schedule(); },
+      workspaceChanged(advanced) {
+        if (advanced) return;
+        if (state.section.enabled) section.toggle();
+        if (state.comparing) tools.toggleCompare();
+        if (state.imagery === "doppler") tools.imagery("radar");
+      },
+      capture() {
+        if (reality && reality.active()) reality.close();
+        return { pose: { time: state.time, signal: state.signal, strength: state.strength, phase: state.phase,
+          rainTravel: state.rainTravel, stage: cycleStage }, playing: state.playing, imagery: state.imagery,
+          comparing: state.comparing, cloudPercent: state.cloudPercent, speed: state.speed,
+          layers: { ...state.layers }, lightMinutes: state.lightMinutes,
+          radarSite: state.radarSite && { ...state.radarSite }, workspace: doc.body.dataset.workspace,
+          section: { ...state.section }, drift: state.drift, point: { ...tools.observationPoint() }, probing: tools.probing(),
+          driftSummary: get("drift-summary").textContent,
+          driftHorizon: tools.driftHorizon(),
+          camera: { yaw: camera.yaw, pitch: camera.pitch, distance: camera.distance, mode: camera.mode, target: { ...camera.target } } };
+      },
+      prepare(task) {
+        station.finish("任務開始前結束記錄");
+        if (state.section.enabled) section.toggle();
+        state.comparing = false;
+        state.drift = null; get("drift-result").hidden = true;
+        loadPose(task.pose, false, true);
+        tools.imagery(task.imagery); tools.syncImagery();
+        chooseView(task.camera);
+        tools.openAt(task.point);
+      },
+      restore(saved) {
+        state.comparing = saved.comparing; state.cloudPercent = saved.cloudPercent; state.speed = saved.speed;
+        Object.assign(state.layers, saved.layers);
+        for (const input of all("[data-layer]")) input.checked = state.layers[input.dataset.layer];
+        state.lightMinutes = saved.lightMinutes;
+        state.radarSite = saved.radarSite && { ...saved.radarSite };
+        state.section.bearing = saved.section.bearing; state.section.distance = saved.section.distance;
+        if (state.section.enabled !== saved.section.enabled) section.toggle();
+        tools.imagery(saved.imagery); tools.syncImagery();
+        if (saved.probing) tools.openAt(saved.point); else if (tools.probing()) tools.toggleProbe();
+        tools.restoreDrift(saved.drift, saved.driftHorizon);
+        get("drift-summary").textContent = saved.driftSummary;
+        Object.assign(camera, saved.camera, { target: { ...saved.camera.target } });
+        play.setWorkspace(saved.workspace === "advanced" || saved.comparing || saved.section.enabled || saved.imagery === "doppler");
+        loadPose(saved.pose, saved.playing, true); syncView();
+      }
+    });
+    reality = realityPanel.mount({ doc, win, get, all, listen,
+      canOpen: () => !play || !play.locked(),
+      onEnter() {
+        archivePlaying = state.playing;
+        state.playing = false;
+        cancelGestures(); stopFrames(); syncPlayback();
+      },
+      onLeave() {
+        state.playing = archivePlaying && Boolean(graphics);
+        lastTimestamp = null;
+        syncPlayback(); resize(); schedule();
+      },
+      onExpand: toggleExpanded
+    });
+    harbour = harbourPanel.mount({ doc, win, get, all, listen, canSail: () => !play.locked() });
     syncSignal(); syncCyclePosition(); resize(); startGraphics();
-    return { state, camera, destroy };
+    play.initialize();
+    return { state, camera, destroy, play, reality };
   }
 
   if (common) module.exports = { mount };

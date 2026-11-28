@@ -86,6 +86,7 @@ function recordingGL(options = {}) {
   gl.uniform1i = (loc,x) => uniform(loc,'sampler2D',[x]);
   gl.uniform1f = (loc,x) => uniform(loc,'float',[x]);
   gl.uniform2f = (loc,x,y) => uniform(loc,'vec2',[x,y]);
+  gl.uniform4f = (loc,x,y,z,w) => uniform(loc,'vec4',[x,y,z,w]);
   gl.uniform3fv = (loc,v) => { assert.equal(v.length,3); uniform(loc,'vec3',v); };
   gl.uniformMatrix4fv = (loc,transpose,m) => {
     assert.equal(transpose,false);

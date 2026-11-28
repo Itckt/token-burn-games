@@ -91,6 +91,7 @@
         const frame=postcard.print(this.sheet,this.scene,info);
         this.sheet.setAttribute('aria-label',info.name+' · '+info.detail+(info.lookout ? ' · '+info.lookout.study.name : ''));
         this.review.showModal();
+        this.actions.captured?.(info);
         if (info.lookout) {
           const note=this.el('print-study');
           note.textContent=this.actions.record(info.lookout,this.sheet,frame);

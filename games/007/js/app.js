@@ -7,24 +7,54 @@
   const byId = id => document.getElementById(id);
   const canvas = byId("cube-canvas"), stage = byId("stage"), guide = byId("guide");
   const speed = byId("speed"), solveButton = byId("solve");
-  const { formatMove, moveName } = TwistNotation;
+  const { formatMove } = TwistNotation;
+  const faceNames = { U: "上", R: "右", F: "前", D: "下", L: "左", B: "後" };
   const faceButtons = new Map();
   let turnSuffix = "";
   let stickerLetters = false;
   let renderer = null;
+  let cubeSky = [1,0,0], cubeSun;
   let frameId = null, previousTime = null, sizeChanged = true, dirty = true;
   let shownRevision = -1;
+  let playroom = null, world = null;
   let storage;
   try { storage = window.localStorage; } catch { /* Local-file storage can be restricted. */ }
   const planner = createTwistPlanner(session, changed);
   const updateTimeline = bindTwistTimeline(session, byId, changed);
   const updateEditor = bindTwistEditor(session, byId, changed, focusPuzzle);
-  const net = bindTwistNet(session, byId, turnFace, invalidate);
+  const net = bindTwistNet(session, byId, turnFace, invalidate, () => !playroom || playroom.acceptsTurns);
   const updateTrials = bindTwistTrials(session, byId, changed, focusPuzzle, storage);
   const updateCoach = bindTwistCoach(session, byId, changed, focusPuzzle, net.selectPiece);
   const updateCheckpoints = bindTwistCheckpoints(session, byId, storage, (moves, name) => {
     replacePosition(moves, name);
     focusPuzzle();
+  });
+  const feedback = createTwistFeedback(byId, storage);
+  const rollDialog = byId("roll-dialog");
+  const streetRoll = bindTwistRoll(byId, {
+    storage, turn: feedback.turn, stamp: feedback.stamp, chime: feedback.chime, trialActive: () => session.trialActive,
+    onOpen() {
+      if (frameId !== null) window.cancelAnimationFrame(frameId);
+      frameId = previousTime = null;
+    },
+    onClose: resized
+  });
+  playroom = bindTwistPlayroom(session, byId, {
+    storage, changed, focusPuzzle, feedback, loadPosition, setModifier, playMove,
+    getModifier: () => turnSuffix,
+    cancelPlanning: () => planner.release(),
+    onLevelChange: id => world?.followLevel(id)
+  });
+  world = bindTwistWorld(byId, {
+    openLevel: id => playroom.selectLevel(id),
+    isTrialActive: () => session.trialActive,
+    onSky(sky, repaint) {
+      cubeSky = [sky.daylight, sky.warmth, sky.cloud];
+      cubeSun = sky.sun || undefined;
+      streetRoll.setSky(sky);
+      if (repaint && renderer) invalidate();
+    },
+    notify: message => feedback.notify(message)
   });
 
   function focusPuzzle() {
@@ -39,9 +69,15 @@
     return swatch;
   }
 
+  function playMove(move) {
+    if (playroom && !playroom.beforeTurn(move)) return;
+    if (session.manual(move)) {
+      feedback.turn();
+      changed();
+    } else if (session.mode === "manual") feedback.notify("排隊已滿，等一陣再扭；最多保留 4 步。");
+  }
   function turnFace(face, reverse) {
-    const move = face + (turnSuffix || (reverse ? "'" : ""));
-    if (session.manual(move)) changed();
+    playMove(face + (turnSuffix || (reverse ? "'" : "")));
   }
 
   function updateTurnButtons() {
@@ -50,21 +86,27 @@
     for (const [face, button] of faceButtons) {
       const move = face + turnSuffix;
       button.lastElementChild.textContent = formatMove(move);
-      button.title = face + " · " + moveName(move);
+      button.title = face + " · " + faceNames[face] + "面 · " +
+        (turnSuffix === "2" ? "半轉 180°" : turnSuffix === "'" ? "逆時針 90°" : "順時針 90°");
       button.setAttribute("aria-label", button.title);
     }
   }
-  function toggleModifier(suffix) {
-    turnSuffix = turnSuffix === suffix ? "" : suffix;
+  function setModifier(suffix) {
+    turnSuffix = suffix;
     updateTurnButtons();
     net.refresh(turnSuffix);
   }
+  function toggleModifier(suffix) { setModifier(turnSuffix === suffix ? "" : suffix); }
 
   for (const face of cube.FACES) {
     const spec = cube.FACE[face], button = document.createElement("button");
     button.className = "face-button";
+    button.setAttribute("data-face", face);
     button.style.setProperty("--face", spec.color);
-    button.append(makeSwatch(), document.createElement("span"));
+    const direction = document.createElement("small");
+    direction.className = "face-direction";
+    direction.textContent = faceNames[face];
+    button.append(makeSwatch(), direction, document.createElement("span"));
     button.addEventListener("click", event => turnFace(face, event.shiftKey));
     byId("face-grid").append(button);
     faceButtons.set(face, button);
@@ -73,7 +115,7 @@
     entry.className = "guide-face";
     entry.style.setProperty("--face", spec.color);
     letter.textContent = face;
-    entry.append(makeSwatch(), letter, spec.name);
+    entry.append(makeSwatch(), letter, faceNames[face] + "面");
     byId("guide-faces").append(entry);
   }
   updateTurnButtons();
@@ -82,31 +124,51 @@
     if (shownRevision === session.revision) return;
     shownRevision = session.revision;
     const mode = session.mode, playing = session.playing;
-    const idleState = session.trialActive ? (session.trial.startedAt === null ? "Inspecting" : "Timing") :
-      (session.solved ? "Solved" : "Mixed");
-    const state = { idle: idleState, planning: "Planning", manual: "Turning",
-      undo: "Undoing", scrambling: "Scrambling", solving: session.paused ? "Paused" : "Solving",
-      algorithm: session.paused ? "Paused" : "Playing" }[mode];
+    const idleState = playroom?.label || (session.trialActive ? (session.trial.startedAt === null ? "觀察中" : "計時中") :
+      (session.solved ? "已還原" : "未還原"));
+    const state = { idle: idleState, planning: "計算中", manual: "轉動中",
+      undo: "撤銷中", scrambling: "打亂中", solving: session.paused ? "已暫停" : "還原中",
+      algorithm: session.paused ? "已暫停" : "示範中" }[mode];
     byId("puzzle-state").textContent = state;
     byId("state-dot").className = "state-dot" + (mode !== "idle" || session.trialActive ? " working" : session.solved ? " solved" : "");
     byId("turn-count").textContent = String(session.history.length).padStart(2, "0");
     byId("last-turn").textContent = session.history.length ? formatMove(session.history.at(-1)) : "—";
-    byId("solve-label").textContent = playing ? (session.paused ? "Resume" : "Pause") : mode === "planning" ? "Finding moves…" : "Auto-solve";
+    byId("solve-label").textContent = playing ? (session.paused ? "繼續" : "暫停") : mode === "planning" ? "搵緊路線…" : "自動還原";
     byId("solve-icon").setAttribute("href", playing && !session.paused ? "#i-pause" : "#i-play");
     solveButton.disabled = !playing && (!session.canStartSequence || session.solved);
     byId("scramble").disabled = !session.canStartSequence;
     byId("undo").disabled = !session.canStartSequence || !session.history.length;
-    speed.disabled = session.trialActive;
-    byId("speed-value").textContent = session.trialActive ? "Trial pace" : session.speed + "×";
-    for (const button of faceButtons.values()) button.disabled = mode !== "idle" && mode !== "manual";
+    speed.disabled = session.trialActive || session.exerciseActive;
+    byId("speed-value").textContent = session.trialActive ? "比賽固定速度" : session.exerciseActive ? "手動固定速度" : session.speed + "×";
+    const acceptsTurns = (mode === "idle" || mode === "manual") && (!playroom || playroom.acceptsTurns);
+    for (const [face, button] of faceButtons) {
+      button.disabled = !acceptsTurns;
+      button.classList.toggle("suggested", playroom?.suggestedMove?.[0] === face);
+      button.classList.toggle("turning", session.active?.face === face && mode === "manual");
+    }
     updateTimeline();
     updateEditor();
     net.refresh(turnSuffix);
     updateTrials();
     updateCoach();
     updateCheckpoints();
-    const announcement = "Puzzle state: " + state + ".";
+    playroom?.refresh();
+    world?.refresh();
+    streetRoll.refresh();
+    updateCue();
+    for (const button of byId("cube-net").children) button.disabled = !acceptsTurns;
+    const pending = mode === "manual" ? session.plan.length - session.cursor : 0;
+    byId("pending-turns").textContent = pending ? "轉緊 " + formatMove(session.active.move) + " · 排隊 " + (pending - 1) + " 步" : "準備好";
+    const announcement = "方塊狀態：" + state + "。";
     if (byId("announcement").textContent !== announcement) byId("announcement").textContent = announcement;
+  }
+  function updateCue() {
+    const cue = playroom?.suggestedMove, el = byId("cube-cue");
+    el.hidden = !cue || session.mode !== "idle" || !byId("render-error").hidden;
+    if (el.hidden) return;
+    byId("cube-cue-move").textContent = formatMove(cue);
+    byId("cube-cue-action").textContent = faceNames[cue[0]] + "面 " +
+      (cue.endsWith("2") ? "半轉 180°" : cue.endsWith("'") ? "逆時針 ↺" : "順時針 ↻");
   }
 
   const axes = ["x", "y", "z"].map(axis => {
@@ -126,7 +188,7 @@
   }
 
   function schedule() {
-    if (frameId === null && !document.hidden) frameId = window.requestAnimationFrame(frame);
+    if (frameId === null && !document.hidden && !rollDialog.open) frameId = window.requestAnimationFrame(frame);
   }
   function invalidate() {
     dirty = true;
@@ -140,11 +202,18 @@
     frameId = null;
     const elapsed = previousTime === null ? 0 : Math.min(80, Math.max(0, time - previousTime));
     previousTime = time;
+    const wasSolved = session.solved, wasMode = session.mode;
     const turning = session.tick(elapsed), orbiting = orbit.step(elapsed);
+    playroom?.observe();
+    if (!wasSolved && session.solved && wasMode === "manual" && session.mode === "idle" && !session.exerciseActive && !session.trial) {
+      feedback.celebrate("六面都對齊！試吓街站闖關，或者再挑戰一局。");
+    }
     if (renderer && (dirty || sizeChanged || turning || orbiting)) {
       if (sizeChanged) renderer.resize(canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio);
       const camera = orbit.frame(canvas.width / canvas.height);
-      renderer.draw(session.pieces, session.active, camera, stickerLetters, net.trackedPiece);
+      const suggested = playroom?.suggestedMove;
+      renderer.draw(session.pieces, session.active, camera, stickerLetters, net.trackedPiece,
+        suggested && cube.FACE[suggested[0]], cubeSky, cubeSun);
       if (dirty || sizeChanged || orbiting) updateAxes(camera.view);
     }
     dirty = false;
@@ -170,20 +239,23 @@
     byId("sticker-letters").disabled = byId("explode-view").disabled = true;
     byId("render-error-text").textContent = message;
     byId("render-error").hidden = false;
+    updateCue();
+    byId("advanced-tools").open = true;
   }
   function initializeGraphics() {
     try {
       renderer = new TwistRenderer(canvas, session.pieces);
       byId("sticker-letters").disabled = byId("explode-view").disabled = false;
       byId("render-error").hidden = true;
+      updateCue();
       resized();
     } catch {
-      renderError("WebGL could not start. Enable hardware acceleration in your browser and reopen this file. You can still use the face controls and move history.");
+      renderError("WebGL 未能啟動。請開啟瀏覽器嘅硬件加速（hardware acceleration）再重開；亦可以用六面圖同轉面按鈕繼續教學、闖關同拼色。");
     }
   }
   canvas.addEventListener("webglcontextlost", event => {
     event.preventDefault();
-    renderError("The browser lost its graphics context. Your puzzle is saved in this session while the 3D view reconnects.");
+    renderError("3D 畫面暫時斷開，正在重新連接（reconnect）。方塊位置仍然保留；可以用六面圖繼續玩。");
   });
   canvas.addEventListener("webglcontextrestored", initializeGraphics);
   byId("explode-view").addEventListener("click", () => {
@@ -198,7 +270,7 @@
     invalidate();
   });
   bindTwistViewport(canvas, orbit, (face, reverse) => {
-    if (renderer && session.mode === "idle") turnFace(face, reverse);
+    if (renderer) turnFace(face, reverse);
   }, invalidate, hit => {
     if (renderer && !session.active?.progress) net.trackHit(hit);
   });
@@ -207,16 +279,20 @@
     if (session.playing) {
       session.togglePause();
       changed();
-    } else planner.request();
+    } else if (!playroom.locked) planner.request();
   }
   function scramble() { if (session.scramble()) changed(); }
   function undo() { if (session.undo()) changed(); }
   byId("scramble").addEventListener("click", scramble);
   solveButton.addEventListener("click", toggleSolve);
   byId("undo").addEventListener("click", undo);
-  function replacePosition(moves, label) {
-    if (session.mode === "planning") planner.release();
+  function loadPosition(moves, label) {
+    planner.release();
     session.load(moves, label);
+  }
+  function replacePosition(moves, label) {
+    playroom?.leave(false);
+    loadPosition(moves, label);
     changed();
   }
   byId("reset-cube").addEventListener("click", () => replacePosition([], "Free play"));
@@ -225,7 +301,7 @@
   speed.addEventListener("input", () => {
     const index = Number(speed.value), value = TwistSession.SPEEDS[index];
     session.setSpeed(value);
-    speed.setAttribute("aria-valuetext", value + " times");
+    speed.setAttribute("aria-valuetext", value + " 倍");
     speed.style.setProperty("--fill", 100 * index / (TwistSession.SPEEDS.length - 1) + "%");
     changed();
   });
@@ -237,8 +313,8 @@
     document.body.classList.toggle("expanded-view", expanded);
     const button = byId("expand-view");
     button.setAttribute("aria-pressed", String(expanded));
-    button.setAttribute("aria-label", expanded ? "Collapse viewport" : "Expand viewport");
-    button.title = expanded ? "Collapse viewport (Esc)" : "Expand viewport";
+    button.setAttribute("aria-label", expanded ? "縮返遊戲畫面" : "放大遊戲畫面");
+    button.title = expanded ? "縮返遊戲畫面（Esc）" : "放大遊戲畫面";
     byId("expand-icon").setAttribute("href", expanded ? "#i-shrink" : "#i-expand");
     if (expanded) canvas.focus({ preventScroll: true });
     else button.focus({ preventScroll: true });
@@ -248,8 +324,14 @@
   byId("net-shortcut").addEventListener("click", event => {
     event.preventDefault();
     if (stage.classList.contains("expanded")) expandView(false);
+    byId("advanced-tools").open = true;
     byId("cube-net").focus();
   });
+  byId("show-net").addEventListener("click", () => {
+    byId("advanced-tools").open = true;
+    byId("cube-net").focus();
+  });
+  byId("nav-practice").addEventListener("click", () => { byId("advanced-tools").open = true; });
   byId("nav-simulator").addEventListener("click", () => focusPuzzle());
   byId("guide-open").addEventListener("click", () => guide.showModal());
   byId("guide-close").addEventListener("click", () => guide.close());
@@ -261,7 +343,7 @@
   });
 
   document.addEventListener("keydown", event => {
-    if (guide.open || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (guide.open || rollDialog.open || event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
     if (stage.classList.contains("expanded")) {
       if (event.key === "Escape") { event.preventDefault(); expandView(false); return; }
       if (event.key === "Tab") {
@@ -279,12 +361,13 @@
     else if (key === "S") action = scramble;
     else if (key === "Z") action = undo;
     else if (key === "HOME") action = resetView;
-    else if (key === " " && !event.target.closest("button, a")) action = toggleSolve;
+    else if (key === " " && !event.target.closest("button, a, summary")) action = toggleSolve;
     else return;
     event.preventDefault();
     if (!event.repeat) action();
   });
 
   initializeGraphics();
+  playroom.initialize();
   changed();
 })();

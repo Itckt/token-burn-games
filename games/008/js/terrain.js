@@ -1,7 +1,7 @@
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./math"), require("./noise"));
-  else root.FieldAtlas.terrain = factory(root.FieldAtlas.math, root.FieldAtlas.noise);
-})(globalThis, function (M, N) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./math"), require("./noise"), require("./eastdam"));
+  else root.FieldAtlas.terrain = factory(root.FieldAtlas.math, root.FieldAtlas.noise, root.FieldAtlas.eastdam);
+})(globalThis, function (M, N, E) {
   "use strict";
 
   const HALF = 264, WATER = 0, DEFAULT_SEED = "KT-0427";
@@ -37,8 +37,21 @@
       rock: [0.34, 0.33, 0.36], stone: [0.64, 0.45, 0.35], snowColor: [0.89, 0.85, 0.79],
       pine: [0.17, 0.27, 0.20], needles: [0.38, 0.43, 0.26],
       deep: [0.10, 0.39, 0.43], shallow: [0.45, 0.71, 0.62], start: [29, 53, 158]
+    },
+    harbour: {
+      // An original landscape inspired by Hong Kong country parks, not a survey
+      // or reconstruction of a real reservoir. The four existing seeds are unchanged.
+      name: "獅嶺水塘", region: "香港郊野靈感 · 虛構地形", type: "郊野水塘", seedPrefix: "SL",
+      lake: 1.15, relief: 0.82, snow: 1000, trees: 0.92, canopy: "broadleaf", mapTint: "#29493b",
+      grass: [0.40, 0.53, 0.30], meadow: [0.70, 0.67, 0.37], bank: [0.74, 0.66, 0.46],
+      rock: [0.55, 0.49, 0.38], stone: [0.74, 0.66, 0.51], snowColor: [0.91, 0.89, 0.77],
+      pine: [0.15, 0.31, 0.21], needles: [0.37, 0.51, 0.27],
+      deep: [0.08, 0.38, 0.33], shallow: [0.38, 0.66, 0.49], start: [34, 46, 149]
     }
   };
+  // Seeded presets can regenerate geography. Real sites have a separate
+  // registry because their coordinates must stay fixed for every seed.
+  const SITES = { eastdam: E.STYLE };
   const limitSeed = text => Array.from(text).slice(0, 48).join("");
   function cleanSeed(value) {
     return limitSeed(String(value ?? "").trim()).trimEnd() || DEFAULT_SEED;
@@ -91,8 +104,9 @@
     };
   }
   function createWorld(seed = DEFAULT_SEED, id = "alpine") {
-    if (!Object.hasOwn(PRESETS, id)) throw new RangeError("Unknown terrain preset");
     seed = cleanSeed(seed);
+    if (Object.hasOwn(SITES, id)) return E.createWorld(seed);
+    if (!Object.hasOwn(PRESETS, id)) throw new RangeError("Unknown terrain preset");
     const number = N.seedNumber(id + "/" + seed), rng = N.random(number);
     const noise = N.gradientNoise(number);
     const warp = N.gradientNoise(N.scramble(number ^ 0xb649));
@@ -145,7 +159,17 @@
         if (x < segments && z < segments) splits[z * segments + x] = N.scramble(world.number + z * segments + x) & 1;
       }
     }
-    return heightGrid(segments, heights, splits);
+    // Look up plane footprints without re-evaluating the analytic height field.
+    // Consumers compare with this grid's rendered triangles, so shore collision,
+    // probes and the map agree even at the coarse edge of a sloping bank.
+    const regionalLevel = world.waterRegions ? (x, z) => {
+      if (Math.max(Math.abs(x), Math.abs(z)) > HALF) return -Infinity;
+      for (const region of world.waterRegions) if (E.inside(region.polygon, x, z)) return region.level;
+      return -Infinity;
+    } : world.waterAt;
+    const context = world.waterAt ? { waterAt: regionalLevel, waterRegions: world.waterRegions,
+      routePoints: world.routePoints, site: world.site } : null;
+    return heightGrid(segments, heights, splits, context);
   }
   function heightRange(grid) {
     let low = Infinity, high = -Infinity;
@@ -155,7 +179,7 @@
     }
     return { low, high };
   }
-  function heightGrid(segments, heights, splits) {
+  function heightGrid(segments, heights, splits, context = null) {
     const side = segments + 1, step = 2 * HALF / segments;
     // Interpolate the same two triangles used by the renderer, including the alternate diagonal.
     function sample(x, z, measure) {
@@ -177,9 +201,9 @@
     const facetAt = (x, z) => sample(x, z, true);
     function withHeights(next) {
       if (next.length !== heights.length) throw new RangeError("Height grid dimensions must match");
-      return heightGrid(segments, next, splits);
+      return heightGrid(segments, next, splits, context);
     }
-    return { segments, side, step, heights, splits, surfaceAt, facetAt, withHeights };
+    return { segments, side, step, heights, splits, surfaceAt, facetAt, withHeights, ...context };
   }
   // A mesh face is planar. Its profile is exact when we visit every crossed cell edge and diagonal.
   function segmentCuts(grid, a, b) {
@@ -230,17 +254,34 @@
       }
     }
   }
+  // Math.pow may round its last bit differently across JS engines. Refine the
+  // tree-size curve so a replay keeps the original full-precision dimensions.
+  function treeGrowth(sample) {
+    if (sample === 0) return 0;
+    const guess = Math.pow(sample, 0.9);
+    // The RNG has 32 fractional bits. Scaling by 2^84 represents both this
+    // sample and its floating-point root exactly, down to the smallest draw.
+    const scale = 2 ** 84;
+    const ninth = (BigInt(sample * scale) ** 9n) << 84n;
+    const tenth = BigInt(guess * scale) ** 10n;
+    const residual = Number(ninth - tenth) / Number(ninth);
+    // In binary64, ten times the exact stored exponent is 9 + 2^-52.
+    // One Newton correction to y^10 = sample^(9 + 2^-52) supplies the lost bit.
+    return guess + (guess / 10) * (residual + Number.EPSILON * Math.log(sample));
+  }
   function scatter(world, grid, attempts = 7700) {
-    const rng = N.random(world.number ^ 0x37d25a1), trees = [], rocks = [];
+    const rng = N.random((world.foliageNumber ?? world.number) ^ 0x37d25a1), trees = [], rocks = [];
     const { style, noise } = world;
     for (let i = 0; i < attempts; i++) {
       const x = (rng() * 2 - 1) * (HALF - 2), z = (rng() * 2 - 1) * (HALF - 2);
       const y = grid.surfaceAt(x, z);
+      // Real reservoirs have an elevated water plane and engineered clear strips.
+      if (world.waterAt && (y <= world.waterAt(x, z) + 0.9 || world.excludesFoliage?.(x, z))) continue;
       const slope = Math.hypot(grid.surfaceAt(x + 1, z) - y, grid.surfaceAt(x, z + 1) - y);
       const grove = noise(x * 0.026 + 5, z * 0.026) + 0.42 * noise(x * 0.072, z * 0.072);
       const coverage = (0.27 + M.smoothstep(-0.24, 0.48, grove) * 0.7) * style.trees;
       if (y > 0.9 && y < Math.min(style.snow - 4, 69) && slope < 0.96 && rng() < coverage) {
-        const size = (2.5 + Math.pow(rng(), 0.9) * 5.3) * (world.id === "canyon" ? 0.56 : 1);
+        const size = (2.5 + treeGrowth(rng()) * 5.3) * (world.id === "canyon" ? 0.56 : 1);
         trees.push({ x, y, z, height: size, width: size * (0.16 + rng() * 0.12),
           angle: rng() * M.TAU, tint: rng() });
       } else if (i % 4 === 0 && y > -0.65 && y < 78 && rng() < (Math.abs(y) < 3 ? 0.72 : 0.20)) {
@@ -249,6 +290,6 @@
     }
     return { trees, rocks };
   }
-  return { HALF, WATER, DEFAULT_SEED, PRESETS, limitSeed, cleanSeed, inSurvey, surveyInterval,
+  return { HALF, WATER, DEFAULT_SEED, PRESETS, SITES, limitSeed, cleanSeed, inSurvey, surveyInterval,
     createWorld, buildGrid, heightRange, segmentCuts, vertexPoint, visitTriangles, scatter };
 });

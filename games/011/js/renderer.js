@@ -20,6 +20,31 @@
     return [Math.max(1, Math.round(w * ratio)), Math.max(1, Math.round(h * ratio))];
   }
 
+  function linkProgram(gl, source, attributes, uniforms) {
+    const program = gl.createProgram(), stages = [];
+    try {
+      for (const [type, code] of [[gl.VERTEX_SHADER, source.vertex], [gl.FRAGMENT_SHADER, source.fragment]]) {
+        const shader = gl.createShader(type);
+        stages.push(shader);
+        gl.shaderSource(shader, code);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) || "Shader compilation failed");
+        gl.attachShader(program, shader);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || "Shader link failed");
+      const p = { program };
+      for (const name of attributes.split(" ")) p[name] = gl.getAttribLocation(program, name);
+      for (const name of uniforms.split(" ")) p[name] = gl.getUniformLocation(program, name);
+      return p;
+    } catch (error) {
+      gl.deleteProgram(program);
+      throw error;
+    } finally {
+      for (const shader of stages) gl.deleteShader(shader);
+    }
+  }
+
   function makeRenderer(canvas) {
     const options = { alpha: false, antialias: true, depth: true, stencil: false, powerPreference: "high-performance" };
     const gl = canvas.getContext("webgl", options) || canvas.getContext("experimental-webgl", options);
@@ -43,26 +68,8 @@
     }
 
     function link(source, attributes, uniforms) {
-      const program = gl.createProgram();
-      programs.push(program);
-      const stages = [];
-      try {
-        for (const [type, code] of [[gl.VERTEX_SHADER, source.vertex], [gl.FRAGMENT_SHADER, source.fragment]]) {
-          const shader = gl.createShader(type);
-          stages.push(shader);
-          gl.shaderSource(shader, code);
-          gl.compileShader(shader);
-          if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader) || "Shader compilation failed");
-          gl.attachShader(program, shader);
-        }
-        gl.linkProgram(program);
-        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || "Shader link failed");
-      } finally {
-        for (const shader of stages) gl.deleteShader(shader);
-      }
-      const p = { program };
-      for (const name of attributes.split(" ")) p[name] = gl.getAttribLocation(program, name);
-      for (const name of uniforms.split(" ")) p[name] = gl.getUniformLocation(program, name);
+      const p = linkProgram(gl, source, attributes, uniforms);
+      programs.push(p.program);
       return p;
     }
 
@@ -107,7 +114,7 @@
     try {
       const surfaceUniforms = "uVP uGrid uPixel uTransect uRelease uArrival ";
       const flatUniforms = surfaceUniforms + "uHeight uExtent ";
-      const sea = link(shaders.sea, "aPlane", flatUniforms + "uNoise uWater uLit uLightDir uEye uContrast");
+      const sea = link(shaders.sea, "aPlane", flatUniforms + "uNoise uWater uLit uLightDir uEye uContrast uWaterPhase uStrength");
       const radar = link(shaders.radar, "aPlane", flatUniforms + "uPhase uStrength uScale uRain uSweep uEcho");
       const velocity = link(shaders.doppler, "aPlane", flatUniforms + "uScale uPeakWind uSite");
       const wind = link(shaders.wind, "aPlane", flatUniforms + "uScale uPeakWind uPulse");
@@ -195,6 +202,8 @@
           gl.uniform3fv(p.uLightDir, light.direction);
           gl.uniform3fv(p.uEye, frame.eye);
           gl.uniform1f(p.uContrast, light.contrast);
+          gl.uniform1f(p.uWaterPhase, (state.time % 32) * math.TAU / 32);
+          gl.uniform1f(p.uStrength, state.strength);
           sampler(p.uNoise, seaNoise);
         }
         gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -345,7 +354,7 @@
       throw error;
     }
   }
-  const api = { makeRenderer, resolution };
+  const api = { makeRenderer, resolution, linkProgram };
   if (common) module.exports = api;
   else (root.Isobar ||= {}).renderer = api;
 })(globalThis);

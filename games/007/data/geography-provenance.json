@@ -1,0 +1,1220 @@
+{
+  "schemaVersion": 1,
+  "snapshotDate": "2026-11-26",
+  "crs": "EPSG:2326",
+  "crsName": "Hong Kong 1980 Grid System",
+  "units": "metres",
+  "attribution": {
+    "zh": "地圖資料來源：香港特別行政區政府地政總署／空間數據共享平台（CSDI）。資料嘅知識產權屬政府及相關機構。",
+    "en": "Map data: Lands Department, Government of the Hong Kong Special Administrative Region, and the CSDI Portal. Intellectual property rights in the data belong to the Government and the relevant organisations."
+  },
+  "licence": {
+    "url": "https://portal.csdi.gov.hk/csdi-webpage/doc/TNC",
+    "name": "CSDI Portal Terms and Conditions of Use",
+    "acknowledgement": "Map data: Lands Department, Government of the Hong Kong Special Administrative Region, and the CSDI Portal. Intellectual property rights in the data belong to the Government and the relevant organisations.",
+    "summary": "Commercial and non-commercial reproduction and distribution permitted under CSDI terms with clear Government/CSDI source identification and intellectual-property acknowledgement. These extracts are not OSM data."
+  },
+  "sourceVersions": {
+    "roads": "Transportation_RoadCentreline_20261110",
+    "buildings": "Building_Outline_Public_v20261119"
+  },
+  "processing": [
+    "Road paths selected by official street names and clipped to the editorial scene rectangle using straight-line clipping. Original intermediate vertices retained; coordinates rounded to 0.1 metres.",
+    "Road label anchors are calculated along actual centreline paths. Most use the longest path midpoint; Salisbury Road uses the widest east-west segment and Shanghai Street uses a northern segment to avoid landmark labels.",
+    "Selected complete building rings kept inside each crop; coordinates rounded to 0.1 metres. Rings with at least 80 vertices simplified with a 0.25-metre Douglas-Peucker tolerance, retaining original winding and no more than 1% area change.",
+    "Landmark points are computed from original footprint centroids, not manually invented coordinates and not surveyed entrance points.",
+    "Context buildings are a selection, not an exhaustive cadastral map. Separate podium and tower source components can overlap; no roof or building-height model is inferred.",
+    "Display road widths, colours, labels and landmark illustrations are artistic choices. No coastline, navigation route, pedestrian access, road lanes or exact facade geometry is claimed by this dataset.",
+    "Scene bounds are editorial crops. Geometry is stored locally in the JavaScript bundle: there is no runtime network request or map-library dependency."
+  ],
+  "sources": [
+    {
+      "id": "roads",
+      "zh": "地政總署：道路中線",
+      "en": "Lands Department: Road Centreline",
+      "url": "https://portal.csdi.gov.hk/csdi-webpage/metadata/landsd_rcd_1637310758814_80061/html",
+      "provider": "香港特別行政區政府地政總署／CSDI"
+    },
+    {
+      "id": "buildings",
+      "zh": "地政總署：建築物",
+      "en": "Lands Department: Building",
+      "url": "https://portal.csdi.gov.hk/csdi-webpage/metadata/landsd_rcd_1637211194312_35158/html",
+      "provider": "香港特別行政區政府地政總署／CSDI"
+    },
+    {
+      "id": "csdi-terms",
+      "zh": "CSDI 使用條款",
+      "en": "CSDI Terms and Conditions of Use",
+      "url": "https://portal.csdi.gov.hk/csdi-webpage/doc/TNC",
+      "provider": "香港特別行政區政府發展局／CSDI"
+    },
+    {
+      "id": "hkcc-plan",
+      "zh": "文化中心位置圖（2024 年 6 月）",
+      "en": "HKCC Site Map, June 2024",
+      "url": "https://www.lcsd.gov.hk/en/hkcc/common/b5/hiring/files/HKCC%20Site%20Map%20%28Jun%202024%29.pdf",
+      "provider": "康樂及文化事務署"
+    },
+    {
+      "id": "clock-history",
+      "zh": "古蹟辦：前九廣鐵路鐘樓",
+      "en": "AMO: Former Kowloon-Canton Railway Clock Tower",
+      "url": "https://www.amo.gov.hk/en/historic-buildings/monuments/kowloon/monuments_43/index.html",
+      "provider": "古物古蹟辦事處"
+    },
+    {
+      "id": "star-history",
+      "zh": "天星小輪：公司資料",
+      "en": "Star Ferry: Company Information",
+      "url": "https://www.starferry.com.hk/en/theCompany",
+      "provider": "天星小輪有限公司"
+    },
+    {
+      "id": "culture-history",
+      "zh": "文化中心 35 周年",
+      "en": "Hong Kong Cultural Centre 35th Anniversary",
+      "url": "https://www.lcsd.gov.hk/en/hkcc/35A/35A_exhibition.html",
+      "provider": "康樂及文化事務署"
+    },
+    {
+      "id": "space-history",
+      "zh": "太空館：關於我們",
+      "en": "Hong Kong Space Museum: About Us",
+      "url": "https://hk.space.museum/en/web/spm/about-us.html",
+      "provider": "康樂及文化事務署香港太空館"
+    },
+    {
+      "id": "art-history",
+      "zh": "藝術館的誕生",
+      "en": "Hong Kong Museum of Art: Eye on the Museum (1)",
+      "url": "https://hk.art.museum/en/web/ma/resources/archive/education-resources/resources/eye-on-the-museum-1.html",
+      "provider": "康樂及文化事務署香港藝術館"
+    },
+    {
+      "id": "ymt-history",
+      "zh": "油麻地戲院及紅磚屋歷史",
+      "en": "History of Yau Ma Tei Theatre and Red Brick Building",
+      "url": "https://www.lcsd.gov.hk/en/ymtt/aboutus/introduction/history.html",
+      "provider": "康樂及文化事務署"
+    },
+    {
+      "id": "ymt-location",
+      "zh": "油麻地戲院位置及交通",
+      "en": "Yau Ma Tei Theatre: Location and Transportation Guide",
+      "url": "https://www.lcsd.gov.hk/en/ymtt/aboutus/locationmap.html",
+      "provider": "康樂及文化事務署"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "tst",
+      "bounds": [
+        835280,
+        817070,
+        835960,
+        817505
+      ],
+      "roadQueryUrl": "https://portal.csdi.gov.hk/server/rest/services/common/landsd_rcd_1637310758814_80061/FeatureServer/0/query?f=json&where=1%3D1&outFields=%2A&returnGeometry=true&geometry=835250%2C816980%2C836150%2C817800&geometryType=esriGeometryEnvelope&inSR=2326&outSR=2326&spatialRel=esriSpatialRelIntersects",
+      "buildingQueryUrl": "https://portal.csdi.gov.hk/server/rest/services/common/landsd_rcd_1637211194312_35158/FeatureServer/0/query?f=json&where=1%3D1&outFields=OBJECTID%2CBuildingID%2CGeoRefNo%2CBuildingNameEN%2CBuildingNameTC%2CBaseHeight%2CTopHeight%2CStoreys%2CBuildingBlockType%2CStatus&returnGeometry=true&geometry=835250%2C816980%2C836150%2C817800&geometryType=esriGeometryEnvelope&inSR=2326&outSR=2326&spatialRel=esriSpatialRelIntersects",
+      "roadFeatureIds": {
+        "road-10034": [
+          {
+            "objectId": 10696,
+            "streetCentrelineId": 1810269496
+          },
+          {
+            "objectId": 21478,
+            "streetCentrelineId": 1810269438
+          }
+        ],
+        "road-11869": [
+          {
+            "objectId": 13166,
+            "streetCentrelineId": 1810269563
+          },
+          {
+            "objectId": 16042,
+            "streetCentrelineId": 1810269577
+          },
+          {
+            "objectId": 16043,
+            "streetCentrelineId": 1810269581
+          },
+          {
+            "objectId": 16045,
+            "streetCentrelineId": 1810269595
+          },
+          {
+            "objectId": 25613,
+            "streetCentrelineId": 1810291823
+          },
+          {
+            "objectId": 26099,
+            "streetCentrelineId": 1910304399
+          },
+          {
+            "objectId": 31276,
+            "streetCentrelineId": 1810269636
+          },
+          {
+            "objectId": 31382,
+            "streetCentrelineId": 1810286640
+          },
+          {
+            "objectId": 35182,
+            "streetCentrelineId": 1810284528
+          },
+          {
+            "objectId": 35185,
+            "streetCentrelineId": 1810284532
+          },
+          {
+            "objectId": 35186,
+            "streetCentrelineId": 1810284536
+          },
+          {
+            "objectId": 35187,
+            "streetCentrelineId": 1810284539
+          },
+          {
+            "objectId": 35188,
+            "streetCentrelineId": 1810284543
+          },
+          {
+            "objectId": 35189,
+            "streetCentrelineId": 1810284544
+          }
+        ],
+        "road-11676": [
+          {
+            "objectId": 13257,
+            "streetCentrelineId": 1810269436
+          },
+          {
+            "objectId": 13258,
+            "streetCentrelineId": 1810269437
+          },
+          {
+            "objectId": 13259,
+            "streetCentrelineId": 1810269441
+          },
+          {
+            "objectId": 25484,
+            "streetCentrelineId": 1810269454
+          },
+          {
+            "objectId": 31318,
+            "streetCentrelineId": 1810269430
+          }
+        ],
+        "road-11425": [
+          {
+            "objectId": 14172,
+            "streetCentrelineId": 1810269562
+          },
+          {
+            "objectId": 36332,
+            "streetCentrelineId": 1810269518
+          },
+          {
+            "objectId": 37760,
+            "streetCentrelineId": 1810269481
+          },
+          {
+            "objectId": 37762,
+            "streetCentrelineId": 1810269485
+          },
+          {
+            "objectId": 37763,
+            "streetCentrelineId": 1810269495
+          }
+        ],
+        "road-10656": [
+          {
+            "objectId": 20113,
+            "streetCentrelineId": 1810269578
+          },
+          {
+            "objectId": 26971,
+            "streetCentrelineId": 1810269435
+          },
+          {
+            "objectId": 35695,
+            "streetCentrelineId": 1810269486
+          }
+        ],
+        "road-10115": [
+          {
+            "objectId": 20115,
+            "streetCentrelineId": 1810269596
+          },
+          {
+            "objectId": 26976,
+            "streetCentrelineId": 1810269453
+          },
+          {
+            "objectId": 35614,
+            "streetCentrelineId": 1810287470
+          },
+          {
+            "objectId": 35694,
+            "streetCentrelineId": 1810269484
+          }
+        ],
+        "road-11504": [
+          {
+            "objectId": 23420,
+            "streetCentrelineId": 1810269568
+          },
+          {
+            "objectId": 34904,
+            "streetCentrelineId": 1810269480
+          }
+        ],
+        "road-11064": [
+          {
+            "objectId": 36333,
+            "streetCentrelineId": 1810269519
+          },
+          {
+            "objectId": 36937,
+            "streetCentrelineId": 1810269582
+          },
+          {
+            "objectId": 38162,
+            "streetCentrelineId": 1810269442
+          }
+        ]
+      },
+      "sharedRoadNodes": [
+        {
+          "roads": [
+            "NATHAN ROAD",
+            "SALISBURY ROAD"
+          ],
+          "point": [
+            835801.6,
+            817310.4
+          ],
+          "method": "Shared vertex in both official road centreline geometries; not a pedestrian navigation instruction."
+        },
+        {
+          "roads": [
+            "CANTON ROAD",
+            "SALISBURY ROAD"
+          ],
+          "point": [
+            835515.0,
+            817282.0
+          ],
+          "method": "Shared vertex in both official road centreline geometries; not a pedestrian navigation instruction."
+        }
+      ],
+      "buildingFeatures": [
+        {
+          "id": "building-72983",
+          "objectId": 72983,
+          "buildingId": 1108247450,
+          "geoRefNo": "3555317380",
+          "originalNameTC": "1881 HERITAGE",
+          "originalNameEN": "1881 HERITAGE",
+          "componentType": "Podium",
+          "originalVertices": 688,
+          "retainedVertices": 122
+        },
+        {
+          "id": "building-187060",
+          "objectId": 187060,
+          "buildingId": 1108247457,
+          "geoRefNo": "3586317369",
+          "originalNameTC": "香港喜來登酒店",
+          "originalNameEN": "SHERATON HONG KONG HOTEL & TOWERS",
+          "componentType": "Podium",
+          "originalVertices": 14,
+          "retainedVertices": 14
+        },
+        {
+          "id": "building-230977",
+          "objectId": 230977,
+          "buildingId": 1108247467,
+          "geoRefNo": "3545617307",
+          "originalNameTC": "星光行",
+          "originalNameEN": "STAR HOUSE",
+          "componentType": "Podium",
+          "originalVertices": 22,
+          "retainedVertices": 22
+        },
+        {
+          "id": "building-270219",
+          "objectId": 270219,
+          "buildingId": 1108244288,
+          "geoRefNo": "3574217371",
+          "originalNameTC": "半島酒店",
+          "originalNameEN": "The Peninsula",
+          "componentType": "Tower",
+          "originalVertices": 31,
+          "retainedVertices": 31
+        },
+        {
+          "id": "building-215466",
+          "objectId": 215466,
+          "buildingId": 1108244278,
+          "geoRefNo": "3544417367",
+          "originalNameTC": "馬哥孛羅香港酒店",
+          "originalNameEN": "Marco Polo Hongkong Hotel",
+          "componentType": "Tower",
+          "originalVertices": 25,
+          "retainedVertices": 25
+        },
+        {
+          "id": "building-233122",
+          "objectId": 233122,
+          "buildingId": 1108247440,
+          "geoRefNo": "3563917451",
+          "originalNameTC": "漢口中心",
+          "originalNameEN": "HANKOW CENTRE",
+          "componentType": "Podium",
+          "originalVertices": 8,
+          "retainedVertices": 8
+        },
+        {
+          "id": "building-230774",
+          "objectId": 230774,
+          "buildingId": 1108247458,
+          "geoRefNo": "3566317354",
+          "originalNameTC": "香港基督教青年會",
+          "originalNameEN": "Y.M.C.A. OF HONG KONG",
+          "componentType": "Podium",
+          "originalVertices": 7,
+          "retainedVertices": 7
+        },
+        {
+          "id": "building-233471",
+          "objectId": 233471,
+          "buildingId": 1108247443,
+          "geoRefNo": "3551217446",
+          "originalNameTC": "北京道一號",
+          "originalNameEN": "ONE PEKING",
+          "componentType": "Podium",
+          "originalVertices": 20,
+          "retainedVertices": 20
+        },
+        {
+          "id": "building-233119",
+          "objectId": 233119,
+          "buildingId": 1108247449,
+          "geoRefNo": "3576817437",
+          "originalNameTC": "九龍酒店",
+          "originalNameEN": "KOWLOON HOTEL",
+          "componentType": "Podium",
+          "originalVertices": 81,
+          "retainedVertices": 73
+        },
+        {
+          "id": "building-231341",
+          "objectId": 231341,
+          "buildingId": 1108247444,
+          "geoRefNo": "3591917447",
+          "originalNameTC": "國際電信大廈",
+          "originalNameEN": "HERMES HOUSE",
+          "componentType": "Podium",
+          "originalVertices": 10,
+          "retainedVertices": 10
+        },
+        {
+          "id": "building-264112",
+          "objectId": 264112,
+          "buildingId": 1108247463,
+          "geoRefNo": "3545017351",
+          "originalNameTC": "海運大廈",
+          "originalNameEN": "OCEAN TERMINAL",
+          "componentType": "Podium",
+          "originalVertices": 7,
+          "retainedVertices": 7
+        },
+        {
+          "id": "building-250731",
+          "objectId": 250731,
+          "buildingId": 1108244403,
+          "geoRefNo": "3551517187",
+          "originalNameTC": "前九廣鐵路鐘樓",
+          "originalNameEN": "Former Kowloon-Canton Railway Clock Tower",
+          "componentType": "Tower",
+          "originalVertices": 5,
+          "retainedVertices": 5
+        },
+        {
+          "id": "building-209595",
+          "objectId": 209595,
+          "buildingId": 1108244376,
+          "geoRefNo": "3541917205",
+          "originalNameTC": "天星渡輪碼頭",
+          "originalNameEN": "Star Ferry Pier",
+          "componentType": "Tower",
+          "originalVertices": 83,
+          "retainedVertices": 38
+        },
+        {
+          "id": "building-209596",
+          "objectId": 209596,
+          "buildingId": 1108244410,
+          "geoRefNo": "3545717170",
+          "originalNameTC": "天星渡輪碼頭",
+          "originalNameEN": "STAR FERRY PIER",
+          "componentType": "Tower",
+          "originalVertices": 11,
+          "retainedVertices": 9
+        },
+        {
+          "id": "building-211257",
+          "objectId": 211257,
+          "buildingId": 1108244369,
+          "geoRefNo": "3560617222",
+          "originalNameTC": "演藝大樓",
+          "originalNameEN": "Auditoria Building",
+          "componentType": "Tower",
+          "originalVertices": 48,
+          "retainedVertices": 48
+        },
+        {
+          "id": "building-72336",
+          "objectId": 72336,
+          "buildingId": 1108247477,
+          "geoRefNo": "3567017224",
+          "originalNameTC": "香港文化中心",
+          "originalNameEN": "HONG KONG CULTURAL CENTRE",
+          "componentType": "Podium",
+          "originalVertices": 52,
+          "retainedVertices": 52
+        },
+        {
+          "id": "building-77243",
+          "objectId": 77243,
+          "buildingId": 1108244393,
+          "geoRefNo": "3566517195",
+          "originalNameTC": "香港文化中心",
+          "originalNameEN": "HONG KONG CULTURAL CENTRE",
+          "componentType": "Tower",
+          "originalVertices": 9,
+          "retainedVertices": 9
+        },
+        {
+          "id": "building-122881",
+          "objectId": 122881,
+          "buildingId": 1108244367,
+          "geoRefNo": "3567517226",
+          "originalNameTC": "香港文化中心展覽館",
+          "originalNameEN": "Hong Kong Cultural Centre Exhibition Gallery",
+          "componentType": "Tower",
+          "originalVertices": 16,
+          "retainedVertices": 16
+        },
+        {
+          "id": "building-209352",
+          "objectId": 209352,
+          "buildingId": 1108244353,
+          "geoRefNo": "3560117267",
+          "originalNameTC": "香港文化中心劇場",
+          "originalNameEN": "Hong Kong Cultural Centre Studio Theatre",
+          "componentType": "Tower",
+          "originalVertices": 22,
+          "retainedVertices": 22
+        },
+        {
+          "id": "building-245014",
+          "objectId": 245014,
+          "buildingId": 1108244358,
+          "geoRefNo": "3564417260",
+          "originalNameTC": "香港文化中心行政大樓",
+          "originalNameEN": "Hong Kong Cultural Centre Administration Building",
+          "componentType": "Tower",
+          "originalVertices": 9,
+          "retainedVertices": 9
+        },
+        {
+          "id": "building-251461",
+          "objectId": 251461,
+          "buildingId": 1108244351,
+          "geoRefNo": "3575217258",
+          "originalNameTC": "香港太空館",
+          "originalNameEN": "HONG KONG SPACE MUSEUM",
+          "componentType": "Tower",
+          "originalVertices": 675,
+          "retainedVertices": 30
+        },
+        {
+          "id": "building-252254",
+          "objectId": 252254,
+          "buildingId": 1108244354,
+          "geoRefNo": "3572717251",
+          "originalNameTC": "香港太空館",
+          "originalNameEN": "HONG KONG SPACE MUSEUM",
+          "componentType": "Tower",
+          "originalVertices": 352,
+          "retainedVertices": 22
+        },
+        {
+          "id": "building-193159",
+          "objectId": 193159,
+          "buildingId": 1810141373,
+          "geoRefNo": "3576917177",
+          "originalNameTC": null,
+          "originalNameEN": null,
+          "componentType": "Podium",
+          "originalVertices": 27,
+          "retainedVertices": 27,
+          "associationNote": "Unnamed podium associated with Museum of Art through overlap with named component OBJECTID 173584 and the official HKCC site plan; source name remains blank."
+        },
+        {
+          "id": "building-173584",
+          "objectId": 173584,
+          "buildingId": 1108244397,
+          "geoRefNo": "3576317172",
+          "originalNameTC": "香港藝術館",
+          "originalNameEN": "Hong Kong Museum Of Art",
+          "componentType": "Tower",
+          "originalVertices": 34,
+          "retainedVertices": 34
+        }
+      ],
+      "markerDerivation": [
+        {
+          "id": "clocktower",
+          "sourceObjectId": 250731,
+          "method": "Area-weighted centroid of the original source polygon, rounded to 0.1 metres; not an entrance or navigation point."
+        },
+        {
+          "id": "starferry",
+          "sourceObjectId": 209595,
+          "method": "Area-weighted centroid of the original source polygon, rounded to 0.1 metres; not an entrance or navigation point."
+        },
+        {
+          "id": "culturalcentre",
+          "sourceObjectId": 211257,
+          "method": "Area-weighted centroid of the original source polygon, rounded to 0.1 metres; not an entrance or navigation point."
+        },
+        {
+          "id": "spacemuseum",
+          "sourceObjectId": 251461,
+          "method": "Area-weighted centroid of the original source polygon, rounded to 0.1 metres; not an entrance or navigation point."
+        },
+        {
+          "id": "artmuseum",
+          "sourceObjectId": 173584,
+          "method": "Area-weighted centroid of the original source polygon, rounded to 0.1 metres; not an entrance or navigation point."
+        }
+      ]
+    },
+    {
+      "id": "ymt",
+      "bounds": [
+        835270,
+        819115,
+        835765,
+        819430
+      ],
+      "roadQueryUrl": "https://portal.csdi.gov.hk/server/rest/services/common/landsd_rcd_1637310758814_80061/FeatureServer/0/query?f=json&where=1%3D1&outFields=%2A&returnGeometry=true&geometry=834850%2C819000%2C835800%2C819950&geometryType=esriGeometryEnvelope&inSR=2326&outSR=2326&spatialRel=esriSpatialRelIntersects",
+      "buildingQueryUrl": "https://portal.csdi.gov.hk/server/rest/services/common/landsd_rcd_1637211194312_35158/FeatureServer/0/query?f=json&where=1%3D1&outFields=OBJECTID%2CBuildingID%2CGeoRefNo%2CBuildingNameEN%2CBuildingNameTC%2CBaseHeight%2CTopHeight%2CStoreys%2CBuildingBlockType%2CStatus&returnGeometry=true&geometry=834850%2C819000%2C835800%2C819950&geometryType=esriGeometryEnvelope&inSR=2326&outSR=2326&spatialRel=esriSpatialRelIntersects",
+      "roadFeatureIds": {
+        "road-11722": [
+          {
+            "objectId": 643,
+            "streetCentrelineId": 1810267412
+          },
+          {
+            "objectId": 11972,
+            "streetCentrelineId": 1810267374
+          },
+          {
+            "objectId": 11974,
+            "streetCentrelineId": 1810267383
+          },
+          {
+            "objectId": 11976,
+            "streetCentrelineId": 1810267390
+          },
+          {
+            "objectId": 14587,
+            "streetCentrelineId": 1810267362
+          },
+          {
+            "objectId": 14608,
+            "streetCentrelineId": 1810267417
+          },
+          {
+            "objectId": 26480,
+            "streetCentrelineId": 1810267346
+          }
+        ],
+        "road-11810": [
+          {
+            "objectId": 2379,
+            "streetCentrelineId": 1810267588
+          },
+          {
+            "objectId": 3104,
+            "streetCentrelineId": 1810267654
+          },
+          {
+            "objectId": 3164,
+            "streetCentrelineId": 1810267499
+          },
+          {
+            "objectId": 6931,
+            "streetCentrelineId": 1810267792
+          },
+          {
+            "objectId": 7117,
+            "streetCentrelineId": 1810267375
+          },
+          {
+            "objectId": 19416,
+            "streetCentrelineId": 1810267705
+          },
+          {
+            "objectId": 25588,
+            "streetCentrelineId": 1810291448
+          }
+        ],
+        "road-12690": [
+          {
+            "objectId": 4040,
+            "streetCentrelineId": 1810267453
+          },
+          {
+            "objectId": 8070,
+            "streetCentrelineId": 1810267472
+          },
+          {
+            "objectId": 8072,
+            "streetCentrelineId": 1810267491
+          },
+          {
+            "objectId": 8073,
+            "streetCentrelineId": 1810267498
+          },
+          {
+            "objectId": 8074,
+            "streetCentrelineId": 1810267511
+          },
+          {
+            "objectId": 14611,
+            "streetCentrelineId": 1810267444
+          },
+          {
+            "objectId": 14785,
+            "streetCentrelineId": 1810267538
+          }
+        ],
+        "road-11504": [
+          {
+            "objectId": 4041,
+            "streetCentrelineId": 1810267454
+          },
+          {
+            "objectId": 5643,
+            "streetCentrelineId": 1810267615
+          },
+          {
+            "objectId": 26530,
+            "streetCentrelineId": 1810267743
+          }
+        ],
+        "road-10115": [
+          {
+            "objectId": 4426,
+            "streetCentrelineId": 1810267512
+          },
+          {
+            "objectId": 12220,
+            "streetCentrelineId": 1810267384
+          },
+          {
+            "objectId": 22480,
+            "streetCentrelineId": 1810267721
+          }
+        ],
+        "road-11377": [
+          {
+            "objectId": 4594,
+            "streetCentrelineId": 1810267653
+          },
+          {
+            "objectId": 8531,
+            "streetCentrelineId": 1810267623
+          },
+          {
+            "objectId": 8532,
+            "streetCentrelineId": 1810267625
+          },
+          {
+            "objectId": 8599,
+            "streetCentrelineId": 1810267638
+          }
+        ],
+        "road-11777": [
+          {
+            "objectId": 4637,
+            "streetCentrelineId": 1810267473
+          },
+          {
+            "objectId": 8596,
+            "streetCentrelineId": 1810267624
+          },
+          {
+            "objectId": 11495,
+            "streetCentrelineId": 1810267347
+          }
+        ],
+        "road-11984": [
+          {
+            "objectId": 4639,
+            "streetCentrelineId": 1810267492
+          },
+          {
+            "objectId": 8600,
+            "streetCentrelineId": 1810267639
+          },
+          {
+            "objectId": 10724,
+            "streetCentrelineId": 1810267363
+          },
+          {
+            "objectId": 10774,
+            "streetCentrelineId": 1810267776
+          },
+          {
+            "objectId": 11051,
+            "streetCentrelineId": 1810267695
+          }
+        ],
+        "road-12002": [
+          {
+            "objectId": 7200,
+            "streetCentrelineId": 1810267572
+          },
+          {
+            "objectId": 7277,
+            "streetCentrelineId": 1810267587
+          },
+          {
+            "objectId": 8530,
+            "streetCentrelineId": 1810267620
+          }
+        ],
+        "road-10032": [
+          {
+            "objectId": 8092,
+            "streetCentrelineId": 1810267683
+          },
+          {
+            "objectId": 26533,
+            "streetCentrelineId": 1810267758
+          }
+        ]
+      },
+      "sharedRoadNodes": [
+        {
+          "roads": [
+            "SHANGHAI STREET",
+            "WATERLOO ROAD"
+          ],
+          "point": [
+            835501.8,
+            819311.0
+          ],
+          "method": "Shared vertex in both official road centreline geometries; not a pedestrian navigation instruction."
+        },
+        {
+          "roads": [
+            "RECLAMATION STREET",
+            "WATERLOO ROAD"
+          ],
+          "point": [
+            835452.3,
+            819301.8
+          ],
+          "method": "Shared vertex in both official road centreline geometries; not a pedestrian navigation instruction."
+        },
+        {
+          "roads": [
+            "NATHAN ROAD",
+            "WATERLOO ROAD"
+          ],
+          "point": [
+            835627.7,
+            819335.2
+          ],
+          "method": "Shared vertex in both official road centreline geometries; not a pedestrian navigation instruction."
+        }
+      ],
+      "buildingFeatures": [
+        {
+          "id": "building-227544",
+          "objectId": 227544,
+          "buildingId": 1108246787,
+          "geoRefNo": "3554519272",
+          "originalNameTC": null,
+          "originalNameEN": null,
+          "componentType": "Podium",
+          "originalVertices": 123,
+          "retainedVertices": 16
+        },
+        {
+          "id": "building-228950",
+          "objectId": 228950,
+          "buildingId": 1108246741,
+          "geoRefNo": "3537219354",
+          "originalNameTC": "金華大廈",
+          "originalNameEN": "KAM WAH BUILDING",
+          "componentType": "Podium",
+          "originalVertices": 15,
+          "retainedVertices": 15
+        },
+        {
+          "id": "building-71672",
+          "objectId": 71672,
+          "buildingId": 1108238565,
+          "geoRefNo": "3559619384",
+          "originalNameTC": "寶寧大廈",
+          "originalNameEN": "Bell House",
+          "componentType": "Tower",
+          "originalVertices": 35,
+          "retainedVertices": 35
+        },
+        {
+          "id": "building-91065",
+          "objectId": 91065,
+          "buildingId": 1108239698,
+          "geoRefNo": "3534919157",
+          "originalNameTC": "油蔴地天主教小學",
+          "originalNameEN": "YAUMATI CATHOLIC PRIMARY SCHOOL",
+          "componentType": "Tower",
+          "originalVertices": 15,
+          "retainedVertices": 15
+        },
+        {
+          "id": "building-70679",
+          "objectId": 70679,
+          "buildingId": 1108239191,
+          "geoRefNo": "3568919265",
+          "originalNameTC": null,
+          "originalNameEN": null,
+          "componentType": "Tower",
+          "originalVertices": 13,
+          "retainedVertices": 13
+        },
+        {
+          "id": "building-91068",
+          "objectId": 91068,
+          "buildingId": 1108239669,
+          "geoRefNo": "3541219146",
+          "originalNameTC": "東莞同鄉會方樹泉學校",
+          "originalNameEN": "Tung Koon District Society Fong Shu Chuen School",
+          "componentType": "Tower",
+          "originalVertices": 14,
+          "retainedVertices": 14
+        },
+        {
+          "id": "building-252205",
+          "objectId": 252205,
+          "buildingId": 1108239749,
+          "geoRefNo": "3571919135",
+          "originalNameTC": "救世軍總部",
+          "originalNameEN": "The Salvation Army Headquarters",
+          "componentType": "Tower",
+          "originalVertices": 15,
+          "retainedVertices": 15
+        },
+        {
+          "id": "building-89968",
+          "objectId": 89968,
+          "buildingId": 1108239655,
+          "geoRefNo": "3544319149",
+          "originalNameTC": "中華基督教會灣仔堂基道小學",
+          "originalNameEN": "CCC Wanchai Church Kei To Primary School",
+          "componentType": "Tower",
+          "originalVertices": 17,
+          "retainedVertices": 17
+        },
+        {
+          "id": "building-230210",
+          "objectId": 230210,
+          "buildingId": 1108246771,
+          "geoRefNo": "3566419311",
+          "originalNameTC": "寶翠大樓",
+          "originalNameEN": "JADE MANSION",
+          "componentType": "Podium",
+          "originalVertices": 10,
+          "retainedVertices": 9
+        },
+        {
+          "id": "building-70067",
+          "objectId": 70067,
+          "buildingId": 1108239119,
+          "geoRefNo": "3532919299",
+          "originalNameTC": "華德大廈",
+          "originalNameEN": "Wah Tak Building",
+          "componentType": "Tower",
+          "originalVertices": 18,
+          "retainedVertices": 18
+        },
+        {
+          "id": "building-228757",
+          "objectId": 228757,
+          "buildingId": 1108246732,
+          "geoRefNo": "3570819393",
+          "originalNameTC": null,
+          "originalNameEN": null,
+          "componentType": "Podium",
+          "originalVertices": 8,
+          "retainedVertices": 8
+        },
+        {
+          "id": "building-228355",
+          "objectId": 228355,
+          "buildingId": 1108246722,
+          "geoRefNo": "3564319399",
+          "originalNameTC": "現時點",
+          "originalNameEN": "IN'S POINT",
+          "componentType": "Podium",
+          "originalVertices": 13,
+          "retainedVertices": 13
+        },
+        {
+          "id": "building-228352",
+          "objectId": 228352,
+          "buildingId": 1108246736,
+          "geoRefNo": "3564719374",
+          "originalNameTC": "現時點",
+          "originalNameEN": "IN'S POINT",
+          "componentType": "Podium",
+          "originalVertices": 7,
+          "retainedVertices": 7
+        },
+        {
+          "id": "building-224799",
+          "objectId": 224799,
+          "buildingId": 1108246817,
+          "geoRefNo": "3548619214",
+          "originalNameTC": "東寶閣",
+          "originalNameEN": "TUNG PO COURT",
+          "componentType": "Podium",
+          "originalVertices": 19,
+          "retainedVertices": 19
+        },
+        {
+          "id": "building-228759",
+          "objectId": 228759,
+          "buildingId": 1108246746,
+          "geoRefNo": "3531119361",
+          "originalNameTC": "恒裕閣",
+          "originalNameEN": "HANG YUE COURT",
+          "componentType": "Podium",
+          "originalVertices": 15,
+          "retainedVertices": 15
+        },
+        {
+          "id": "building-250234",
+          "objectId": 250234,
+          "buildingId": 1108239402,
+          "geoRefNo": "3567219230",
+          "originalNameTC": "彌敦大廈",
+          "originalNameEN": "Nathan Apartments",
+          "componentType": "Tower",
+          "originalVertices": 8,
+          "retainedVertices": 8
+        },
+        {
+          "id": "building-230409",
+          "objectId": 230409,
+          "buildingId": 1108246843,
+          "geoRefNo": "3561519168",
+          "originalNameTC": "雅寶大廈",
+          "originalNameEN": "ARTS MANSION",
+          "componentType": "Podium",
+          "originalVertices": 12,
+          "retainedVertices": 11
+        },
+        {
+          "id": "building-90517",
+          "objectId": 90517,
+          "buildingId": 1108238722,
+          "geoRefNo": "3540419368",
+          "originalNameTC": "大安樓",
+          "originalNameEN": "Tai On House",
+          "componentType": "Tower",
+          "originalVertices": 17,
+          "retainedVertices": 17
+        },
+        {
+          "id": "building-92351",
+          "objectId": 92351,
+          "buildingId": 1108246725,
+          "geoRefNo": "3529019400",
+          "originalNameTC": null,
+          "originalNameEN": null,
+          "componentType": "Podium",
+          "originalVertices": 11,
+          "retainedVertices": 11
+        },
+        {
+          "id": "building-69420",
+          "objectId": 69420,
+          "buildingId": 1108238979,
+          "geoRefNo": "3571119327",
+          "originalNameTC": "油麻地救護站",
+          "originalNameEN": "Yau Ma Tei Ambulance Depot",
+          "componentType": "Tower",
+          "originalVertices": 12,
+          "retainedVertices": 12
+        },
+        {
+          "id": "building-69421",
+          "objectId": 69421,
+          "buildingId": 1108238999,
+          "geoRefNo": "3569319322",
+          "originalNameTC": "油麻地消防局",
+          "originalNameEN": "Yau Ma Tei Fire Station",
+          "componentType": "Tower",
+          "originalVertices": 12,
+          "retainedVertices": 12
+        },
+        {
+          "id": "building-224804",
+          "objectId": 224804,
+          "buildingId": 1108246783,
+          "geoRefNo": "3555019297",
+          "originalNameTC": "金輝大廈",
+          "originalNameEN": "KAM FAI BUILDING",
+          "componentType": "Podium",
+          "originalVertices": 9,
+          "retainedVertices": 9
+        },
+        {
+          "id": "building-228561",
+          "objectId": 228561,
+          "buildingId": 1108246755,
+          "geoRefNo": "3530819343",
+          "originalNameTC": "德喜大廈",
+          "originalNameEN": "TAK HAY BUILDING",
+          "componentType": "Podium",
+          "originalVertices": 14,
+          "retainedVertices": 14
+        },
+        {
+          "id": "building-242186",
+          "objectId": 242186,
+          "buildingId": 1810135967,
+          "geoRefNo": "3556819385",
+          "originalNameTC": null,
+          "originalNameEN": null,
+          "componentType": "Podium",
+          "originalVertices": 13,
+          "retainedVertices": 13
+        },
+        {
+          "id": "building-250445",
+          "objectId": 250445,
+          "buildingId": 1108239447,
+          "geoRefNo": "3562319226",
+          "originalNameTC": "麗星大廈",
+          "originalNameEN": "Lai Shing Building",
+          "componentType": "Tower",
+          "originalVertices": 8,
+          "retainedVertices": 8
+        },
+        {
+          "id": "building-228758",
+          "objectId": 228758,
+          "buildingId": 1108246728,
+          "geoRefNo": "3550419396",
+          "originalNameTC": "得如樓大廈",
+          "originalNameEN": "TAK YUE MANSION",
+          "componentType": "Podium",
+          "originalVertices": 10,
+          "retainedVertices": 10
+        },
+        {
+          "id": "building-91629",
+          "objectId": 91629,
+          "buildingId": 1108246797,
+          "geoRefNo": "3566619266",
+          "originalNameTC": "彌敦行",
+          "originalNameEN": "NATHAN TOWER",
+          "componentType": "Podium",
+          "originalVertices": 5,
+          "retainedVertices": 5
+        },
+        {
+          "id": "building-90918",
+          "objectId": 90918,
+          "buildingId": 1108238925,
+          "geoRefNo": "3551719333",
+          "originalNameTC": null,
+          "originalNameEN": null,
+          "componentType": "Tower",
+          "originalVertices": 18,
+          "retainedVertices": 18
+        },
+        {
+          "id": "building-228762",
+          "objectId": 228762,
+          "buildingId": 1108246753,
+          "geoRefNo": "3534319349",
+          "originalNameTC": "德昌閣",
+          "originalNameEN": "TAK CHEONG COURT",
+          "componentType": "Podium",
+          "originalVertices": 22,
+          "retainedVertices": 22
+        },
+        {
+          "id": "building-90122",
+          "objectId": 90122,
+          "buildingId": 1108239681,
+          "geoRefNo": "3539019169",
+          "originalNameTC": "東莞同鄉會方樹泉學校",
+          "originalNameEN": "TUNG KOON DISTRICT SOCIETY FONG SHU CHUEN SCHOOL",
+          "componentType": "Tower",
+          "originalVertices": 9,
+          "retainedVertices": 9
+        },
+        {
+          "id": "building-244206",
+          "objectId": 244206,
+          "buildingId": 1108239190,
+          "geoRefNo": "3547119269",
+          "originalNameTC": "油麻地戲院",
+          "originalNameEN": "Yau Ma Tei Theatre",
+          "componentType": "Tower",
+          "originalVertices": 11,
+          "retainedVertices": 11
+        },
+        {
+          "id": "building-70682",
+          "objectId": 70682,
+          "buildingId": 1108239291,
+          "geoRefNo": "3552419258",
+          "originalNameTC": "紅磚屋",
+          "originalNameEN": "Red Brick Building",
+          "componentType": "Tower",
+          "originalVertices": 6,
+          "retainedVertices": 6
+        }
+      ],
+      "markerDerivation": [
+        {
+          "id": "theatre",
+          "sourceObjectId": 244206,
+          "method": "Area-weighted centroid of the original source polygon, rounded to 0.1 metres; not an entrance or navigation point."
+        },
+        {
+          "id": "redbrick",
+          "sourceObjectId": 70682,
+          "method": "Area-weighted centroid of the original source polygon, rounded to 0.1 metres; not an entrance or navigation point."
+        }
+      ]
+    }
+  ]
+}

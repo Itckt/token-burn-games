@@ -124,6 +124,10 @@
     guide(match,actions) {
       const objective = modeDetails[match.mode].guide;
       const rules = element("p", "", "The HKBU crew has three minutes between lectures. " + objective + " " + this.ui["round-brief"].textContent + " wins. At the horn, the higher score wins. A tie is a draw.");
+      const quick = element("section","guide-start");
+      quick.append(element("h3","","先記住：行、瞄、射、避"),
+        element("p","","WASD 移動，滑鼠瞄準，左鍵射擊，Space 衝刺。你係有金圈嘅青綠隊員。準星路線出現金色叉，表示有貨物擋路；先移位再射。"),
+        element("p","","大堂可以揀「新手熱身」，亦可以調校對手。友賽對手轉身同射擊較慢；精英班會更快瞄準同追擊。"));
       const list = element("dl", "guide-list");
       for (const [key, meaning] of [
         ["W A S D","Move relative to the screen."],["Mouse","Aim at a runner or a spot on the deck."],
@@ -147,7 +151,8 @@
       }
       const supplies = element("p","guide-supply","Watch the boxed cross on the radar for crane drops. Collect a crate to repair up to " +
         Supply.RULES.repair + " health and run faster for five seconds. Both crews in the circle contest the crate.");
-      this.modal("Field guide", [rules,list,supplies,cards], actions);
+      const chain = element("p","guide-chain","碼頭連攜：助攻、成功回彈、傳俾隊友並接住核心，各儲一格。三格換一點能量，最多六點；能量已滿會照記錄完成次數，但唔會儲起額外能量。同一次 F 回彈幾發都只計一格。被擊倒保留進度，新一局重設。右鍵叫隊友集火，Q 傳球。" );
+      this.modal("Field guide", [quick,rules,list,supplies,chain,cards], actions);
     }
     crewSheet(match,actions) {
       const summary = element("p","sheet-summary",MODES[match.mode].name + " · " + clockText(match.remaining) +
@@ -164,6 +169,8 @@
       const stats = element("p", "", "Your round · " + p.kills + " KO · " + p.deaths + " down · " + p.damage +
         " damage · " + p.assists + (p.assists===1 ? " assist" : " assists"));
       const nodes = [score,element("p","",cause),stats];
+      if (match.chain.rewards || match.chain.progress) nodes.push(element("p","deadline","碼頭連攜 · 完成 " + match.chain.rewards + " 次 · 餘下 " + match.chain.progress + "/3 格"));
+      if (!p.damage && p.shots) nodes.push(element("p","","開火但未命中？留意射線嘅金色阻擋叉；先移出貨櫃，再對準角色上半身。"));
       if (p.returns) nodes.push(element("p","",p.returns + (p.returns===1 ? " bolt returned" : " bolts returned")));
       if (match.freight) nodes.push(element("p","",p.hauls + (p.hauls===1 ? " haul escorted" : " hauls escorted")));
       if (match.mode==="skirmish" && p.assists>=3) nodes.push(element("p","deadline","Group project · Your name earned its place on the hand-in."));

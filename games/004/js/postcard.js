@@ -20,13 +20,13 @@
       photoWidth, photoHeight, margin, titleSize, smallSize};
   }
 
-  function paint(preview, frame, caption) {
+  function paint(preview, frame, caption, attribution) {
     const {width, height, photoWidth, photoHeight, margin, titleSize, smallSize} = layout(frame.width, frame.height);
     preview.width = width;
-    preview.height = height;
+    preview.height = height + (attribution ? Math.ceil(smallSize * 1.8) : 0);
     const ctx = preview.getContext('2d');
     ctx.fillStyle = '#f2eddf';
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillRect(0, 0, width, preview.height);
     ctx.drawImage(frame, Math.floor((width - photoWidth) / 2), margin, photoWidth, photoHeight);
     const titleY = margin * 2 + photoHeight + titleSize;
     const seal = titleSize * 1.32, sealX = width - margin - seal;
@@ -37,6 +37,10 @@
     ctx.fillStyle = '#4f6260';
     ctx.font = smallSize + 'px Consolas, monospace';
     ctx.fillText(caption, margin + 1, height - margin, textWidth);
+    if (attribution) {
+      ctx.font = Math.max(9,smallSize * .8) + 'px sans-serif';
+      ctx.fillText(attribution, margin + 1, preview.height - margin, width - margin * 2);
+    }
     ctx.fillStyle = '#a44836';
     ctx.fillRect(sealX, height - margin - seal, seal, seal);
     ctx.fillStyle = '#fff6e5';
@@ -76,13 +80,13 @@
       save.hidden = false;
       status.textContent = preview.width + ' × ' + preview.height + ' · PNG';
     }
-    function show(frame, route, clock, seed) {
+    function show(frame, route, clock, seed, detail) {
       release();
       const current = edition;
       status.textContent = 'Preparing PNG…';
       preview.hidden = true;
       try {
-        paint(preview, frame, route + '  /  ' + clock + '  ·  Seed ' + seed);
+        paint(preview, frame, detail?.caption || route + '  /  ' + clock + '  ·  Seed ' + seed,detail?.attribution);
         preview.hidden = false;
       } catch (_) {
         status.textContent = 'The harbour frame could not be copied. Close the postcard and try again.';

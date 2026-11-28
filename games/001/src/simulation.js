@@ -22,12 +22,24 @@
     s.aimPitch=M.clamp(s.aimPitch-dy*sensitivity,-PITCH_LIMIT,PITCH_LIMIT);
   }
   function move(s,dx,dz,world) {
-    if (!Number.isFinite(dx) || !Number.isFinite(dz)) return;
-    const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/(RADIUS*.65)));
-    for(let i=0;i<n;i++) {
-      if(dx && collision.canWalk(s.x,s.z,s.x+dx/n,s.z,world)) s.x+=dx/n;
-      if(dz && collision.canWalk(s.x,s.z,s.x,s.z+dz/n,world)) s.z+=dz/n;
+    const contacts=[];
+    if (!Number.isFinite(Math.hypot(dx,dz)) || !canStand(s.x,s.z,world)) return contacts;
+    // A tiny clearance prevents round-off from lodging the player in a wall.
+    // Resolve a whole diagonal together so corners behave the same in every
+    // direction; successive contacts cover a wall followed by an inside corner.
+    for (let i=0;i<5 && Math.hypot(dx,dz)>1e-9;i++) {
+      const hit=collision.sweep(s.x,s.z,s.x+dx,s.z+dz,world);
+      if (!hit) { s.x+=dx; s.z+=dz; break; }
+      const distance=Math.hypot(dx,dz);
+      const travel=Math.max(0,hit.time-0.00001/distance);
+      s.x+=dx*travel; s.z+=dz*travel;
+      dx*=1-travel; dz*=1-travel;
+      const inward=dx*hit.nx+dz*hit.nz;
+      if (inward>=-1e-12) break;
+      dx-=inward*hit.nx; dz-=inward*hit.nz;
+      contacts.push(hit);
     }
+    return contacts;
   }
   function step(s,keys,dt,world,reducedMotion=false,zoom=1) {
     if (!Number.isFinite(dt) || dt<=0) return false;
@@ -48,18 +60,20 @@
     const dx=vx*dt+(s.vx-vx)*(1-decay)/rate,dz=vz*dt+(s.vz-vz)*(1-decay)/rate;
     s.vx=vx+(s.vx-vx)*decay; s.vz=vz+(s.vz-vz)*decay;
     if(Math.abs(dx)+Math.abs(dz)>.000006) {
-      move(s,dx,dz,world);
-      // A sleeping camera must not retain momentum into a wall. Keep the
-      // tangential velocity so diagonal movement still slides along its face.
-      if (Math.abs(s.x-x0-dx)>1e-8) s.vx=0;
-      if (Math.abs(s.z-z0-dz)>1e-8) s.vz=0;
+      for (const hit of move(s,dx,dz,world)) {
+        // Remove only velocity into the obstacle, preserving a smooth tangent
+        // around round posts as well as along the straight sides of a wall.
+        const inward=s.vx*hit.nx+s.vz*hit.nz;
+        if (inward<0) { s.vx-=inward*hit.nx; s.vz-=inward*hit.nz; }
+      }
     }
     const distance=Math.hypot(s.x-x0,s.z-z0);
     s.phase=(s.phase+distance*2.83)%M.TAU;
     const targetBob=Math.sin(s.phase)*.024*Math.min(1,distance/(WALK*dt));
     s.bob=reducedMotion ? 0 : M.mix(s.bob,targetBob,1-Math.exp(-12*dt));
-    s.light=M.mix(s.light,Number(s.night),reducedMotion?1:1-Math.exp(-4.8*dt));
-    if(Math.abs(s.light-Number(s.night))<.001) s.light=Number(s.night);
+    const targetLight=Number.isFinite(s.solar?.nightMix)?M.clamp(s.solar.nightMix,0,1):Number(s.night);
+    s.light=M.mix(s.light,targetLight,reducedMotion?1:1-Math.exp(-4.8*dt));
+    if(Math.abs(s.light-targetLight)<.001) s.light=targetLight;
     return distance>0 || Math.abs(M.wrapAngle(s.yaw-yaw0))+Math.abs(s.pitch-pitch0)+Math.abs(s.bob-oldBob)+Math.abs(s.light-oldLight)>.000002;
   }
   function nearest(s,places,currentId,surfaces) {

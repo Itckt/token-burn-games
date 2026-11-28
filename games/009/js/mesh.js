@@ -19,6 +19,8 @@
     jump: pigment("567c99", "a6cedb", "456780", "375366")};
   const metal = color("436659"), dark = color("2c4840"), foot = color("567568");
   const zinc = color("c7c9ac"), ivory = color("f5ebca"), rubber = color("313f36");
+  const bamboo = color("bda36b"), binding = color("67735b");
+  const vermilion = color("c84d36"), lanternShade = color("e36e43"), brass = color("e3b85c");
   const p = T.point;
 
   class Builder {
@@ -27,10 +29,10 @@
       this.vertices.push(...pos, ...normal, ...rgb);
       return this.vertices.length / 9 - 1;
     }
-    quad(a, b, c, d, rgb, normal) {
+    quad(a, b, c, d, rgb, normal, farColor = rgb) {
       const n = normal || unit(cross(sub(b, a), sub(d, a)));
       const i = this.vertex(a, n, rgb);
-      this.vertex(b, n, rgb); this.vertex(c, n, rgb); this.vertex(d, n, rgb);
+      this.vertex(b, n, rgb); this.vertex(c, n, farColor); this.vertex(d, n, farColor);
       this.indices.push(i, i+1, i+2, i, i+2, i+3);
     }
     finish() {
@@ -96,10 +98,10 @@
     }
     return g.finish();
   }
-  function channel(g, type, samples) {
+  function channel(g, type, samples, collection) {
     const profile = [...T.PROFILE, [1.005,0.56], [1.045,0.50], [0.99,-0.12], [0.79,-0.22],
       [-0.79,-0.22], [-0.99,-0.12], [-1.045,0.50], [-1.005,0.56]];
-    const [floor,rim,side,base] = paints[type];
+    const [floor,rim,side,base] = collection ? nightRail : paints[type];
     for (let j=0; j<profile.length; j++) {
       const [a,h] = profile[j], [b,k] = profile[(j+1)%profile.length];
       const rgb = j<9 ? floor : [rim,rim,side,base,base,base,side,rim,rim][j-9];
@@ -136,6 +138,13 @@
     for (const s of [-1,1]) {
       const bottom = at(0,0.15,s*0.68), cap = at(0,top,s*0.59);
       bar(g,bottom,cap,0.23,0.19,metal,b);
+      // Bamboo-coloured lashings echo Hong Kong's workshop scaffolds. They
+      // sit on the existing stand mesh, outside the running channel.
+      const joints = Math.min(8, Math.max(1, Math.floor(top/1.1)));
+      for (let i=1; i<=joints; i++) {
+        const u=i/(joints+1), joint=M.lerp(bottom,cap,u);
+        box(g,joint,axes,[0.255,0.075,0.215],i%2 ? bamboo : binding);
+      }
       cylinder(g,at(0,0.17,s*0.91),at(0,0.205,s*0.91),0.073,zinc,8);
     }
     if (top > 1.65) {
@@ -209,9 +218,81 @@
         flagPoint(x,y+0.222),(i+j)%2 ? ivory : dark,f.b);
     }
   }
+  function lantern(g, f, side) {
+    // A small ribbed paper lantern, built entirely from vertices. The lowest
+    // tassel stays above the marble envelope and the top stays within the
+    // launch gate's existing framing landmark.
+    const x=1.63, y=1.25, z=side*0.72;
+    const profile=[[-0.16,0.065],[-0.12,0.126],[0,0.155],[0.12,0.126],[0.16,0.065]];
+    const sides=12;
+    for (let j=0; j<profile.length-1; j++) {
+      const [h0,r0]=profile[j], [h1,r1]=profile[j+1];
+      for (let i=0; i<sides; i++) {
+        const a=i*M.TAU/sides, b=(i+1)*M.TAU/sides;
+        const at=(angle,h,r)=>p(f,x+r*Math.cos(angle),y+h,z+r*Math.sin(angle));
+        const normal=unit(add(add(mul(f.t,Math.cos((a+b)/2)),mul(f.b,Math.sin((a+b)/2))),mul(f.n,(r0-r1)/(h1-h0))));
+        g.quad(at(a,h0,r0),at(a,h1,r1),at(b,h1,r1),at(b,h0,r0),i%2 ? vermilion : lanternShade,normal);
+      }
+    }
+    for (const height of [-0.165,0.165]) {
+      cylinder(g,p(f,x,y+height-0.018,z),p(f,x,y+height+0.018,z),0.073,brass,12);
+    }
+    cylinder(g,p(f,x,y+0.18,z),p(f,x,1.51,z),0.012,dark,6);
+    cylinder(g,p(f,x,y-0.18,z),p(f,x,y-0.28,z),0.014,brass,6);
+    cylinder(g,p(f,x,y-0.25,z),p(f,x,y-0.32,z),0.027,vermilion,6);
+  }
+  function postGate(g, gate) {
+    const f = gate.frame, axes = [f.t,f.n,f.b];
+    const mint = color("65ffcd"), enamel = color("234f51"), copper = color("d48749");
+    // Octagonal enamel hoop, inset luminous tube and a punched stop number.
+    const hoop = [[-0.99,0.50],[-0.99,1.62],[-0.58,2.13],[0.58,2.13],[0.99,1.62],[0.99,0.50]];
+    for (let j=1; j<hoop.length; j++) {
+      const [az,ay]=hoop[j-1], [bz,by]=hoop[j];
+      bar(g,p(f,0,ay,az),p(f,0,by,bz),0.17,0.19,enamel,f.t);
+      bar(g,p(f,-0.102,ay,az),p(f,-0.102,by,bz),0.065,0.034,mint,f.t);
+      bar(g,p(f,0.102,ay,az),p(f,0.102,by,bz),0.065,0.034,mint,f.t);
+    }
+    for (const side of [-1,1]) box(g,p(f,0,0.60,side*0.99),axes,[0.38,0.28,0.24],copper);
+    box(g,p(f,0,2.31),axes,[0.21,0.30,1.04],enamel);
+    for (let j=0; j<=gate.index; j++) {
+      const z=(j-gate.index/2)*0.21;
+      box(g,p(f,0,2.31,z),axes,[0.24,0.13,0.10],mint);
+    }
+    for (const x of [-0.23,0,0.23]) {
+      const half=x===0 ? 0.62 : 0.43;
+      g.quad(p(f,x-0.045,0.036,-half),p(f,x-0.045,0.036,half),p(f,x+0.045,0.036,half),p(f,x+0.045,0.036,-half),mint,f.n);
+    }
+  }
+  const nightRail = pigment("376b72","56ffd0","35626b","243d47");
+  const signalGold = color("ffba43"), signalJade = nightRail[1], caseBlue = color("263f4b");
+  function collectionBay(g, gate) {
+    const f = gate.frame, side = gate.side, axes = [f.t,f.n,f.b];
+    // The two loading lengths follow the rounded track through the junction.
+    for (let i=1; i<gate.platform.length; i++) {
+      const a=gate.platform[i-1], b=gate.platform[i];
+      const strip=a.offset>=-4 && b.offset<=4 ? signalGold : signalJade;
+      for (const edge of [-1,1]) {
+        g.quad(p(a.frame,0,0.033,edge*0.27),p(a.frame,0,0.033,edge*0.40),
+          p(b.frame,0,0.033,edge*0.40),p(b.frame,0,0.033,edge*0.27),strip,f.n);
+      }
+      if (i%2===0) g.quad(p(b.frame,-0.035,0.034,-0.25),p(b.frame,-0.035,0.034,0.25),
+        p(b.frame,0.035,0.034,0.25),p(b.frame,0.035,0.034,-0.25),strip,b.frame.n);
+    }
+    // A cantilevered parcel locker sits on the side facing the source point.
+    box(g,p(f,0,0.64,side*1.15),axes,[1.25,0.95,0.38],caseBlue);
+    box(g,p(f,0,1.15,side*1.14),axes,[1.41,0.09,0.54],signalJade);
+    for (const x of [-0.36,0,0.36]) {
+      box(g,p(f,x,0.76,side*0.945),axes,[0.29,0.47,0.045],brass);
+      box(g,p(f,x,0.87,side*0.916),axes,[0.13,0.035,0.018],caseBlue);
+    }
+    bar(g,p(f,0,1.17,side*1.18),p(f,0,2.15,side*1.18),0.10,0.10,metal,f.b);
+    box(g,p(f,0,2.03,side*0.67),axes,[0.19,0.10,1.1],caseBlue);
+    box(g,p(f,0,2.07,side*0.17),axes,[0.47,0.46,0.49],signalGold);
+    box(g,p(f,0,2.09,side*0.17),axes,[0.14,0.48,0.50],caseBlue);
+  }
   function sectionMesh(section, miniature = false) {
     const g = new Builder(), f0 = section.samples[0], last = section.samples.at(-1);
-    for (const deck of section.decks) channel(g,section.type,deck);
+    for (const deck of section.renderDecks || section.decks) channel(g,section.type,deck,section.collection);
     collar(g, T.atDistance(section,0.16));
     if (section.type === "jump") jumpHardware(g,section,miniature);
     const powered = Object.hasOwn(T.STRIPS, section.type);
@@ -257,19 +338,31 @@
         bar(g,p(f0,1.63,0.48,0.95*s),p(f0,1.63,1.52,0.88*s),0.15,0.14,metal,f0.b);
       }
       box(g,p(f0,1.63,1.54,0),[f0.t,f0.n,f0.b],[0.24,0.14,1.90],ivory);
+      // Ferry-green enamel fascia with a cream border and two hanging lamps.
+      // Its colours and the chevrons make the release bay easy to find again.
+      box(g,p(f0,1.765,1.54,0),[f0.t,f0.n,f0.b],[0.025,0.085,1.30],teal[3]);
+      for (const s of [-1,1]) lantern(g,f0,s);
+      arrow(g,T.atDistance(section,0.70));
+      arrow(g,T.atDistance(section,1.17));
     }
     if (section.type === "finish") {
       flag(g,T.atDistance(section,0.93));
       const f = T.atDistance(section,1.22);
-      for (let i=0; i<6; i++) for (let j=0; j<2; j++) {
+      for (let i=0; i<6; i++) for (let j=0; j<3; j++) {
         const z = (i-3)*0.19, x=j*0.19;
         g.quad(p(f,x,0.029,z),p(f,x,0.029,z+0.19),p(f,x+0.19,0.029,z+0.19),
           p(f,x+0.19,0.029,z),(i+j)%2 ? ivory : dark,f.n);
       }
       box(g,p(last,-0.07,0.22,0),[last.t,last.n,last.b],[0.20,0.85,2.05],paints.finish[2]);
       box(g,p(last,-0.20,0.30,0),[last.t,last.n,last.b],[0.14,0.34,1.72],rubber);
+      // Reflective corner pads keep the catch bay legible when zoomed out.
+      for (const s of [-1,1]) {
+        box(g,p(last,-0.181,0.50,s*0.86),[last.t,last.n,last.b],[0.025,0.21,0.13],honey[1]);
+      }
     }
     if (section.split) timingGate(g,section.split);
+    for (const gate of section.postGates || []) postGate(g,gate);
+    for (const gate of section.collectionBays || []) collectionBay(g,gate);
     return g.finish();
   }
   function ground() {

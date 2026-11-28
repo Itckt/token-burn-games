@@ -13,7 +13,7 @@
       clockLabel(booked + LATE_MARGIN) + ' elapsed.';
     if (card === 'smooth') return 'Keep peak braking at or below ' + BRAKE_LIMIT.toFixed(2) +
       ' m/s² and sideways acceleration at or below ' + SIDE_LIMIT + ' m/s².';
-    if (card === 'mark') return 'Use M for manual stops. Bring the train to rest within ' +
+    if (card === 'mark') return 'Manual stops enabled. Brake with Space and stop within ' +
       MARK_TOLERANCE + ' m of the S board.';
     return 'Choose a duty at a station to score the next leg.';
   }

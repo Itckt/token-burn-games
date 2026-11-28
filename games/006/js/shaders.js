@@ -101,6 +101,16 @@
       vec3 peach = mix(vec3(0.86,0.54,0.37),vec3(0.94,0.72,0.59),0.5+0.5*uSun.z);
       return mix(blue,peach,0.84*uSun.y);
     }
+    float lionRidge(float bearing) {
+      // An original Kowloon-inspired profile: the long shoulder leads up to
+      // a head and short nose, then drops steeply into the foothills.
+      return 0.025 + 0.045*smoothstep(-0.70,-0.30,bearing)
+        + 0.050*smoothstep(-0.30,0.12,bearing) - 0.010*smoothstep(0.12,0.24,bearing)
+        + 0.045*smoothstep(0.24,0.33,bearing) - 0.004*smoothstep(0.36,0.40,bearing)
+        - 0.020*smoothstep(0.40,0.43,bearing) + 0.004*smoothstep(0.43,0.45,bearing)
+        - 0.035*smoothstep(0.46,0.49,bearing) - 0.065*smoothstep(0.50,0.90,bearing)
+        - 0.010*smoothstep(0.90,1.10,bearing);
+    }
     vec3 skyColor(vec3 ray) {
       float y = ray.y;
       vec3 zenith = mix(vec3(0.025,0.043,0.096),vec3(0.25,0.49,0.72),uSun.x);
@@ -119,6 +129,7 @@
       vec3 cloud = mix(vec3(0.40,0.45,0.49),vec3(0.13,0.20,0.27),smoothstep(0.01,0.55,y));
       sky = mix(sky,(cloud+0.035*bank)*(0.35+0.65*max(uSun.x,uSun.y)),uWeather.x);
       float farRidge = 0.042+0.042*sin(6.0*ray.x+4.0*ray.z)+0.017*sin(17.0*ray.x-7.0*ray.z);
+      farRidge = max(farRidge,lionRidge(atan(ray.x,-ray.z)));
       float nearRidge = 0.014+0.030*sin(10.0*ray.x-3.0*ray.z)+0.008*sin(27.0*ray.z+ray.x);
       float ridgeLight = 0.30+0.70*max(uSun.x,0.72*uSun.y);
       sky = mix(ridgeLight*vec3(0.32,0.37,0.46),sky,smoothstep(farRidge-0.002,farRidge,y));

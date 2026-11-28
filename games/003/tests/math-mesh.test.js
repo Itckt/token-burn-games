@@ -228,3 +228,33 @@ test('projecting each of the six coil sockets back to the board works for both c
   for (const x of [-1.8,0,1.8]) assert.equal(C.nearestSocket(x),1);
   for (const x of [NaN,Infinity,null,'0']) assert.equal(C.nearestSocket(x),null);
 });
+
+test('traffic equipment and route arrows have compact outward geometry visible inside both camera frames', () => {
+  for (const data of [models.trafficSignal(),models.trafficLamp(),models.routeArrow()]) {
+    assert.ok(inspectMesh(data)>0);
+    assert.ok(data.length/(STRIDE*3)<700);
+  }
+  const data=models.trafficSignal();
+  for (const [w,h] of [[320,215],[1200,480]]) for(const view of [0,1]) {
+    const {vp}=arena.camera(w,h,view);
+    for (const z of LANES) for (let i=0;i<data.length;i+=STRIDE) {
+      const clip=M.transformPoint(vp,[data[i]-1.7,data[i+1]+.2,data[i+2]+z+Math.sign(z)*1.38]);
+      assert.ok(clip.every(v=>Math.abs(v)<1),'traffic equipment was clipped');
+    }
+  }
+});
+
+test('role beacons preserve the orange ram and purple wasp identity under either faction paint', () => {
+  function containsGlow(data,color) {
+    const target=rgb(color);
+    for(let i=0;i<data.length;i+=STRIDE) {
+      if(data[i+9]>.7 && target.every((v,k)=>Math.abs(data[i+6+k]-v)<1e-6))return true;
+    }
+    return false;
+  }
+  for(const [id,color] of [['ram','#e98b55'],['wasp','#b48be6']]) for(const team of [0,1]) {
+    const data=models.unit(id,team);
+    assert.ok(containsGlow(data,color),id+' lost its class-colour marker');
+    assert.ok(containsGlow(data,models.TEAM[team]),id+' lost its faction lights');
+  }
+});

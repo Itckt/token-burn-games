@@ -13,22 +13,44 @@
     }
     return total;
   }
+  function nextTurn(from, points) {
+    let metres=0, incoming=null;
+    for (const point of points) {
+      const dx=point[0]-from[0], dz=point[1]-from[1], length=Math.hypot(dx,dz);
+      if (length<.05) continue;
+      if (incoming) {
+        // East is +X and south is +Z. From due north an eastward turn is right.
+        const [x,z]=incoming, angle=Math.atan2(x*dz-z*dx,x*dx+z*dz);
+        if (Math.abs(angle)>=Math.PI/6) {
+          const direction=Math.abs(angle)>Math.PI*.84?'back':angle>0?'right':'left';
+          return {metres:Math.round(metres), direction};
+        }
+      }
+      incoming=[dx,dz]; metres+=length; from=point;
+    }
+    return null;
+  }
   function distanceToLeg(point, a, b) {
     const dx = b[0] - a[0], dz = b[1] - a[1], lengthSq = dx * dx + dz * dz;
     const t = lengthSq ? Math.max(0, Math.min(1, ((point[0]-a[0])*dx + (point[1]-a[1])*dz) / lengthSq)) : 0;
     return Math.hypot(point[0] - a[0] - t*dx, point[1] - a[1] - t*dz);
   }
 
-  // A metre lattice is built only when the first obstructed route is requested.
+  // Build a lattice only when the first obstructed route is requested. The
+  // original campus keeps its one-metre spacing; larger worlds can choose a
+  // coarser lattice without changing collision clearance or distance units.
   // Store clear edges as well as clear cells: a thin railing can fit between two cells.
   class WalkingGrid {
     constructor(world) {
       this.world = world;
       const {west, east, north, south} = world.bounds;
-      this.width = Math.ceil(east - west);
-      this.height = Math.ceil(south - north);
-      this.x0 = west + .5;
-      this.z0 = north + .5;
+      const spacing=world.navSpacing ?? 1;
+      if (!Number.isFinite(spacing) || spacing<=0) throw new RangeError('Navigation spacing must be a positive distance in metres');
+      this.spacing=spacing;
+      this.width = Math.ceil((east - west)/spacing);
+      this.height = Math.ceil((south - north)/spacing);
+      this.x0 = west + spacing/2;
+      this.z0 = north + spacing/2;
       this.free = new Uint8Array(this.width * this.height);
       this.edges = new Uint8Array(this.free.length);
       this.steps = [-1, 1, -this.width, this.width];
@@ -36,22 +58,22 @@
         const [x, z] = this.point(id);
         if (!canStand(x, z, world)) continue;
         this.free[id] = 1;
-        if (id % this.width && this.free[id-1] && canWalk(x, z, x-1, z, world)) {
+        if (id % this.width && this.free[id-1] && canWalk(x, z, x-spacing, z, world)) {
           this.edges[id] |= 1;
           this.edges[id-1] |= 2;
         }
         const above = id - this.width;
-        if (above >= 0 && this.free[above] && canWalk(x, z, x, z-1, world)) {
+        if (above >= 0 && this.free[above] && canWalk(x, z, x, z-spacing, world)) {
           this.edges[id] |= 4;
           this.edges[above] |= 8;
         }
       }
     }
     point(id) {
-      return [this.x0 + id % this.width, this.z0 + Math.floor(id / this.width)];
+      return [this.x0 + (id % this.width)*this.spacing, this.z0 + Math.floor(id / this.width)*this.spacing];
     }
     connectors([x, z]) {
-      const col = Math.round(x - this.x0), row = Math.round(z - this.z0);
+      const col = Math.round((x - this.x0)/this.spacing), row = Math.round((z - this.z0)/this.spacing);
       const hits = [], limit = Math.max(this.width, this.height);
       // An off-grid start can be tucked between a post and a wall. Search farther
       // if its immediate neighbours are all on the other side of the obstruction.
@@ -60,7 +82,7 @@
           for (let i = Math.max(0, col-ring); i <= Math.min(this.width-1, col+ring); i++) {
             if (Math.max(Math.abs(i-col), Math.abs(j-row)) !== ring) continue;
             const id = j*this.width + i;
-            if (this.free[id] && canWalk(x, z, this.x0+i, this.z0+j, this.world)) hits.push(id);
+            if (this.free[id] && canWalk(x, z, this.x0+i*this.spacing, this.z0+j*this.spacing, this.world)) hits.push(id);
           }
         }
       }
@@ -140,5 +162,5 @@
       return this.points;
     }
   }
-  return {Planner, WalkingRoute, lengthFrom};
+  return {Planner, WalkingRoute, lengthFrom, nextTurn};
 });

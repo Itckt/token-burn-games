@@ -84,6 +84,10 @@ test('close-up buttons, selection, keyboard and resize use the same camera and r
   p.$('lens-next').click();
   assert.equal(p.$('note-title').textContent,'Booth radio');
   p.$('lens-next').click();
+  assert.equal(p.$('note-title').textContent,'French toast');
+  p.$('lens-next').click();
+  assert.equal(p.$('note-title').textContent,'Counter till');
+  p.$('lens-next').click();
   assert.equal(p.$('note-title').textContent,'House milk tea');
   p.$('lens-prev').click(); p.$('object-list').children[3].click();
   p.doc.rect.width=320; p.doc.rect.height=470; p.$('stage').resize(); p.win.tick();

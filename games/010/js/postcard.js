@@ -7,6 +7,17 @@
     shower:['#e0e4d6','#99b4b5'],
     evening:['#747178','#384554']
   };
+  function colorsFor(shot) {
+    if (shot.illustrated) return ['#fcf3d9','#e6d8b5'];
+    const channel=(value,fallback)=>Number.isFinite(value) ? Math.max(0,Math.min(1,value)) : fallback;
+    const rain=channel(shot.rain,shot.mode==='shower' ? 1 : 0), night=channel(shot.night,shot.mode==='evening' ? 1 : 0);
+    function mix(a,b,t) {
+      const rgb=hex=>[1,3,5].map(offset=>parseInt(hex.slice(offset,offset+2),16));
+      const first=rgb(a),second=rgb(b);
+      return '#'+first.map((v,i)=>Math.round(v+(second[i]-v)*t).toString(16).padStart(2,'0')).join('');
+    }
+    return skies.afternoon.map((color,i)=>mix(mix(color,skies.shower[i],rain),skies.evening[i],night));
+  }
   function layout(w,h) {
     if (![w,h].every(n=>Number.isFinite(n) && n>0)) throw new RangeError('Empty postcard source');
     const portrait=h>w, width=portrait ? 860 : 1200, height=portrait ? 1120 : 840;
@@ -29,9 +40,10 @@
     lettering('Half Past Tea',mat.x,53,'bold 37px Georgia, serif');
     lettering('半 刻 茶 餐 廳',262,50,'bold 19px "Microsoft JhengHei", serif',vermilion);
     c.textAlign='right';
-    lettering('九 龍 塘   /   KOWLOON TONG',width-32,49,'bold 19px "Microsoft JhengHei", monospace');
+    lettering('油 麻 地   /   YAU MA TEI',width-32,49,'bold 19px "Microsoft JhengHei", monospace');
+    if (shot.date && shot.time) lettering(shot.date+'  '+shot.time+' HKT  ·  原創街景',width-32,68,'13px "Microsoft JhengHei", sans-serif');
     c.textAlign='left';
-    const colors=illustrated ? ['#fcf3d9','#e6d8b5'] : skies[mode];
+    const colors=colorsFor(shot);
     const sky=c.createLinearGradient(0,mat.y,width,mat.y+mat.h);
     sky.addColorStop(0,colors[0]); sky.addColorStop(1,colors[1]);
     c.fillStyle=sky; c.fillRect(mat.x,mat.y,mat.w,mat.h);
@@ -39,7 +51,8 @@
     c.strokeStyle='#a79d80'; c.strokeRect(mat.x+.5,mat.y+.5,mat.w-1,mat.h-1);
 
     const view=shot.seat ? shot.seat.toUpperCase() : closeup ? 'CLOSE-UP' : 'WIDE VIEW';
-    const foot=mat.y+mat.h, kind=illustrated ? 'ILLUSTRATED SLIP' : view+'  /  '+mode.toUpperCase();
+    const foot=mat.y+mat.h, nightRain=shot.night>=.5 && shot.rain>=.5;
+    const kind=illustrated ? 'ILLUSTRATED SLIP' : view+'  /  '+mode.toUpperCase()+(nightRain ? ' · NIGHT RAIN' : '');
     lettering(kind,36,foot+36,'bold 17px monospace',vermilion);
     lettering(note.title,34,foot+81,'bold 38px Georgia, serif');
     c.font='italic 24px Georgia, serif'; c.fillStyle='#47594c';
@@ -59,7 +72,7 @@
     lettering('茶',0,1,'bold 32px "Microsoft JhengHei", serif',vermilion);
     lettering('SLIP '+String(note.id).padStart(2,'0'),0,23,'bold 12px monospace',vermilion);
     c.restore();
-    canvas.setAttribute('aria-label',(illustrated ? 'Illustration' : mode+' café view')+' on a Kowloon Tong postcard. '+note.title+'. '+note.caption);
+    canvas.setAttribute('aria-label',(illustrated ? 'Illustration' : mode+' café view')+' on a Yau Ma Tei postcard. '+(shot.date ? shot.date+' '+shot.time+' HKT. ' : '')+note.title+'. '+note.caption);
   }
 
   function mount(capture,onOpen,onClose) {
@@ -107,7 +120,7 @@
     });
     return {open,isOpen:()=>dialog.open};
   }
-  const api={layout,paint,mount};
+  const api={layout,colorsFor,paint,mount};
   if (typeof module==='object' && module.exports) module.exports=api;
   else PocketPlaces.postcard=api;
 })();

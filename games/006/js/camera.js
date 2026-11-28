@@ -18,6 +18,13 @@
 
   function pan(c, yaw, pitch) {
     if (!yaw && !pitch) return;
+    // A drag takes over the view that is actually on screen. In particular,
+    // a preset can be easing across ±PI while its destination is on the
+    // opposite side: inheriting that destination used to spin the long way.
+    if (c.preset !== 'free') {
+      c.goalYaw = c.yaw;
+      c.goalPitch = c.pitch;
+    }
     c.goalYaw = clamp(c.goalYaw + yaw, -Math.PI, Math.PI);
     c.goalPitch = clamp(c.goalPitch + pitch, -0.91, 0.76);
     c.preset = 'free';

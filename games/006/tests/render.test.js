@@ -254,6 +254,20 @@ test('streaming reuses resident meshes, frees old buffers and stays local on dis
     assert.ok(gl.draws[0].state.uViewProjection.every(Number.isFinite));
   }
 });
+test('looking back through the platform window extends the scenery behind without growing the chunk budget', () => {
+  const {gl,renderer,s,c}=rendererFixture();
+  s.position=500; renderer.render(s,c);
+  const sections=()=>gl.draws.filter(d=>!d.glass && !d.state.uCab && !d.state.uSky && d.verts[16]===0);
+  const front=sections().map(d=>d.state.uOrigin[2]);
+  assert.equal(front.length,14); assert.ok(Math.max(...front)<64);
+  C.setView(c,'platform'); C.advance(c,5); renderer.render(s,c);
+  const back=sections().map(d=>d.state.uOrigin[2]);
+  assert.equal(back.length,14);
+  assert.ok(Math.max(...back)>=128,'the farther rear landscape is present while looking back');
+  assert.ok(Math.min(...back)<=-48,'nearby forward scenery stays loaded');
+  assert.ok(gl.buffers.size<=60);
+  const uploads=gl.uploads; renderer.render(s,c); assert.equal(gl.uploads,uploads);
+});
 test('only the berthed platform and carriage receive the eased door displacement', () => {
   const {gl,renderer,s,c}=rendererFixture();
   s.door=0.25; renderer.render(s,c);
@@ -377,6 +391,16 @@ test('the driver can sight the S board at all five berths and see the rooftop ha
   const court = rayHit(gl.draws, point);
   assert.deepEqual(court.color, [70,145,134]);
   assert.ok(Math.abs(court.distance - Math.hypot(...M.subtract(point, gl.draws[0].state.uEye))) < 0.1);
+});
+
+test('the new street-corner tea stall sign is actually visible through the front windscreen', () => {
+  const {gl,renderer,s,c}=rendererFixture();
+  s.position=225; renderer.render(s,c);
+  const point=[R.trackOffset(248)+14.815,4.12,s.position-248];
+  assert.ok(screenPoint(gl.draws,point).every(n=>Math.abs(n)<1));
+  const sign=rayHit(gl.draws,point);
+  assert.equal(sign.tile,21); assert.equal(sign.cab,false);
+  assert.ok(Math.abs(sign.distance-Math.hypot(...M.subtract(point,gl.draws[0].state.uEye)))<0.1);
 });
 
 test('the complete loop stays inside the WebGL draw and residency budgets at every streaming boundary', t => {

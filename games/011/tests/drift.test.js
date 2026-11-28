@@ -84,7 +84,7 @@ test("a release opens the wind map, keeps its origin through signal and horizon 
   p.get("drift-release").click(); p.step();
   assert.equal(p.last().imagery, "wind");
   assert.equal(p.get("drift-result").hidden, false);
-  assert.match(p.get("drift-summary").textContent, /Signal 5 at release/);
+  assert.match(p.get("drift-summary").textContent, /釋放時模擬強度 5/);
   const checkRoute = (minutes, surface) => {
     const expected = drift.trace(launch, minutes), uniforms = p.gl.draws.filter(d => d.name === surface).at(-1).uniforms;
     close(uniforms.uRelease[0], source.x); close(uniforms.uRelease[1], source.z);
@@ -97,7 +97,7 @@ test("a release opens the wind map, keeps its origin through signal and horizon 
   p.data("horizon", "60").click(); p.step(); const expected = checkRoute(60, "wind");
   assert.equal(p.data("horizon", "60").getAttribute("aria-pressed"), "true");
   assert.equal(p.data("horizon", "30").getAttribute("aria-pressed"), "false");
-  assert.match(p.get("drift-summary").textContent, /Signal 5 at release/);
+  assert.match(p.get("drift-summary").textContent, /釋放時模擬強度 5/);
   p.get("drift-inspect").click(); p.step();
   const local = field.sample(p.last(), expected.end);
   assert.equal(p.get("probe-wind").textContent, local.wind.toFixed(0));
@@ -120,7 +120,7 @@ test("closing the probe clears its trail and recovers keyboard focus, including 
   const p = createPage({ noWebGL: true });
   assert.equal(p.data("imagery", "pressure").disabled, true);
   p.key("p"); p.data("probe", "eye").click(); p.get("drift-release").click();
-  assert.match(p.get("drift-summary").textContent, /0\.0 km travelled.*Within 1 km/);
+  assert.match(p.get("drift-summary").textContent, /移動咗 0\.0 km.*風眼周圍 1 km/);
   p.get("drift-inspect").click(); p.key("p", { target: p.doc.activeElement });
   assert.equal(p.get("drift-result").hidden, true);
   assert.equal(p.doc.activeElement, p.get("probe-toggle"));

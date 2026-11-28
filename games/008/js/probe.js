@@ -17,19 +17,24 @@
     const near = span[0];
     let far = span[1];
     const horizontal = (axis, t) => M.clamp(eye[axis] + t * ray[axis], -T.HALF, T.HALF);
-    function reading(t, kind) {
+    function reading(t, kind, localLevel = waterLevel) {
       const x = horizontal(0, t), z = horizontal(2, t);
       const { height, dx, dz } = grid.facetAt(x, z);
       const gradient = Math.hypot(dx, dz);
-      return { kind, x, z, distance: t, bed: height, depth: kind === "water" ? waterLevel - height : 0,
+      return { kind, x, z, distance: t, bed: height, depth: kind === "water" ? localLevel - height : 0,
         slope: Math.atan(gradient) * 180 / Math.PI, aspect: gradient ? S.heading(Math.atan2(-dx, dz)).cardinal : null };
     }
     let lake = null;
     if (Number.isFinite(waterLevel) && ray[1] !== 0) {
-      const t = (waterLevel - eye[1]) / ray[1];
-      if (t >= near && t <= far && grid.surfaceAt(horizontal(0, t), horizontal(2, t)) < waterLevel) {
-        lake = reading(t, "water");
-        far = t;
+      const levels = grid.waterRegions ? [...new Set(grid.waterRegions.map(region => region.level))] : [waterLevel];
+      for (const level of levels) {
+        const t = (level - eye[1]) / ray[1];
+        if (t < near || t > far) continue;
+        const x = horizontal(0, t), z = horizontal(2, t);
+        if ((!grid.waterAt || Math.abs(grid.waterAt(x, z) - level) < 1e-7) && grid.surfaceAt(x, z) < level) {
+          lake = reading(t, "water", level);
+          far = t;
+        }
       }
     }
     // Between two mesh cuts the ray and the bed are both linear. A narrow

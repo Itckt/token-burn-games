@@ -118,6 +118,7 @@ class RecordingGL {
     const draw = { mode, first, count, model: this.program.uniforms.uModel, writeDepth: this.writeDepth,
       cull: this.enabled.has(this.CULL_FACE), blend: this.enabled.has(this.BLEND) };
     if ("uFocus" in this.program.uniforms) draw.focus = this.program.uniforms.uFocus;
+    if ("uCue" in this.program.uniforms) draw.cue = this.program.uniforms.uCue;
     this.draws.push(draw);
   }
   drawArrays(mode, first, count) { this.record(mode, first, count); }

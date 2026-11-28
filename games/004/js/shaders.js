@@ -9,10 +9,23 @@
     }`;
   const mirrorPlane = `
     uniform float uTide, uMirror;
-    float reflectedHeight(float y) { return uTide + (y - uTide) * uMirror; }`;
+    float reflectedHeight(float y) { return uTide + (y - uTide) * sign(uMirror); }`;
   const commonJS = typeof module === 'object' && module.exports;
   const timehouse = commonJS ? require('./timehouse.js') : root.HarbourTimehouse;
   const cableway = commonJS ? require('./cableway.js') : root.HarbourCableway;
+  const realConditions = commonJS ? require('./real-conditions.js') : root.HarbourRealConditions;
+  const solar = realConditions.solar;
+  const realSolar = `
+    vec3 datedSun(float seconds) {
+      float latitude = ${solar.latitudeRadians.toFixed(10)};
+      float declination = ${solar.declinationRadians.toFixed(10)};
+      float hour = (seconds / 60.0 - ${solar.transitMinute.toFixed(1)}) * 0.00436332313;
+      float elevation = asin(sin(latitude)*sin(declination)+cos(latitude)*cos(declination)*cos(hour));
+      float azimuth = atan(sin(hour), cos(hour)*sin(latitude)-tan(declination)*cos(latitude)) + 3.14159265359;
+      return vec3(sin(azimuth)*cos(elevation),sin(elevation),-cos(azimuth)*cos(elevation));
+    }
+    float datedDay(vec3 sun) { return smoothstep(-0.105,0.16,sun.y); }
+  `;
   const dialTile = timehouse.dialTile.toFixed(1);
   const ballTile = timehouse.ballTile.toFixed(1);
   const buildingVertex = `
@@ -100,13 +113,14 @@
     varying vec3 vNormal, vColor, vWorld;
     varying float vTile, vDepth;
     uniform sampler2D uFacades, uSigns;
-    uniform float uTide;
+    uniform float uTide, uMirror, uSolarTime;
     uniform vec4 uHands;
     uniform float uDialPixel;
     uniform vec3 uLamp;
     uniform vec2 uSweep;
     ${atmosphere}
     ${beamProfile}
+    ${realSolar}
     float hand(vec2 point, vec2 direction, float reach, float width, float aa) {
       float along = clamp(dot(point, direction), -0.13, reach);
       float taper = width * (1.0 - 0.53 * max(along, 0.0) / reach);
@@ -136,6 +150,16 @@
       float east = max(0.0, dot(vNormal, vec3(0.80,0.41,0.43)));
       vec3 daylight = vec3(1.0) + uTwilight.x * (vec3(0.13,0.11,0.26) + west * vec3(0.38,0.18,0.18))
                                 + uTwilight.y * (vec3(0.20,0.18,0.15) + east * vec3(0.62,0.37,0.16));
+      bool real = abs(uMirror) > 1.5;
+      vec3 sun = vec3(0.0,1.0,0.0);
+      float day = 0.0;
+      if(real) {
+        sun=datedSun(uSolarTime);day=datedDay(sun);
+        float face = max(0.0,dot(vNormal,sun));
+        shade = 0.68 + 0.32*face;
+        daylight = mix(vec3(0.56,0.66,0.76),vec3(1.14,1.12,1.06),day);
+        daylight += vec3(0.23,0.09,0.015)*face*exp(-abs(sun.y)*8.0)*day;
+      }
       vec3 color;
       bool clockFace = vTile < ${dialTile} + 0.5;
       if (clockFace) {
@@ -150,10 +174,11 @@
       } else if (vTile < 15.5) {
         float tile = floor(vTile + 0.5);
         vec2 page = vec2(mod(tile, 4.0), floor(tile / 4.0));
-        vec2 uv = fract(vec2(vUv.x / 25.3, -vUv.y / 40.8) + vec2(0.07, 0.032));
+        vec2 uv = fract(vec2(vUv.x / 25.3, -vUv.y / (real ? 105.6 : 40.8)) + vec2(0.07, 0.032));
         vec3 tex = texture2D(uFacades, (page + uv * 0.996 + 0.002) * 0.25).rgb;
         float lit = smoothstep(0.28, 0.8, max(tex.r, max(tex.g, tex.b)));
         color = tex * vColor * mix(shade * daylight, vec3(1.12), lit);
+        if(real) color = mix(color, vColor*shade*daylight*(0.58+0.22*tex),day*0.68);
         color += vec3(0.004,0.012,0.015) * clamp(vWorld.y / 45.0,0.0,1.0);
       } else {
         color = texture2D(uSigns, vUv).rgb * 1.08;
@@ -171,11 +196,13 @@
       if (vTile > -2.5 || clockFace) {
         float mist = 1.0 - exp(-max(vDepth - 40.0, 0.0) * 0.0025);
         vec3 distanceColor = watchColor(vec3(0.182,0.248,0.282), vec3(0.34,0.29,0.40), vec3(0.45,0.375,0.355));
+        if(real) distanceColor=mix(vec3(0.06,0.105,0.15),vec3(0.50,0.62,0.66),day);
         color = mix(color, distanceColor, mist * 0.84);
       }
       float lowBank = mix(1.35, 0.46, smoothstep(5.0, 59.0, vWorld.y));
       float fog = 1.0 - exp(-max(vDepth - 9.0, 0.0) * lowBank * uWeather.x * 0.013);
-      color = mix(color, airLight(), fog);
+      vec3 fogColor=real ? mix(vec3(0.065,0.12,0.16),vec3(0.58,0.65,0.67),day) : airLight();
+      color = mix(color, fogColor, fog);
       gl_FragColor = vec4(color,1.0);
     }`;
   const environment = `
@@ -187,13 +214,39 @@
     uniform float uTime, uMirror, uPixel, uTide;
     uniform sampler2D uReflection, uNoise;
     ${atmosphere}
+    ${realSolar}
     float noise(vec2 st) { return texture2D(uNoise,st).r; }
     float hash(vec2 p) {
       vec3 v = fract(vec3(p.xyx) * 0.1031);
       v += dot(v, v.yzx + 33.33);
       return fract((v.x + v.y) * v.z);
     }
+    vec3 datedSky(vec3 rd) {
+      vec3 sun=datedSun(uTime);
+      float day=datedDay(sun),h=max(rd.y,0.0);
+      float az=dot(rd.xz,rd.xz)>0.000001 ? atan(rd.x,-rd.z) : 0.0;
+      vec3 horizon=mix(vec3(0.075,0.12,0.17),vec3(0.70,0.76,0.77),day);
+      vec3 zenith=mix(vec3(0.014,0.033,0.068),vec3(0.19,0.39,0.59),day);
+      vec3 col=mix(horizon,zenith,1.0-exp(-3.0*h));
+      vec2 p=vec2(az*.045+.31,h*.215+.21)+vec2(uTime*.000009,0.0);
+      float cloud=noise(p)*.52+noise(p*2.11+.39)*.3+noise(p*4.21-.16)*.18;
+      float cover=clamp(.107+uWeather.x*2.63,.20,.86);
+      float bank=smoothstep(.72-cover*.42,.82,cloud)*smoothstep(.015,.16,h);
+      float sunDistance=length(rd-sun),warmth=exp(-abs(sun.y)*9.0)*smoothstep(-.13,.015,sun.y);
+      col+=vec3(.48,.15,.035)*warmth*exp(-2.6*sunDistance);
+      col=mix(col,mix(vec3(.12,.17,.22),vec3(.78,.79,.75),day),bank*(.23+.51*uWeather.y));
+      float disc=1.0-smoothstep(.00465-uPixel*.65,.00465+uPixel*.65,sunDistance);
+      col=mix(col,vec3(1.0,.88,.62),disc*smoothstep(-.02,.01,sun.y)*(1.0-bank*.65));
+      vec2 stars=vec2(az,h)*vec2(115.0,122.0),id=floor(stars);
+      vec2 pos=(vec2(hash(id+7.3),hash(id-12.1))-.5)*.61;
+      float sparkle=1.0-smoothstep(.028,.145,length(fract(stars)-.5-pos));
+      col+=vec3(.26,.32,.38)*sparkle*step(.967,hash(id))*(1.0-bank)*smoothstep(.10,.30,h)*(1.0-day);
+      // No invented moon position or crescent in this dated, solar-only model.
+      vec3 veil=mix(vec3(.08,.13,.18),vec3(.62,.69,.70),day);
+      return mix(col,veil,uWeather.x*(.24+.53*exp(-3.4*h)));
+    }
     vec3 sky(vec3 rd) {
+      if(abs(uMirror)>1.5) return datedSky(rd);
       float h = max(rd.y, 0.0);
       float az = dot(rd.xz, rd.xz) > 0.000001 ? atan(rd.x, -rd.z) : 0.0;
       vec3 horizon = watchColor(vec3(0.309,0.389,0.416), vec3(0.65,0.44,0.51), vec3(0.83,0.64,0.49));
@@ -252,11 +305,14 @@
       float distance = (uTide - uEye.y) / min(rd.y,-0.0001);
       vec2 p = uEye.xz + rd.xz * distance;
       float nearWave = 1.0-smoothstep(22.0,210.0,distance);
-      float t = mod(uTime, 20000.0);
+      float t = mod(uTime / (abs(uMirror)>1.5 ? 30.0 : 1.0), 20000.0);
       float a = noise(p*vec2(0.0019,0.013) + vec2(t*0.00022,-t*0.0019))-0.5;
       float b = noise(p*vec2(0.0048,0.034) + vec2(-t*0.00042,t*0.0026))-0.5;
-      float wave = sin(p.y*1.28+p.x*0.10+3.6*a+t*1.05);
-      float fine = sin(p.y*3.48-p.x*0.24+3.3*b-t*1.41);
+      float metric = abs(uMirror)>1.5 ? 10.0 : 1.0;
+      // The dated November profiles have an easterly wind: large crests travel west (-X).
+      vec2 wavePoint=metric>1.0?p.yx:p;
+      float wave = sin((wavePoint.y*1.28+wavePoint.x*0.10)*metric+3.6*a+t*1.05);
+      float fine = sin((wavePoint.y*3.48-wavePoint.x*0.24)*metric+3.3*b-t*1.41);
       float ripple = 0.54*a+0.25*b+0.14*wave+0.07*fine;
       vec2 offset = vec2((a*0.77 + b*0.46 + wave*0.16)*(0.003+nearWave*0.022),
                          ripple*(0.013+nearWave*0.082));
@@ -272,7 +328,8 @@
       vec3 col = mix(deep, image*vec3(0.84,0.91,0.93),0.63+sparkle*0.27);
       col *= 0.84 + ripple*(0.48+nearWave*0.42);
       col += vec3(0.060,0.092,0.099) * smoothstep(0.15,0.46,ripple) * (0.4+nearWave);
-      float wake = wakeAt(p,uFerryWake,1.0) + 0.72*wakeAt(p,uLaunchWake,0.64) + 0.57*wakeAt(p,uJunkWake,1.0);
+      float wakeScale=metric>1.0 ? .25 : 1.0;
+      float wake = wakeAt(p,uFerryWake,wakeScale) + 0.72*wakeAt(p,uLaunchWake,metric>1.0?.25:.64) + 0.57*wakeAt(p,uJunkWake,wakeScale);
       col += vec3(0.14,0.21,0.21)*wake*(0.55+0.6*b);
       if (uWeather.y > 0.0 && distance < 85.0) {
         float impacts = rainRing(p * 0.69, t) * (1.0 - smoothstep(17.0, 85.0, distance));
@@ -422,6 +479,23 @@
     varying vec2 vUv;
     uniform sampler2D uImage, uBloom;
     uniform vec3 uRain;
+    uniform vec2 uTexel;
+    vec3 resolvedScene(vec2 uv) {
+      vec3 center = texture2D(uImage, uv).rgb;
+      vec3 north = texture2D(uImage, uv + vec2(0.0, uTexel.y)).rgb;
+      vec3 south = texture2D(uImage, uv - vec2(0.0, uTexel.y)).rgb;
+      vec3 east = texture2D(uImage, uv + vec2(uTexel.x, 0.0)).rgb;
+      vec3 west = texture2D(uImage, uv - vec2(uTexel.x, 0.0)).rgb;
+      vec3 luma = vec3(0.299, 0.587, 0.114);
+      float c = dot(center, luma), n = dot(north, luma), s = dot(south, luma);
+      float e = dot(east, luma), w = dot(west, luma);
+      float high = max(c, max(max(n, s), max(e, w)));
+      float low = min(c, min(min(n, s), min(e, w)));
+      // Resolve just the hard pixel steps on cables and rails. The low blend cap
+      // keeps one-pixel lamps and distant lettering visible at reduced resolution.
+      float edge = smoothstep(max(0.035, high * 0.08), max(0.08, high * 0.32), high - low);
+      return mix(center, (north + south + east + west) * 0.25, 0.20 * edge);
+    }
     float streaks(vec2 p, float time) {
       // Each slanted column carries drops of a different length and speed.
       vec2 grid = vec2((p.x + 0.17 * p.y) * 124.0, p.y * 10.0);
@@ -433,9 +507,12 @@
       return shaft * drop * smoothstep(0.28, 0.88, bead) * (0.48 + 0.52 * lane);
     }
     void main() {
-      vec3 col = texture2D(uImage,vUv).rgb;
+      vec3 col = resolvedScene(vUv);
       vec3 bloom = texture2D(uBloom,vUv).rgb;
-      col += bloom * vec3(0.87,0.73,0.66);
+      // Ease the glow into the remaining colour headroom instead of clipping
+      // bright clock faces and bilingual neon tubes to the same flat white.
+      vec3 glow = bloom * vec3(0.87,0.73,0.66);
+      col += (vec3(1.0) - col) * (vec3(1.0) - exp(-glow));
       if (uRain.x > 0.0) {
         vec2 p = (vUv - 0.5) * vec2(uRain.z, 1.0);
         float drops = streaks(p, uRain.y) + 0.43 * streaks(p * 1.56 + 0.31, uRain.y * 0.81);

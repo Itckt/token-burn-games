@@ -5,6 +5,8 @@
   const field = common ? require("./field.js") : root.Isobar.field;
   const math = common ? require("./math.js") : root.Isobar.math;
   const ui = common ? require("./ui.js") : root.Isobar.ui;
+  const METRIC_NAMES = { wind: "風速", rain: "雨量", pressure: "氣壓" };
+  const CARDINAL_NAMES = { N: "北", NE: "東北", E: "東", SE: "東南", S: "南", SW: "西南", W: "西", NW: "西北" };
 
   function mount({ doc, get, all, listen, state, resize, schedule, openProbe }) {
     const settings = state.section;
@@ -14,6 +16,10 @@
     let metric = "wind", sampled = "";
 
     function readings() {
+      // Restoring a task's outgoing sandbox changes the shared settings too;
+      // keep the native slider thumbs aligned with the displayed profile.
+      bearing.value = String(settings.bearing);
+      distance.value = String(settings.distance);
       if (!settings.enabled) return;
       const key = [state.time, state.phase, state.strength, settings.bearing, metric].join("/");
       if (sampled !== key) {
@@ -22,9 +28,9 @@
       }
       const style = field.METRICS[metric], km = settings.distance;
       const index = (km + section.LIMIT_KM) / section.STEP_KM;
-      const forward = ui.cardinal(settings.bearing), reverse = ui.cardinal(settings.bearing + 180);
-      const location = km ? Math.abs(km) + " km " + (km > 0 ? forward : reverse) : "Eye";
-      const reading = location + " · " + style.label + " " + values[index].toFixed(style.digits) + " " + style.unit;
+      const forward = CARDINAL_NAMES[ui.cardinal(settings.bearing)], reverse = CARDINAL_NAMES[ui.cardinal(settings.bearing + 180)];
+      const location = km ? Math.abs(km) + " km " + (km > 0 ? forward : reverse) : "風眼";
+      const reading = location + " · " + METRIC_NAMES[metric] + " " + values[index].toFixed(style.digits) + " " + style.unit;
       const angle = ui.degrees(settings.bearing) + " " + forward;
       get("section-reading").textContent = reading;
       distance.setAttribute("aria-valuetext", reading);
@@ -33,7 +39,7 @@
       bearing.style.setProperty("--fill", settings.bearing / 355 * 100 + "%");
       get("section-start").textContent = section.LIMIT_KM + " km " + reverse;
       get("section-end").textContent = section.LIMIT_KM + " km " + forward;
-      get("profile-unit").textContent = "Surface " + style.label.toLowerCase() + " (" + style.unit + ")";
+      get("profile-unit").textContent = "表面" + METRIC_NAMES[metric] + " (" + style.unit + ")";
       get("profile-min").textContent = String(style.min);
       get("profile-max").textContent = String(style.max);
       ui.profileCurve(get("profile-curve"), values, style, index);

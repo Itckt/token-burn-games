@@ -41,7 +41,12 @@
       this.mini = new map.CampusMap(this.el('mini-map'), world);
       this.map = new map.CampusMap(this.el('guide-map'), world, true);
       this.directions = new walks.Directions(world);
-      this.book = new notebook.Notebook(world.places, () => doc.defaultView.localStorage);
+      const namespace=world.storageNamespace ? world.storageNamespace+'.' : '';
+      this.book = new notebook.Notebook(world.places, () => doc.defaultView.localStorage,notebook.PREFIX+namespace);
+      this.sourceLinks=doc.createElement('p');
+      this.sourceLinks.setAttribute('class','place-sources');
+      this.sourceLinks.hidden=true;
+      this.dialog.querySelector('.place-detail').append(this.sourceLinks);
       this.sections = new GuideSections(doc,world,state,this.directions,{
         takeWalk: walk=>this.takeWalk(walk), invalidate:actions.invalidate,
         frame: place=>{
@@ -80,7 +85,7 @@
         actions.travel(this.selected);
       });
       doc.defaultView.addEventListener('storage', event => {
-        if (event.key !== null && !event.key?.startsWith(notebook.PREFIX)) return;
+        if (event.key !== null && !event.key?.startsWith(this.book.prefix)) return;
         this.book.read();
         this.refreshBook();
         if (this.dialog.open) this.detail();
@@ -118,6 +123,17 @@
       const place = this.selected, collected = this.book.stamps.has(place.id);
       this.el('selected-name').textContent = place.name;
       this.el('selected-note').textContent = place.guide;
+      this.sourceLinks.replaceChildren();
+      this.sourceLinks.hidden=!place.sources?.length;
+      if(place.sources?.length) {
+        const caption=this.dialog.ownerDocument.createElement('span');
+        caption.textContent='實地資料：';this.sourceLinks.append(caption);
+        for(const source of place.sources) {
+          const link=this.dialog.ownerDocument.createElement('a');
+          link.textContent=source.title;link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';
+          this.sourceLinks.append(link);
+        }
+      }
       this.el('stamp-title').textContent = place.stamp.title;
       this.el('field-note').textContent = collected ? place.stamp.note : 'Stamp your notebook here to reveal the field note.';
       drawStamp(this.el('stamp-art'),place.stamp,collected);
@@ -136,12 +152,14 @@
       if (this.near() === this.selected) { this.collect(); return; }
       if (!this.directions.walk && this.directions.place === this.selected) { this.cancel(); return; }
       if (!this.preview) return;
+      this.actions.routing?.();
       this.directions.toPress(this.position(),this.selected,this.preview);
       this.dialog.close();
       this.actions.walk();
     }
     takeWalk(walk) {
       if (this.directions.walk === walk) { this.cancel(); return; }
+      this.actions.routing?.();
       if (!this.directions.toStop(this.position(),walk,0)) {
         this.actions.notify('No walking route from here');
         return;
@@ -178,6 +196,7 @@
       this.refreshBook();
       if (this.dialog.open) this.detail();
       this.el('stamp').hidden = true;
+      this.actions.collected?.(place);
       this.actions.notify(this.book.stamps.size === this.entries.length ?
         'Notebook complete · all '+this.entries.length+' campus stamps collected' : place.stamp.title+' stamped in your notebook');
       this.actions.invalidate();
@@ -197,6 +216,12 @@
       if (d.walk) progress.textContent=d.walk.name+' · '+(d.index+1)+' / '+d.walk.stops.length;
       this.el('route-name').textContent=place.name;
       this.el('stop-detail').hidden=!d.arrived;
+      const turn=d.arrived?null:navigation.nextTurn(here,d.leg.points), bend=this.el('route-turn');
+      bend.hidden=!turn;
+      if (turn) {
+        const action={left:'Turn left',right:'Turn right',back:'Turn back'}[turn.direction];
+        bend.textContent=action+(turn.metres<=1?' here':' in '+turn.metres+' m');
+      }
       let angle;
       if (d.arrived) {
         angle=place.view[2];

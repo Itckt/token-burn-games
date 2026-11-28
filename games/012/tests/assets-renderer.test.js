@@ -14,8 +14,8 @@ const { sites, targets, celestialNorth, observerAt, observe } = require("../js/s
 const shaders = require("../js/shaders.js");
 
 test("the double-click entry point loads every application script once in dependency order", () => {
-  assert.deepEqual(scriptPaths, ["math","catalog","time","physics","observations","encounters","fieldlog","lunar","sky","camera",
-    "geometry","surfaces","shaders","renderer","controls","instruments","observatory","planner","app"].map(n=>"js/"+n+".js"));
+  assert.deepEqual(scriptPaths, ["math","catalog","time","physics","observations","encounters","fieldlog","lunar","hk-reference","hk-geography","sky","camera",
+    "geometry","surfaces","shaders","renderer","controls","instruments","fieldwork","observatory","planner","expedition","app"].map(n=>"js/"+n+".js"));
   const disk=fs.readdirSync(path.join(project,"js")).filter(n=>n.endsWith(".js")).map(n=>"js/"+n);
   assert.deepEqual([...scriptPaths].sort(),disk.sort());
   for (const tag of html.matchAll(/<script\b[^>]*>/g)) {
@@ -37,7 +37,7 @@ test("assets stay local and the application contains no network or module-loader
     assert.doesNotMatch(ref[1],/[:\\]|^\/|\.\./);
     assert.ok(fs.statSync(path.join(project,ref[1])).isFile());
   }
-  for (const name of [...scriptPaths,"styles.css"]) {
+  for (const name of [...scriptPaths,"styles.css","expedition.css","fieldwork.css"]) {
     const source=fs.readFileSync(path.join(project,name),"utf8");
     assert.doesNotMatch(source,/https?:\/\/|\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|@import|\bimport\s*\(/);
   }

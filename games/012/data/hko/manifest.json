@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "snapshotDate": "2026-11-26",
+  "attribution": "香港天文台／香港特別行政區政府；日月出沒開放數據經 DATA.GOV.HK 提供。",
+  "timezone": "Asia/Hong_Kong",
+  "almanacYear": 2026,
+  "climatePeriod": "1991–2020",
+  "files": [
+    {
+      "path": "data/hko/sun-2026-original.json",
+      "sourceId": "HKO-SRS-2026",
+      "kind": "original-response",
+      "sourceUrl": "https://data.weather.gov.hk/weatherAPI/opendata/opendata.php?dataType=SRS&rformat=json&year=2026",
+      "retrievedDate": "2026-11-26",
+      "bytes": 14290,
+      "sha256": "b42468b51599e8ec5abb0b381a70e245b887f1ebc1924d0284c96bd9c3e5b799"
+    },
+    {
+      "path": "data/hko/moon-2026-original.json",
+      "sourceId": "HKO-MRS-2026",
+      "kind": "original-response",
+      "sourceUrl": "https://data.weather.gov.hk/weatherAPI/opendata/opendata.php?dataType=MRS&rformat=json&year=2026",
+      "retrievedDate": "2026-11-26",
+      "bytes": 14100,
+      "sha256": "f6b20a6ec5c51780680b9795592f599ce6c2a35734c488beaad369f2e80545f0"
+    },
+    {
+      "path": "data/hko/normals-1991-2020-original.html.txt",
+      "sourceId": "HKO-NORMALS-1991-2020",
+      "kind": "original-page-as-inert-text",
+      "sourceUrl": "https://www.hko.gov.hk/tc/cis/normal/1991_2020/normals.htm",
+      "retrievedDate": "2026-11-26",
+      "bytes": 53902,
+      "sha256": "366da4ccf2705c16bae2bed272da59a10a1e6edf6a56596a78d3f11721f7e3e0"
+    },
+    {
+      "path": "data/hko/normals-1991-2020.json",
+      "sourceId": "HKO-NORMALS-1991-2020",
+      "kind": "extracted-table-values",
+      "sourceUrl": "https://www.hko.gov.hk/tc/cis/normal/1991_2020/normals.htm",
+      "retrievedDate": "2026-11-26",
+      "bytes": 1729,
+      "sha256": "a31f477d96e082bcedff01da445507faf88dae7af2ac20b0bba7bf3c6aae408c"
+    },
+    {
+      "path": "data/hko/hko-noncommercial-conditions-original.html.txt",
+      "sourceId": "HKO-NONCOMMERCIAL-CONDITIONS",
+      "kind": "original-page-as-inert-text",
+      "sourceUrl": "https://www.hko.gov.hk/tc/appweb/applink.htm",
+      "retrievedDate": "2026-11-26",
+      "bytes": 10355,
+      "sha256": "7420c012872b878ac1db38f5196ea33d264a1905d88ded35bdf539d6d7cc1b65"
+    },
+    {
+      "path": "data/hko/hko-intellectual-property-original.html.txt",
+      "sourceId": "HKO-IP-NOTICE",
+      "kind": "original-page-as-inert-text",
+      "sourceUrl": "https://www.hko.gov.hk/hko/textonly/readmec.htm",
+      "retrievedDate": "2026-11-26",
+      "bytes": 4495,
+      "sha256": "4f40c6586fa8e9be5c55a1f9d9e76ac05cd9f89e549ec92f1d45843a65282b3c"
+    },
+    {
+      "path": "data/hko/data-gov-terms-original.html.txt",
+      "sourceId": "DATA-GOV-HK-TERMS",
+      "kind": "original-page-as-inert-text",
+      "sourceUrl": "https://data.gov.hk/tc/terms-and-conditions",
+      "retrievedDate": "2026-11-26",
+      "bytes": 38063,
+      "sha256": "f22d026d6d00356d74049c3c85e3637b023c5dea4bbc2a12afe5ab69e04c61fd"
+    },
+    {
+      "path": "data/hko/HKO-NOTICES.txt",
+      "sourceId": "HKO-NOTICES",
+      "kind": "plain-text-notices",
+      "sourceUrl": "https://www.hko.gov.hk/tc/appweb/applink.htm",
+      "retrievedDate": "2026-11-26",
+      "bytes": 7922,
+      "sha256": "6b39e423b6f0926aba11d3cd691a6c944fb6355f462d4b08243a8e76212c5fbf"
+    }
+  ]
+}

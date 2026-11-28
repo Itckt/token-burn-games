@@ -34,9 +34,10 @@
       this.places=world.places;
       this.actions=actions;
       this.active='places';
-      this.walk=walks.catalogue[0];
+      this.walkCatalogue=world.walks || walks.catalogue;
+      this.walk=this.walkCatalogue[0];
       this.map=new map.CampusMap(this.el('walks-map'),world,true);
-      this.choices=walks.catalogue.map(walk=>{
+      this.choices=this.walkCatalogue.map(walk=>{
         const button=doc.createElement('button');
         button.type='button';
         button.textContent=walk.name;
@@ -57,11 +58,11 @@
         });
       });
       const lookouts=world.places.filter(place=>place.study);
-      this.album=new notebook.Collection(lookouts,()=>doc.defaultView.localStorage,studies.PREFIX);
+      this.album=new notebook.Collection(lookouts,()=>doc.defaultView.localStorage,studies.PREFIX+(world.storageNamespace?world.storageNamespace+'.':''));
       this.cards=new Map(lookouts.map(place=>[place.id,this.studyCard(place)]));
       this.refreshStudies();
       doc.defaultView.addEventListener('storage',event=>{
-        if (event.key !== null && !event.key?.startsWith(studies.PREFIX)) return;
+        if (event.key !== null && !event.key?.startsWith(this.album.prefix)) return;
         this.album.read();
         this.refreshStudies();
       });
@@ -82,7 +83,7 @@
     selectWalk(walk) {
       this.walk=walk;
       const {directions,state}=this, here=[state.x,state.z], active=directions.walk===walk;
-      this.choices.forEach((button,i)=>button.setAttribute('aria-pressed',String(walks.catalogue[i]===walk)));
+      this.choices.forEach((button,i)=>button.setAttribute('aria-pressed',String(this.walkCatalogue[i]===walk)));
       this.el('itinerary-name').textContent=walk.name;
       this.el('itinerary-intro').textContent=walk.intro;
       this.markers=walk.stops.map(({id})=>{

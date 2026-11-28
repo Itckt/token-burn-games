@@ -65,11 +65,11 @@
 
   // Store half-open runs of lit minutes. A notch can split the day into
   // several runs, even when both ends of a longer interval are in shadow.
-  function sunWindows(grid, eye) {
+  function sunWindows(grid, eye, site = null) {
     const windows = [];
     let minutes = 0;
     for (let minute = 0; minute < MINUTES; minute++) {
-      const sun = S.sunDirection(minute / 60);
+      const sun = S.sunDirection(minute / 60, site);
       if (sun[1] <= 1e-9) continue;
       const ridge = horizonAt(grid, eye, Math.atan2(sun[0], -sun[2]));
       if (ridge && Math.asin(sun[1]) <= ridge.angle + 1e-10) continue;

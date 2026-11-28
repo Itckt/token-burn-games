@@ -26,7 +26,7 @@
     freight:{name:"Freight tug", target:Freight.RULES.target, units:["haul","hauls"], result:"Freight target reached."}
   });
   const timers=["fireCd","dashCd","pulseCd","vaneCd","hpFlash","shield"];
-  function createMatch({seed=0xB47A, mode="skirmish", duration=RULES.duration, target, bots=true, loadout}={}) {
+  function createMatch({seed=0xB47A, mode="skirmish", duration=RULES.duration, target, bots=true, loadout, difficulty="standard"}={}) {
     if (typeof mode!=="string" || !Object.hasOwn(MODES,mode)) mode="skirmish";
     if (!Number.isFinite(duration) || duration<0) duration=RULES.duration;
     if (!Number.isInteger(target) || target<1) target=MODES[mode].target;
@@ -34,6 +34,7 @@
     const actors=A.opening.map(([x,z],id)=>({
       id,name:NAMES[id],team:id<3 ? 0 : 1,x,z,hp:RULES.hp,yaw:id<3 ? Math.PI/2 : -Math.PI/2,
       hpFlash:0,fireCd:0,dashCd:0,pulseCd:0,dashLeft:0,dashX:0,dashZ:0,vaneLeft:0,vaneCd:0,
+      vaneSerial:0,chainVaneSerial:-1,
       shield:0,shieldAtStart:0,respawn:0,reviveAt:0,stride:random()*Math.PI*2,speed:0,recoil:0,
       kills:0,assists:0,deaths:0,damage:0,shots:0,deliveries:0,completions:0,interceptions:0,healing:0,
       supplies:0,boostLeft:0,holds:0,hauls:0,returns:0,lastHits:Array(NAMES.length).fill(null),
@@ -41,14 +42,44 @@
       strafe:random()<0.5 ? -1 : 1,stepChange:random(),spread:0
     }));
     const relay=mode==="relay" ? Relay.create() : null;
-    return {phase:"ready",prior:"ready",elapsed:0,remaining:duration,mode,
+    return {phase:"ready",prior:"ready",elapsed:0,remaining:duration,mode,difficulty:Object.hasOwn(Bots.skills,difficulty) ? difficulty : "standard",
       target,bots,actors,relay,signal:mode==="signal" ? Signal.create() : null,freight:mode==="freight" ? Freight.create() : null,
       deck:Deck.create(loadout),net:null,rally:null,focus:null,supply:Supply.create(seed),
+      chain:{progress:0,goal:3,rewards:0,lastAction:null},
       scores:[0,0],shots:[],events:[],sequence:0,random,winner:null};
   }
   function event(g,type,values) {
+    // A chain rewards useful team play, rather than extra damage or another key.
+    // One vane may return a whole volley: only its first return earns a stamp.
+    // Publish its notification first so catch/delivery/end remain an ordered
+    // final play, and the terminal end event is always last in the round.
+    if (type==="boltReturn" && values.source===0) {
+      const player=g.actors[0];
+      if (player.chainVaneSerial!==player.vaneSerial) {
+        player.chainVaneSerial=player.vaneSerial;
+        creditChain(g,"return");
+      }
+    } else if (type==="ko" && values.assists?.includes(0)) creditChain(g,"assist");
+    else if (type==="relayCatch" && values.passer===0 && !values.intercepted) creditChain(g,"pass");
     g.events.push({id:++g.sequence,time:g.elapsed,type,...values});
     if (g.events.length>96) g.events.shift();
+  }
+  function creditChain(g,action) {
+    const chain=g.chain, player=g.actors[0];
+    chain.lastAction=action;
+    chain.progress++;
+    const at={source:0,team:player.team,x:player.x,z:player.z,action,goal:chain.goal};
+    if (chain.progress<chain.goal) {
+      event(g,"chainProgress",{...at,progress:chain.progress,rewards:chain.rewards});
+      return;
+    }
+    chain.progress=0;
+    chain.rewards++;
+    const energyGained=Math.min(1,Math.max(0,Deck.RULES.capacity-g.deck.energy));
+    g.deck.energy+=energyGained;
+    if (g.deck.energy===Deck.RULES.capacity) g.deck.charge=0;
+    event(g,"chainReward",{...at,progress:0,rewards:chain.rewards,energyGained,
+      energy:g.deck.energy,atCap:energyGained===0});
   }
   function eventsSince(g,sequence,visit) {
     const count=Math.min(g.events.length,g.sequence-sequence);
@@ -130,7 +161,7 @@
   function fire(g,a,yaw=a.yaw) {
     if (g.phase!=="playing" || a.hp<=0 || a.fireCd>0 || a.dashLeft>0 || !Number.isFinite(yaw)) return false;
     const dx=Math.sin(yaw), dz=Math.cos(yaw);
-    a.fireCd=a.id===0 ? RULES.fireDelay : 0.48+g.random()*0.25;
+    a.fireCd=a.id===0 ? RULES.fireDelay : (0.48+g.random()*0.25)*Bots.skill(g,a).cadence;
     launchBolt(g,a,yaw,RULES.shotDamage);
     event(g,"shot",{x:a.x+dx*0.65,z:a.z+dz*0.65,yaw,team:a.team,source:a.id});
     return true;
@@ -149,6 +180,7 @@
     if (g.phase!=="playing" || !a.hp || a.vaneCd>0 || a.dashLeft>0 || a.shield>0) return false;
     a.vaneLeft=RULES.vaneTime;
     a.vaneCd=RULES.vaneDelay;
+    a.vaneSerial++;
     event(g,"vane",{x:a.x,z:a.z,team:a.team,source:a.id});
     return true;
   }
@@ -356,7 +388,17 @@
       const pace=boost*(g.relay?.carrier===a.id ? Relay.RULES.carrySpeed : 1);
       a.boostLeft=a.boostLeft<=dt+1e-8 ? 0 : a.boostLeft-dt;
       if (a.dashLeft>0) {
-        walk(a,a.dashX,a.dashZ,RULES.dashSpeed,Math.min(dt,a.dashLeft));
+        const dashTime=Math.min(dt,a.dashLeft), rest=dt-dashTime, x=a.x, z=a.z;
+        walk(a,a.dashX,a.dashZ,RULES.dashSpeed,dashTime);
+        // Keep the remainder of the final dash tick. dashLeft itself stays
+        // intact until bolt/objective sweeps have checked its immunity window.
+        if (rest>1e-8 && a.id===0) {
+          const normalBoost=Math.max(0,boostedTime-dashTime);
+          const normalPace=(1+(Supply.RULES.speedFactor-1)*normalBoost/rest)*
+            (g.relay?.carrier===a.id ? Relay.RULES.carrySpeed : 1);
+          walk(a,mx,mz,RULES.speed*normalPace,rest);
+        }
+        a.speed=Math.hypot(a.x-x,a.z-z)/dt;
       } else if (a.id===0) {
         walk(a,mx,mz,RULES.speed*pace,dt);
         if (input.fire) fire(g,a,a.yaw);

@@ -1,3 +1,64 @@
+# Slipwake · 西環實景貨場 — Sai Wan Edition
+
+**解壓成個 ZIP，雙擊 `index.html` 就可以玩。** 沿用原本 plain JavaScript + WebGL，唔需要安裝套件、啟動 server、build，亦唔需要上網。
+
+以上一版 Harbour Edition 為基礎，今輪加入真實西環地理、香港氣候同太陽方向。新手可以先撳 **「新手熱身」**；熟手照舊按 Enter、WASD 或點場地直接開局。
+
+- [圖文式開場指南](START_HERE.html)（本機瀏覽器打開）
+- [廣東話玩法指南](PLAY_GUIDE_HK.md)
+- [實景參考資料、資料日期與改編界線](SOURCES.html)（本機瀏覽器打開）
+- [OSM 資料抽取、投影與授權](data/README.md)
+- [五大弱點、修正及改動清單](CHANGELOG_HK.md)
+- [測試紀錄與驗證範圍](QA_REPORT.md)
+
+## 今次更新
+
+### 真實西環岸線同街道
+
+場景以 **西區公眾貨物裝卸區西南岸段** 為基礎。使用 OSM 原始節點建立連續岸地、城西道、干諾道西天橋同道路交匯；海在西北側，陸地在另一邊。上一版虛構唐樓同 KOWLOON 招牌移除，換成符合場地嘅岸牆、繫纜柱、輪胎護舷、流動吊機、躉船、叉車同篷貨。機械都係原創程序幾何，冇複製照片貼圖。
+
+大堂撳 **「望闊啲」** 可以睇道路、天橋同堅尼地城游泳池嘅地理關係；開始正式局或教學會返回原本近鏡。撳 **G／「實景地圖」** 可選八個位置，睇真實比例、經緯度、距離同來源。細視窗可以撳 **「放大地圖」**，捲動睇路名；轉揀地點會自動置中，頂部亦有返回掣。全圖另外包括豐物道、西祥街北、西區副食品批發市場、屈地街電車廠、青洲岸線、燈塔同山頂標記。
+
+### 真實時間、氣候參考、兩種日照
+
+大堂可以揀 **「午飯鐘 12:00」** 或 **「收工前 16:30」**，日期固定 **2026-11-26，香港時間 UTC+8**。太陽方向按 USNO／NOAA 公式、場景經緯度同真北方位計算，會改變光源、靜態陰影、海面同霧色；玩家電腦時區唔會影響設定。
+
+兩個 preset 共用香港天文台 **1991–2020 十一月平均**：氣溫 **22.2°C**、相對濕度 **72%**、雲量 **58%**、**月總雨量 39.3 mm**、盛行東風 **090°／9.9 km/h**。水紋順東風由東向西移動。呢啲係氣候參考，**唔係當日實測或預報**；雨量唔當成即時雨勢，色調同波浪屬美術演繹。
+
+### 比例同原創部分
+
+地理背景 **2 米／遊戲單位**；原有對戰區仍係 **27.4 × 16.3 遊戲單位**，即地圖上嘅 **54.8 × 32.6 米設計切片**。人物、掩體、設備擺位同建築未標註嘅高度屬風格化改編。實景圖用北向上及米制比例尺；雷達另加真北指示。原有 East／West／North 場區名稱保留作遊戲名稱，唔代表現實地理方向；青綠隊攻場地右面閘口。
+
+正式局原有四模式、三分鐘規則、角色、戰術牌組、回放、六步安全教學、碼頭連攜、手感修正同離線開啟方式全部保留。換日照唔會重設比分、角色或牌組；打開實景手冊會暫停比賽。
+
+## 真實資料與署名
+
+**© OpenStreetMap contributors**
+
+地理資料由 OpenStreetMap 官方 API 取得，快照日期 **2026-11-26**，包括 64 段道路、7 個路名、9 個地標，以及 724 個完整引用嘅 OSM elements。物件 ID、版本、時間、原始座標同取得網址保留喺 [原始資料檔](data/osm-western-source.json)。
+
+原始抽取及 `src/site-data.js` 內嘅衍生地理資料以 [Open Database License（ODbL）1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。完整可機讀資料隨 ZIP 提供，詳情見 [授權聲明](data/LICENSE-OSM.txt) 及 [OSM copyright](https://www.openstreetmap.org/copyright)。遊戲畫面亦持續顯示 **© OpenStreetMap contributors**，可點開本機來源頁。
+
+其他參考：海事處 **2021MAR004 泊位圖**、政府電影場地資料、路政署 **H 2206D 街名牌**、政府堅尼地城游泳池資料、天文台氣候平均／2026 年天文月曆、USNO 太陽座標公式同 NOAA 太陽方位公式。每項資料點樣用、有幾準同邊啲係改編，均列喺 [SOURCES.html](SOURCES.html)。
+
+**冇用 Google Maps／Street View 圖像，冇地圖圖磚、外部 library、CDN、網頁字體下載或 build step。** 遊戲無執行期網絡請求；只有主動打開來源頁嘅外部連結先需要網絡。
+
+## 測試
+
+```sh
+node tests/run.js
+```
+
+已用 Node.js **24.22.3** 跑過 **230 項測試，全部通過**，包括上一版全部 194 項，以及今輪新增 36 項地理資料、太陽模型、地圖、介面流程、渲染資源及水紋方向測試。交付驗證範圍見 [QA_REPORT.md](QA_REPORT.md)。冇新增任何 npm dependency；玩遊戲唔需要 Node.js。
+
+另以現有 **Mesa llvmpipe／EGL** 真正編譯 GLSL 同光柵化場景，並檢查午間、黃昏同概覽四張畫面。已修正在低角度陽光下出現嘅陰影條紋同陰影貼圖取樣精度；較遠背景採簡化陰影，保留方向光及環境光。呢個係軟件圖形驅動驗證，唔代表完成各款實體顯示卡或 Windows 瀏覽器嘅效能測試。**正式遊戲只載入原生 WebGL renderer；測試替身只留喺 tests，臨時 QA 預覽頁同錄製工具不隨 ZIP 交付。**
+
+---
+
+## 原版說明與歷次功能紀錄
+
+以下保留原版 README，Round 2–4 內嘅測試數字係當時歷史紀錄；目前總數以本頁上方為準。
+
 # Slipwake · Relay Yard
 
 An original, offline 3v3 arena brawler built with plain JavaScript and raw WebGL. You pilot Coilrunner, the teal runner with the amber ring. Two bot crewmates fight alongside you against three coral rivals on a floating freight deck. The Kowloon Tong campus crew has the yard for one lunchtime scrim.
@@ -17,7 +78,7 @@ From the result screen, **Tactical replay** shows the round on a map with a time
 | Left mouse button | Click for one pulse-driver shot. Hold for repeated fire. |
 | Right mouse button | Mark a rival for both crewmates to focus. Right-click away from rivals to cancel. |
 | Space | Slip dash in your movement direction. Standing still sends you along your aim. |
-| E | Release an arc pulse that damages and pushes nearby rivals. |
+| E | Release an arc pulse that damages and pushes nearby rivals. Cover blocks both attacks. |
 | F | Raise the return vane just before a bolt hits. You can also click its tile beneath your health. |
 | 1 or 2 | Play the card in that hand slot. You can also click its tile. |
 | R | Mark open deck under the cursor for your crewmates to rally. Move the pointer off the arena to call them to you. |
@@ -136,3 +197,40 @@ The recording stays in memory for the current round. Switching away pauses playb
 Freight and signal control now credit only the portion of a tick during which each escort is eligible. A shield expiring exactly at the horn can change who occupies the ring without adding hold time or cart travel. The live HUD and replay share the radar drawing code and the same ordered stream of match events. The renderer uploads the trolley and rails once per graphics context.
 
 Run `node tests/run.js` for **163 tests**, including **33 added in Round 4**. They cover partial-tick contests, docking at the horn, bolt returns after a ricochet, replay seeking across knockouts and respawns, keyboard navigation, and recovery of a finished tape after graphics interruption.
+
+## Round 1 (Codex)
+
+**西環空郵 / Harbour Post** is a solo courier run alongside the four crew matches. Double-click `index.html`, choose the cream postal ticket and select **起飛 · Launch**. Deliver three parcels before the shift ends. The drone follows Shing Sai Road and Connaught Road West past Kennedy Town Swimming Pool, signal H273 and Whitty Street Tram Depot. The last delivery is **840 m** from launch.
+
+| Flight control | Action |
+| --- | --- |
+| A / D or ← / → | Choose the left or right flight lane. The drone holds that lane through bends. |
+| W / S or ↑ / ↓ | Hold to boost or brake. The on-screen buttons toggle the same controls. |
+| Space or the Post button | Hand off a parcel inside its amber gate. A missed gate holds the drone so you can change lanes and finish the handoff. The clock keeps running. |
+| Esc or ? | Pause for the flight controls, resume, retry or return to the yard. |
+
+**Regular** allows 88 seconds and a 9 m window on either side of a delivery. **Express** allows 51 seconds and 5 m. Nine mint rings can restore three seconds of boost apiece, up to a six-second charge. A handoff near the centre of the gate restores another two seconds. Three clean handoffs earn the gold postmark. The receipt records each delivery time and keeps the fastest successful run for each shift for the current session.
+
+**(c) OpenStreetMap contributors**. The 17 connected, one-way road sections come from the bundled 2026-11-26 extract. Flight distances use the original WGS84 nodes projected into local metres. The 3D district draws all 64 road ways, with the 336 display vertices simplified to 200 using a 0.65 m tolerance and shared junctions retained. The market, pool and cargo office use their mapped building footprints. The depot uses its mapped site boundary. [Source extract](data/osm-western-source.json) · [Geographic data licence](data/LICENSE-OSM.txt)
+
+The office has one tagged storey, modelled at 3.5 m. The market roof height of 10 m and pool crown of 14.4 m are visual estimates. The postal gates, equipment and flight altitude are game design. The 14,673-triangle district and its shadow map load when the postal ticket opens and are reused during flight.
+
+The **3v3 對手** selector sets rival reaction time, aim and firing cadence across the four arena modes. The scoreboard calls out match point and the final fifteen seconds. Moving runners cast shadows along the selected Hong Kong sun direction, and sunlight glints off the wind-driven harbour water.
+
+Run `node tests/run.js` for the full suite. **All 249 tests passed on Node 22.22.3**, including the 230 earlier cases. The 19 new tests cover source-way continuity, metre distances, street simplification, building meshes, delivery timing, difficulty, complete flights, graphics recovery and draw budgets. The time-zone regression now checks three actual host time zones in one Node process. Verification for this round used Node only. Hardware frame rate remains unmeasured.
+
+## Round 1 (API)
+
+Finished the interrupted **西環引水 / Berth Pilot** ticket. The page referenced a missing `src/pilot-ui.js`; the launch model and mooring simulation existed, but the ticket had no working session. Keep `pilot.css` beside `styles.css` and double-click `index.html` as before.
+
+Choose the blue ticket and **開船 · Cast off**. From off **WD-04**, call at **WD-06 → WD-13 → WD-24**. Start with **Practice** (no deadline); **Timed** gives 80 seconds, a smaller berth box, and tighter speed and heading limits. The watch log records the time of each successful call.
+
+- **W/S** ahead/astern, **A/D** port/starboard; arrow keys also work. On-screen controls toggle so a single pointer can operate both throttle and helm.
+- Follow the water chevrons. The chart is **north-up**; the small steering pointer is **bow-relative**. At the headland, follow the turning mark rather than pointing straight through the quay.
+- Slow down inside the bracket, turn parallel to the quay in either direction and hold **Space** for **1.2 continuous seconds**. The prompt distinguishes braking, aligning and tying. **Esc** or **?** pauses with the controls at hand.
+
+The berth positions and the water outline (way **912162259**) use the bundled Western District Public Cargo Working Area data, **© OpenStreetMap contributors · ODbL 1.0**. The instrument converts simulation metres per second to knots using **1 nautical mile = 1,852 metres**, and reports heading relative to true north. The turning mark, nine-metre offshore target offsets, braking distance hint and approach tolerances are game design, **not navigation advice**.
+
+The watch shares Harbour Post’s lazy district and lighting resources, uses the existing fixed-step clock, and caches the chart background. Switching tabs or losing graphics clears held controls and stops the watch until resumed. Returning to the ticket preserves the selected 3v3 match and deck. No network calls, new libraries or changes to the geographic extract.
+
+`node tests/run.js` includes `tests/pilot.test.js` for source positions and bearings, mooring at the deadline, a driven first call, isolated controls, pause/recovery, retry, resource reuse and the final log.

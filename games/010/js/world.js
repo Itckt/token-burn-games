@@ -20,7 +20,7 @@
       closeup:{center:[-3.12,.94,1.63],span:1.85,yaw:1.05,pitch:.60}},
     {id:3,title:'Pineapple bun',short:'Pineapple bun',chinese:'菠蘿包',caption:'The pineapple is purely a management position. It works remotely.',anchor:[-2.82,1.35,1.39],
       closeup:{center:[-2.82,1.19,1.39],span:.63,yaw:.38,pitch:.62}},
-    {id:4,title:'Wall clock',short:'Wall clock',chinese:'掛鐘',caption:'I stopped at half past three. As far as I’m concerned, it’s still tea time.',anchor:[3.49,3.02,-3.04],
+    {id:4,title:'Wall clock',short:'Wall clock',chinese:'掛鐘',caption:'Hong Kong time, your pace. The sun may set; there is always time for tea.',anchor:[3.49,3.02,-3.04],
       closeup:{center:[3.49,2.615,-3.04],span:.72,yaw:.16,pitch:.24}},
     {id:5,title:'Tea urn',short:'Tea urn',chinese:'大茶壺',caption:'I’ve heard every order since breakfast. I’m under a little pressure.',anchor:[3.27,2.19,-2.17],
       closeup:{center:[3.27,1.76,-2.17],span:.91,yaw:.43,pitch:.34}},
@@ -279,7 +279,7 @@
       pipe([[.176,.026,-.17],[.210,.026,.16]],.012,P.red);
     });
 
-    // The enamel shop sign, handbill, menu and stopped clock.
+    // The enamel shop sign, handbill, menu and player-set HKT clock.
     for(const x of [-2.74,2.36]) box(x,3.51,-3.27,.113,.60,.138,P.iron,.012);
     box(-.17,3.923,-3.26,6.03,1.018,.213,'#8d5139',.085);
     box(-.17,3.923,-3.145,5.99,.986,.093,'#f2d49e',.046);

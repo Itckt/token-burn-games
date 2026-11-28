@@ -133,7 +133,7 @@ test("rain wraps at the sea, drifts with wind, and streaks lengthen with intensi
   const state = s.makeState(), a = [], b = [];
   state.strength = 0; s.rainPose(drop, state, a);
   state.rainTravel = 0.1; s.rainPose(drop, state, b);
-  close(a[1] - b[1], 0.2); close(Math.hypot(a[0], a[2]), 4);
+  close(a[1] - b[1], 0.2); close(Math.hypot(a[0], a[2]), 4 * s.radialScale(0));
   assert.ok(b[0] !== a[0] && b[2] !== a[2]);
   state.rainTravel = 1; s.rainPose(drop, state, b);
   a.forEach((v, i) => close(v, b[i]));
@@ -144,6 +144,27 @@ test("rain wraps at the sea, drifts with wind, and streaks lengthen with intensi
     s.rainPose(p, state, b);
     assert.ok(b.every(Number.isFinite) && b[1] >= 0 && b[4] >= b[1] && b[4] <= p.height + 0.009);
     assert.ok(p.r > 1 && p.r < 13 && p.brightness >= 0 && p.brightness < 1);
+  }
+});
+
+test("rain release stays under its cloud band through intensity changes and full rotations", () => {
+  const state = s.makeState();
+  // Give clouds and drops shared anchors, then compare their rendered world
+  // positions rather than duplicating either band's transform in this test.
+  for (const radius of [1.5, 4, 8, 11.5]) {
+    const anchor = { r: radius, theta: s.armAngle(radius, 1), y: 2 };
+    const drop = { ...anchor, start: 0, rate: 1, height: 2, length: 0.25 };
+    for (const strength of [0, 0.5, 1]) for (const phase of [0, 2.1, 5.8]) {
+      Object.assign(state, { strength, phase, rainTravel: 0 });
+      const cloud = [], rain = [];
+      s.cloudPose(anchor, phase, strength, cloud);
+      s.rainPose(drop, state, rain);
+      close(rain[0], cloud[0]); close(rain[2], cloud[2]);
+      // Falling rain still drifts counterclockwise from its source.
+      state.rainTravel = 0.25; s.rainPose(drop, state, rain);
+      assert.ok(cloud[0] * rain[2] - cloud[2] * rain[0] < 0);
+      assert.ok(rain[1] < drop.height);
+    }
   }
 });
 

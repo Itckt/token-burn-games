@@ -4,6 +4,7 @@
   const { TAU, randomGenerator } = common ? require("./math.js") : root.OrbitAtlas.math;
   const { pointOnOrbit, eccentricAnomaly, anomalyAt } = common ? require("./physics.js") : root.OrbitAtlas.physics;
   const { APSIDES, SWEEP_FRACTION } = common ? require("./observations.js") : root.OrbitAtlas.observations;
+  const { SITES, LANDMARKS, localMetres } = common ? require("./hk-geography.js") : root.OrbitAtlas.hkGeography;
 
   function sphere(slices = 72, stacks = 36) {
     if (!Number.isInteger(slices) || !Number.isInteger(stacks) || slices < 3 || stacks < 2
@@ -109,7 +110,80 @@
     return data;
   }
 
-  const api = { sphere, ring, orbitPath, apsisSector, stars, asteroidBelt,
+  // One interleaved mesh. The city is in T6 metres; ferry materials (8 and
+  // above) have boat-local horizontal coordinates and share one moving pose.
+  function harbourMesh() {
+    const vertices = [];
+    const rectangle = [[-1,-1],[-1,1],[1,1],[1,-1]];
+    const polygon = sides => Array.from({ length: sides }, (_, i) =>
+      [Math.sin(TAU * i / sides), Math.cos(TAU * i / sides)]);
+    function building(center, outline, width, depth, height, rotation, levels, cap) {
+      const sin = Math.sin(rotation), cos = Math.cos(rotation);
+      const rings = levels.map(([y, fraction]) => outline.map(([u, v]) => [
+        center[0] + (u * width * cos - v * depth * sin) * fraction,
+        center[1] + y * height,
+        center[2] + (u * width * sin + v * depth * cos) * fraction
+      ]));
+      for (let floor = 1; floor < rings.length; floor++) {
+        const bottom = rings[floor - 1], top = rings[floor], material = levels[floor][2];
+        for (let i = 0; i < outline.length; i++) {
+          const j = (i + 1) % outline.length, a = bottom[i], b = bottom[j];
+          const dx = b[0] - a[0], dz = b[2] - a[2], length = Math.hypot(dx, dz);
+          const nx = -dz / length, nz = dx / length;
+          for (const [point, u] of [[a,0],[b,length],[top[j],length],[a,0],[top[j],length],[top[i],0]]) {
+            vertices.push(...point, nx, nz, u, material);
+          }
+        }
+      }
+      const roof = rings[rings.length - 1], roofMaterial = cap ?? (levels[levels.length - 1][2] >= 8 ? 10 : 6);
+      for (let i = 1; i < roof.length - 1; i++) {
+        for (const point of [roof[0],roof[i],roof[i+1]]) vertices.push(...point, 0, 0, 0, roofMaterial);
+      }
+    }
+    for (const site of LANDMARKS) {
+      const base = localMetres(SITES.harbour, site, site.baseElevationM);
+      const top = localMetres(SITES.harbour, site, site.baseElevationM + site.heightM);
+      const center = [base.east, base.up, -base.north], h = top.up - base.up;
+      if (site.shape === "ifc") {
+        building(center, polygon(16), 51, 40, h, .18,
+          [[0,1],[.81,1,2],[.88,.89,2],[.92,.86,2],[.94,.70,6],[.98,.60,2],[1,.34,6]]);
+      } else if (site.shape === "spire") {
+        building(center, polygon(3), 53, 51, h, .38,
+          [[0,1],[.79,1,4],[.86,.79,4],[.93,.19,6],[.94,.06,6],[1,.018,7]]);
+      } else {
+        building(center, rectangle, 35, 31, h, -.32, [[0,1],[.97,1,3],[.985,1.02,6],[1,.99,3]]);
+      }
+    }
+
+    // These two layers provide depth behind the measured towers. Their
+    // individual buildings, shore and ferry are illustrative scenery.
+    const random = randomGenerator(221735), sea = -SITES.harbour.elevationM;
+    for (let row = 0; row < 2; row++) {
+      for (let az = 112; az <= 286; az += 2.2 + 2.5 * random()) {
+        const angle = az * Math.PI / 180, distance = 2130 + row * 650 + 250 * random();
+        const x = Math.sin(angle) * distance, z = -Math.cos(angle) * distance;
+        const h = 21 + row * 22 + 112 * random() ** 1.6;
+        const material = random() > .5 ? 1 : 0;
+        building([x, sea - 2, z], rectangle, 17 + random() * 28, 18 + random() * 22,
+          h, random() * 1.2, [[0,1],[.85,1,material],[.87,.78,6],[1,.78,material]]);
+      }
+    }
+    const hull = [[-1,0],[-.86,.76],[-.61,1],[.61,1],[.86,.76],[1,0],[.86,-.76],[.61,-1],[-.61,-1],[-.86,-.76]];
+    building([0,sea,0], hull, 16, 3.7, 2.35, 0, [[0,.83],[.75,1,8],[.90,1,13],[1,1,11]]);
+    building([0,sea+2.35,0], rectangle, 12.8, 3.0, 2, 0, [[0,1],[1,1,9]]);
+    building([0,sea+4.35,0], hull, 15.6, 3.6, .45, 0, [[0,1],[1,1,11]]);
+    building([0,sea+4.8,0], rectangle, 11.9, 2.8, 1.85, 0, [[0,1],[1,1,9]]);
+    building([0,sea+6.65,0], hull, 14.2, 3.5, .38, 0, [[0,1],[1,.97,10]]);
+    building([0,sea+7,0], polygon(8), 1.1, .8, 2.2, 0, [[0,1],[.72,.94,11],[1,.92,13]], 13);
+    for (const end of [-1,1]) {
+      building([end*10.1,sea+7,0], rectangle, 1.65, 1.8, 1.35, 0, [[0,1],[1,.94,9]]);
+      building([end*7.5,sea+7,0], rectangle, .12, .12, 3.2, 0, [[0,1],[1,.72,11]]);
+      building([end*7.5,sea+10.2,0], rectangle, .18, .18, .27, 0, [[0,1],[1,1,12]], 12);
+    }
+    return new Float32Array(vertices);
+  }
+
+  const api = { sphere, ring, orbitPath, apsisSector, stars, asteroidBelt, harbourMesh,
     TRAIL_MARKS, TRAIL_STEPS, TRAIL_FLOATS, writeMotionTrail };
   if (common) module.exports = api;
   else (root.OrbitAtlas ||= {}).geometry = api;

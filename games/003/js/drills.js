@@ -1,15 +1,23 @@
 (function (root, factory) {
   const common = typeof module === 'object' && module.exports;
   const load = name => common ? require('./' + name + '.js') : root.Rift[name];
-  const api = factory(load('freight'), load('salvage'));
+  const api = factory(load('freight'), load('salvage'), load('transit'),
+    common ? require('./bridge-relay') : root.Rift.bridgeRelay);
   if (common) module.exports = api;
   else (root.Rift = root.Rift || {}).drills = api;
-})(globalThis, function (Freight, Salvage) {
+})(globalThis, function (Freight, Salvage, Transit, Bridge) {
   'use strict';
 
   const FORMATS = Object.freeze({
     standard:{name:'Relay battle', duration:180, opening:'Opening move is yours. Deploy a card to start the clock.',
       brief:'Break both rival relays. When time expires, surviving relays decide the winner, then their combined health.'},
+    bridge:{name:'浸大橋接力 · BU Bridge Relay', duration:Bridge.DURATION, seed:293754624,
+      scoreTitles:['Your handoffs', 'Vanta handoffs'],
+      opening:'First signal to Dr Wu Yee Sun Building wins. Deploy on Lane A to link Shaw Tower.',
+      brief:'Race your signal across the HKBU footbridges. Send a machine past the lit line on A, then B, then A. One transmits at 7.5 m/s and two at 12 m/s. The first signal to the third gate wins. At 85s the farther signal wins.'},
+    rush:{name:'綠燈快線 · Greenlight Rush', duration:90, seed:6026, scoreTitles:['Your greenlight links', 'Vanta greenlight links'],
+      opening:'The Kowloon Tong junction is ready. Deploy a crew; Lane A goes green after 3 seconds.',
+      brief:'The green route alternates between A and B every 14s, with a 3s warning. Hold its center alone for 2s to link it once per cycle: +1 point and +1 energy. Green-lane machines move 30% faster. First to 3 links wins; at 90s the higher score wins. Use the footbridge to switch one crew between lanes.'},
     freight:{name:'Freight Shift', duration:75, seed:1847, scoreTitles:['Your deliveries', 'Vanta deliveries'], opening:'The Kowloon Tong night canteen has two carts to fill. Deploy to push either cart.',
       brief:'Push either cart to the rival dock. The side with more nearby machines moves the cart. First to two deliveries wins. At 75 seconds the higher score wins and equal scores draw.'},
     salvage:{name:'Salvage Circuit', duration:72, seed:9317, scoreTitles:['Your banked fuses', 'Vanta banked fuses'],
@@ -21,6 +29,14 @@
       brief:'Keep your damaged Lane B relay online for 45 seconds. Three scheduled waves approach on that bridge.'}
   });
   const START_X = -4.8, GATE_X = 4.8, RELAY_HP = 270;
+  const RIVALS = Object.freeze({
+    relaxed:{label:'練習 · Relaxed', cadence:1.65, brief:'Vanta 落令慢啲，亦唔會放線圈。兩隊能源同卡牌數值相同。'},
+    standard:{label:'標準 · Standard', cadence:1, brief:'Vanta 會出兵、開護盾，同喺橋心爭奪目標。'},
+    express:{label:'快手 · Express', cadence:.62, brief:'Vanta 更頻密睇兩線戰況，有機會就出兵同用技能。兩隊能源同卡牌數值相同。'}
+  });
+  function difficultyFor(mode, id) {
+    return mode !== 'watch' && typeof id === 'string' && Object.hasOwn(RIVALS, id) ? id : 'standard';
+  }
   const WAVES = [
     {at:5, cards:['ram', 'wasp']},
     {at:16, cards:['strider', 'mortar', 'strider']},
@@ -28,7 +44,23 @@
   ];
 
   function prepare(s, spawn) {
-    if (s.mode === 'freight') {
+    if (s.mode === 'bridge') {
+      s.objective = Bridge.create();
+      s.cache.phase = 'done';
+      for (const team of [0,1]) {
+        const side = team === 0 ? -1 : 1;
+        spawn(s, team, 0, 'ram', side * 2.6, side * .18);
+        spawn(s, team, 1, 'strider', side * 3.4, -side * .24);
+      }
+    } else if (s.mode === 'rush') {
+      s.objective = Transit.createRush();
+      s.cache.phase = 'done';
+      for (const team of [0, 1]) {
+        const side = team === 0 ? -1 : 1;
+        spawn(s, team, 0, 'ram', side * 2.65, side * .15);
+        spawn(s, team, 1, 'strider', side * 2.4, side * .15);
+      }
+    } else if (s.mode === 'freight') {
       s.objective = Freight.create();
       s.cache.phase = 'done';
       for (let team = 0; team < 2; team++) {
@@ -75,6 +107,8 @@
     return null;
   }
   function outcome(s) {
+    if (s.mode === 'bridge') return Bridge.outcome(s);
+    if (s.mode === 'rush') return Transit.rushOutcome(s);
     if (s.mode === 'freight') return Freight.outcome(s);
     if (s.mode === 'salvage') return Salvage.outcome(s);
     const target = subject(s);
@@ -89,6 +123,8 @@
     return null;
   }
   function readout(s) {
+    if (s.mode === 'bridge') return Bridge.readout(s);
+    if (s.mode === 'rush') return Transit.rushReadout(s);
     if (s.mode === 'salvage') return Salvage.readout(s);
     if (s.mode === 'freight') {
       const [you, rival] = s.objective.score;
@@ -110,5 +146,5 @@
     }
     return null;
   }
-  return {FORMATS, START_X, GATE_X, prepare, sendWave, subject, outcome, readout};
+  return {FORMATS, RIVALS, difficultyFor, START_X, GATE_X, prepare, sendWave, subject, outcome, readout};
 });

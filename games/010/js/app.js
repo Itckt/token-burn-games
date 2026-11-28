@@ -14,8 +14,12 @@
   const seatMenu=byId('seat-view'), standUp=byId('stand-up');
   const controls = [orbit,pins,expand,lens,lensPrev,lensNext,fanSpeed,seatMenu,standUp,...lightButtons,byId('zoom-in'),byId('zoom-out'),byId('reset')];
   const room=world.createRoom();
+  room.clockMinutes=PocketPlaces.hkClimate.defaultMinutes;
+  let experience=null, deliveryDesk=null, delivering=false, cafeVisible=true;
+  const cameraKeys=new Set();
   let selected=0, allPins=false, expanded=false, returnFocus=null;
   let gl=null, engine=null, scene=null, atlas=null, camera=null, seat=null;
+  let environmentDirty=false, atlasDirty=false;
   let width=1, height=1, frame=0, lastTime=null, sceneTime=0;
   let hover=0, pendingHover=null, lastPick=-Infinity;
   let overviewAuto=true;
@@ -45,29 +49,94 @@
   },(order,stir)=>{
     room.drink=tea.appearance(order);
     room.pouredAt=stir && !motion.matches ? sceneTime : -Infinity;
+    if (selected===0) catalog.illustrate(0);
+    experience?.lesson(order);
     startFrame();
-  });
+  },event=>experience?.result(event));
   const postcard=PocketPlaces.postcard.mount(()=>{
     let illustrated=!engine || gl.isContextLost();
     // A WebGL canvas without preserveDrawingBuffer must be copied immediately after drawing.
     if (!illustrated) {
+      flushEnvironment();
       camera=currentCamera();
       engine.draw(camera,sceneTime,0,light,room);
       illustrated=gl.isContextLost();
     }
+    const context=neighbourhoodContext.snapshot();
     return {source:illustrated ? byId('portrait') : canvas, illustrated, mode:light.mode,
+      date:context.info.date,time:context.info.time,rain:light.rain,night:light.night,
       closeup:Boolean(view.lens.subject), seat:seat?.place.name, note:notes[selected]};
   },pauseForDialog,opener=>{
     const target=opener===canvas && !engine ? catalog.cards[selected] : opener;
-    target.focus({preventScroll:true}); startFrame();
+    target.focus({preventScroll:true}); experience?.suspend('dialog',false);
+    deliveryDesk?.obscure(expanded || guide.open); startFrame();
   });
+
   const radioPlayer=PocketPlaces.radioPlayer.mount((dial,playing)=>{
     room.tuning.dial=dial; room.tuning.playing=playing; startFrame();
   });
   const tableService=PocketPlaces.tableService.mount(room,()=>{
     if (!engine || motion.matches) world.moveFixtures(room,0,true);
     catalog.illustrate(selected); clearHover(); startFrame();
+  },event=>experience?.result(event));
+
+  experience=PocketPlaces.experience.mount({
+    notes,cards:catalog.cards,
+    prepare(customer) {
+      bench.setOrder(customer.tea,true);
+      tableService.setOrders(customer.toast,customer.bill,true);
+    },
+    closeCounter:()=>counter.close(),
+    resetPractice() { bench.reset(); tableService.reset(); },
+    practiceTea() { counter.close(); bench.setOrder(0,false); },
+    station(kind) {
+      if (kind==='tea') { bench.open(); experience.inspect(1); }
+      else {
+        bench.close(); inspect(notes.findIndex(note=>note.id===(kind==='toast' ? 9 : 10)));
+        if (engine) frameSelection();
+      }
+      const target=byId(kind==='tea' ? 'pour-tea' : kind==='toast' ? 'toast-cuts' : 'bill-coins');
+      (target.children[0] || target).focus({preventScroll:true});
+      target.scrollIntoView?.({block:'nearest',behavior:'auto'});
+    },
+    showPins() { allPins=true; setPressed(pins,true); placeMarkers(); },
+    focusScene() { (engine ? canvas : catalog.cards[selected]).focus({preventScroll:true}); }
   });
+
+  const neighbourhoodContext=PocketPlaces.placeContext.mount(({state,info,rain,night,sun})=>{
+    const previousMinute=room.clockMinutes;
+    room.clockMinutes=state.minutes;
+    street.setEnvironment(light,rain,night,motion.matches);
+    stage.dataset.light=light.mode;
+    stage.dataset.realTime='true';
+    stage.setAttribute('style','--night-level:'+night+';--rain-level:'+rain);
+    lightButtons.forEach((button,i)=>setPressed(button,street.modes[i]===light.mode));
+    // Always update the actual direction, including twilight. Below the horizon
+    // the shader turns direct sunlight off, so its shadow map need not be baked.
+    room.sun=sun;
+    room.sunCasts=info.solar.altitude>0;
+    environmentDirty=true;
+    deliveryDesk?.lighting({info,rain});
+    if (previousMinute!==room.clockMinutes) {
+      atlasDirty=true;
+      const clockIndex=notes.findIndex(note=>note.id===4);
+      PocketPlaces.prints.paint(catalog.cards[clockIndex].children[0],4,true,room);
+      if (notes[selected].id===4) catalog.illustrate(selected);
+    }
+    startFrame();
+  });
+
+  function flushEnvironment() {
+    if (!engine || gl.isContextLost()) return;
+    // A slider may emit several inputs before a display frame. Upload and bake
+    // only its latest value; a postcard capture explicitly flushes the same queue.
+    if (atlasDirty) {
+      art.updateClock(atlas,room.clockMinutes); engine.updateAtlas(atlas); atlasDirty=false;
+    }
+    if (environmentDirty) {
+      engine.setSun(room.sun,room.sunCasts); environmentDirty=false;
+    }
+  }
 
   function setPressed(button,pressed) { button.setAttribute('aria-pressed',String(pressed)); }
   function label(button,text) { button.setAttribute('aria-label',text); button.title=text; }
@@ -85,6 +154,7 @@
     return seat ? seating.camera(seat,width,height) : sim.camera(view,width,height);
   }
   function takeSeat(id) {
+    cameraKeys.clear();
     const previous=seat;
     seat=seating.sit(id);
     if (seat && view.lens.subject) sim.leaveFocus(view,true);
@@ -116,6 +186,7 @@
     lensPrev.hidden=lensNext.hidden=!active;
   }
   function frameSelection() {
+    cameraKeys.clear();
     if (seat) takeSeat('');
     sim.focusOn(view,notes[selected].closeup,motion.matches);
     refreshCameraControls();
@@ -134,15 +205,14 @@
     }
   }
   function changeLight(mode) {
-    street.setLight(light,mode,motion.matches);
-    stage.dataset.light=light.mode;
-    lightButtons.forEach((button,i)=>setPressed(button,street.modes[i]===light.mode));
-    startFrame();
+    neighbourhoodContext.weather(mode);
   }
   function placeMarkers() { catalog.position(camera,width,height,selected,allPins); }
   function select(index,fromScene=false) {
+    cameraKeys.clear();
     selected=sim.cycleIndex(index,0,notes.length);
     const note=notes[selected];
+    if (note.id!==1) bench.close();
     tableService.inspect(note.id);
     if (!engine || motion.matches) world.moveFixtures(room,0,true);
     catalog.show(selected);
@@ -155,6 +225,7 @@
   }
   function inspect(index,fromScene=false) {
     select(index,fromScene);
+    experience?.inspect(notes[selected].id);
     counter.inspect(notes[selected]);
   }
   function setFan(mode) {
@@ -175,15 +246,25 @@
   changeLight(light.mode);
   lightButtons.forEach((button,i)=>button.addEventListener('click',()=>changeLight(street.modes[i])));
   lens.addEventListener('click',toggleLens);
-  lensPrev.addEventListener('click',()=>select(selected-1,true));
-  lensNext.addEventListener('click',()=>select(selected+1,true));
-  byId('previous').addEventListener('click',()=>select(selected-1));
-  byId('next').addEventListener('click',()=>select(selected+1));
+  function browse(index,fromScene=false) {
+    select(index,fromScene);
+    experience?.inspect(notes[selected].id);
+  }
+  lensPrev.addEventListener('click',()=>browse(selected-1,true));
+  lensNext.addEventListener('click',()=>browse(selected+1,true));
+  byId('previous').addEventListener('click',()=>browse(selected-1));
+  byId('next').addEventListener('click',()=>browse(selected+1));
   byId('popover-close').addEventListener('click',()=>{ popover.hidden=true; canvas.focus({preventScroll:true}); });
-  function pauseForDialog() { gesture.cancel(); stopFrames(); }
+  function pauseForDialog() {
+    cameraKeys.clear(); gesture.cancel(); stopFrames();
+    experience?.suspend('dialog',true); deliveryDesk?.obscure(true);
+  }
   byId('guide-open').addEventListener('click',()=>{ guide.showModal(); pauseForDialog(); });
   byId('guide-close').addEventListener('click',()=>guide.close());
-  guide.addEventListener('close',()=>{ byId('guide-open').focus({preventScroll:true}); startFrame(); });
+  guide.addEventListener('close',()=>{
+    byId('guide-open').focus({preventScroll:true}); experience?.suspend('dialog',false);
+    deliveryDesk?.obscure(expanded || postcard.isOpen()); startFrame();
+  });
   for (const dialog of [guide,byId('postcard-dialog')]) {
     dialog.addEventListener('click',event=>{
       if (event.target!==dialog) return;
@@ -208,7 +289,8 @@
     expanded=value;
     viewer.classList.toggle('is-expanded',value);
     document.body.classList.toggle('expanded',value);
-    for (const e of document.querySelectorAll('.masthead, .intro, .ticket-wrap, .catalog')) e.inert=value;
+    for (const e of document.querySelectorAll('.masthead, .intro, .delivery-room, .play-desk, .ticket-wrap, .catalog')) e.inert=value;
+    deliveryDesk?.obscure(value || guide.open || postcard.isOpen());
     if (value) {
       viewer.setAttribute('role','dialog'); viewer.setAttribute('aria-modal','true');
     } else {
@@ -233,8 +315,12 @@
     if (seat) seating.turn(seat,dx,dy); else sim.rotate(view,dx,dy);
     manualCameraChanged();
   }
-  function zoom(factor) { sim.zoomBy(seat || view,factor); syncZoom(); clearHover(); startFrame(); }
+  function zoom(factor) {
+    if (!seat && view.auto) { sim.setOrbit(view,false); manualCameraChanged(); }
+    sim.zoomBy(seat || view,factor); syncZoom(); clearHover(); startFrame();
+  }
   function reset() {
+    cameraKeys.clear();
     if (seat) takeSeat('');
     overviewAuto=true;
     sim.resetView(view,!motion.matches,motion.matches);
@@ -259,7 +345,9 @@
     return pixel ? engine.pick(camera,...pixel) : 0;
   }
   function startFrame() {
-    if (engine && !frame && !document.hidden && !guide.open && !postcard.isOpen()) frame=window.requestAnimationFrame(render);
+    if (engine && !frame && !document.hidden && !guide.open && !postcard.isOpen() && !delivering && cafeVisible) {
+      frame=window.requestAnimationFrame(render);
+    }
   }
   function stopFrames() {
     if (frame) window.cancelAnimationFrame(frame);
@@ -268,7 +356,13 @@
   function render(now) {
     frame=0;
     if (!engine || document.hidden) return;
-    const dt=sim.step(seat || view,lastTime===null ? 0 : (now-lastTime)/1000);
+    const elapsed=lastTime===null ? 0 : Math.max(0,Math.min(.065,(now-lastTime)/1000));
+    if (cameraKeys.size && elapsed) {
+      const x=(Number(cameraKeys.has('arrowleft'))-Number(cameraKeys.has('arrowright')))*180*elapsed;
+      const y=(Number(cameraKeys.has('arrowup'))-Number(cameraKeys.has('arrowdown')))*160*elapsed;
+      if (x || y) rotate(x,y);
+    }
+    const dt=sim.step(seat || view,elapsed);
     lastTime=now;
     if (!motion.matches) {
       sceneTime+=dt;
@@ -283,10 +377,11 @@
       canvas.dataset.hovering=String(hover>0); pendingHover=null; lastPick=now;
     } else if (!seat && view.auto && hover && now-lastPick>600) clearHover();
     camera=currentCamera();
+    flushEnvironment();
     engine.draw(camera,sceneTime,hover,light,room);
     placeMarkers();
     byId('needle').setAttribute('transform','rotate('+((seat || view).yaw*180/Math.PI).toFixed(2)+' 16 16)');
-    if (!motion.matches || sim.cameraMoving(seat || view) || pendingHover) startFrame();
+    if (!motion.matches || cameraKeys.size || sim.cameraMoving(seat || view) || pendingHover) startFrame();
     else lastTime=null;
   }
   const gesture=PocketPlaces.gestures.attach(canvas,{
@@ -315,7 +410,11 @@
   canvas.addEventListener('keydown',e=>{
     if (!engine || guide.open || postcard.isOpen() || e.altKey || e.ctrlKey || e.metaKey) return;
     const key=e.key.toLowerCase();
-    if (Object.hasOwn(heldKeys,key)) heldKeys[key]();
+    if (key.startsWith('arrow') && Object.hasOwn(heldKeys,key)) {
+      if (!e.repeat && !cameraKeys.has(key)) { cameraKeys.add(key); heldKeys[key](); }
+      startFrame();
+    }
+    else if (Object.hasOwn(heldKeys,key)) heldKeys[key]();
     else if (Object.hasOwn(pressedKeys,key)) { if (!e.repeat) pressedKeys[key](); }
     else if (/^[0-9]$/.test(key)) {
       const slip=key==='0' ? 10 : Number(key);
@@ -325,13 +424,16 @@
     else return;
     e.preventDefault();
   });
+  canvas.addEventListener('keyup',e=>{ cameraKeys.delete(e.key.toLowerCase()); });
+  canvas.addEventListener('blur',()=>cameraKeys.clear());
+  window.addEventListener('blur',()=>cameraKeys.clear());
   document.addEventListener('keydown',e=>{
     if (postcard.isOpen() || guide.open) return;
     if (e.key==='Escape' && expanded) { toggleExpanded(false); e.preventDefault(); }
     else if (e.key==='Escape') popover.hidden=true;
   });
   document.addEventListener('visibilitychange',()=>{
-    if (document.hidden) { stopFrames(); gesture.cancel(); }
+    if (document.hidden) { cameraKeys.clear(); stopFrames(); gesture.cancel(); }
     else startFrame();
   });
   motion.addEventListener('change',()=>{
@@ -343,7 +445,8 @@
       visit.settle();
       world.moveFixtures(room,0,true);
       sim.settle(view); if (seat) sim.settle(seat);
-      street.setLight(light,light.mode,true);
+      if (light.target) street.setEnvironment(light,light.target.rain,light.target.night,true);
+      else street.setLight(light,light.mode,true);
       fan.setSpeed(room.fan,room.fan.mode,true); room.pouredAt=-Infinity;
     }
     syncOrbit(); startFrame();
@@ -352,6 +455,7 @@
   if (window.ResizeObserver) new window.ResizeObserver(resize).observe(stage);
 
   function unavailable(title,reason) {
+    cameraKeys.clear();
     engine=null; camera=null;
     visit.settle();
     world.moveFixtures(room,0,true);
@@ -373,8 +477,11 @@
         unavailable('WebGL is unavailable','Enable WebGL and hardware acceleration to see the café. The object index lets you read the illustrated slips and fill counter tickets.');
         return;
       }
-      scene ||= world.makeScene(); atlas ||= art.makeAtlas();
-      engine=renderer.createRenderer(gl,scene,atlas);
+      scene ||= world.makeScene();
+      if (atlas && atlasDirty) art.updateClock(atlas,room.clockMinutes);
+      atlas ||= art.makeAtlas(room.clockMinutes);
+      engine=renderer.createRenderer(gl,scene,atlas,{sun:room.sun});
+      environmentDirty=false; atlasDirty=false;
       byId('scene-error').hidden=true;
       canvas.tabIndex=0;
       for (const button of controls) button.disabled=false;
@@ -392,4 +499,16 @@
   });
   canvas.addEventListener('webglcontextrestored',initialize);
   initialize();
+  deliveryDesk=PocketPlaces.deliveryDesk.mount({
+    initialSky:neighbourhoodContext.snapshot(),weather:neighbourhoodContext.weather,
+    onBusy(active) {
+      delivering=active; experience.suspend('delivery',active);
+      if (active) stopFrames(); else startFrame();
+    },
+    onComplete:()=>experience.award('tea-courier')
+  });
+  if (window.IntersectionObserver) new window.IntersectionObserver(([entry])=>{
+    cafeVisible=entry.isIntersecting;
+    if (cafeVisible) startFrame(); else stopFrames();
+  }).observe(stage);
 })();

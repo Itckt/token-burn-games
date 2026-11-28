@@ -4,6 +4,10 @@
   const recorder = common ? require("./recorder.js") : root.Isobar.recorder;
   const field = common ? require("./field.js") : root.Isobar.field;
   const ui = common ? require("./ui.js") : root.Isobar.ui;
+  const FINISH_REASONS = {
+    "Stopped": "已停止記錄", "Two-minute limit reached": "已達兩分鐘上限",
+    "Life cycle finished": "生命週期已完成", "Finished before time change": "時間跳轉前已結束記錄"
+  };
 
   function mount({ get, listen, state, probe }) {
     const button = get("station-record"), download = get("station-export"), status = get("station-status");
@@ -15,11 +19,11 @@
       const active = recording();
       button.disabled = !online && !active;
       button.dataset.recording = String(active);
-      button.textContent = active ? "Stop recording" : (log ? "New log at " : "Record at ") + (probe.probing() ? "probe" : "eyewall");
-      let message = online ? "One sample per model second for up to two minutes." : "Recording needs WebGL playback.";
+      button.textContent = active ? "停止記錄" : "喺" + (probe.probing() ? "測點" : "眼壁") + (log ? "開新記錄" : "開始記錄");
+      let message = online ? "每個模擬秒採樣一次，最多記錄兩分鐘。" : "記錄功能需要 3D 畫面正常運作。";
       if (log) {
-        const activity = log.reason || (!online ? "Waiting for graphics" : state.playing ? "Recording" : "Waiting for playback");
-        message = activity + " · " + site + " at release · T+ " + ui.clock(log.start);
+        const activity = FINISH_REASONS[log.reason] || log.reason || (!online ? "等候畫面恢復" : state.playing ? "記錄中" : "等候開始播放");
+        message = activity + " · 起點：" + site + " · T+ " + ui.clock(log.start);
       }
       if (status.textContent !== message) status.textContent = message;
     }
@@ -32,7 +36,7 @@
       get("station-scale").textContent = String(ceiling);
       get("station-span").textContent = span + " s";
       get("station-rate").textContent = last.rain.toFixed(1);
-      get("station-elapsed").textContent = last.elapsed.toFixed(1) + " s · " + samples.length + (samples.length === 1 ? " sample" : " samples");
+      get("station-elapsed").textContent = last.elapsed.toFixed(1) + " s · " + samples.length + " 筆記錄";
       get("station-total").textContent = last.depth.toFixed(3);
       get("station-peak").textContent = log.peakWind.toFixed(1);
       get("station-low").textContent = log.lowPressure.toFixed(1);

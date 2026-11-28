@@ -73,6 +73,7 @@ class Element extends Events {
     for (const node of this.children) { yield node; yield* node.descendants(); }
   }
   querySelector(tag) { return [...this.descendants()].find(node => node.tag === tag) || null; }
+  getBoundingClientRect() { return {left:20, top:20, right:420, bottom:420, width:400, height:400}; }
   click() { if (!this.disabled) return this.emit('click'); }
   focus() { this.ownerDocument.activeElement = this; }
   showModal() { this.open = true; }

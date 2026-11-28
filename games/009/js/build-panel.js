@@ -39,6 +39,8 @@
   function mount({editor, rebuild, requestFrame, toast}) {
     const profile = byId("course-profile"), position = byId("piece-position");
     const height = byId("release-height"), applyHeight = byId("apply-height");
+    const rampDirection = byId("ramp-uphill");
+    let uphillRamp = false;
     let course, selected = -1, online = false, highlighted, highlightTimer;
 
     const cards = T.LIBRARY.map((piece, i) => {
@@ -83,6 +85,7 @@
 
     function refresh(available) {
       online = available;
+      if (rampDirection) rampDirection.disabled = !online;
       refreshHeight();
       const count = editor.layout.pieces.length;
       for (const card of cards) card.disabled = !online || count >= T.LIMIT;
@@ -136,7 +139,7 @@
     function insert(i, uphill) {
       if (!online) return;
       const piece = T.LIBRARY[i];
-      const type = uphill && piece.id === "ramp" ? "rise" : piece.id;
+      const type = (uphill || uphillRamp) && piece.id === "ramp" ? "rise" : piece.id;
       const index = selected < 0 ? editor.layout.pieces.length : selected;
       if (!editor.insert(index, type)) return toast("Track is full · " + T.LIMIT + " pieces");
       rebuild(names.get(type) + (selected < 0 ? " added" : " inserted"), selected < 0 ? -1 : selected + 1);
@@ -157,6 +160,18 @@
       const index = selected < 0 ? editor.layout.pieces.length - 1 : selected;
       if (editor.remove(index)) rebuild(selected < 0 ? "Last piece removed" : "Selected piece removed", selected);
     }
+    if (rampDirection) rampDirection.addEventListener("click", () => {
+      if (!online) return;
+      uphillRamp = !uphillRamp;
+      rampDirection.setAttribute("aria-pressed", String(uphillRamp));
+      rampDirection.textContent = uphillRamp ? "斜坡：上斜 ↑" : "斜坡：自動 ↓";
+      // A persistent touch control exposes the same forced-rise piece as Shift+2.
+      // The default ramp still climbs automatically when it reaches the table.
+      const ramp = cards.find(card => card.dataset.piece === "ramp");
+      ramp.setAttribute("aria-label", uphillRamp ? "Add uphill ramp" : "Add ramp");
+      ramp.title = uphillRamp ? "加入上斜軌道（2）；再按方向掣可還原。" :
+        T.LIBRARY.find(piece => piece.id === "ramp").description + " (2)";
+    });
     byId("move-earlier").addEventListener("click", () => move(-1));
     byId("move-later").addEventListener("click", () => move(1));
     byId("remove").addEventListener("click", remove);

@@ -132,6 +132,11 @@ function makePage(options={}) {
     setTimeout:(fn,delay)=>{const id=++next;timers.set(id,{at:now+delay,fn});return id;},
     clearTimeout:id=>timers.delete(id)
   });
+  // A page can share a supplied storage object with a later page to exercise
+  // persistence. A denied getter models browsers that block file:// storage.
+  if (options.storageError) {
+    Object.defineProperty(win,'localStorage',{get(){throw new Error('Storage access denied');}});
+  } else if (Object.hasOwn(options,'localStorage')) win.localStorage=options.localStorage;
   const context=vm.createContext(win);
   for(const file of scripts) {
     if(file==='js/app.js' && options.app===false) break;

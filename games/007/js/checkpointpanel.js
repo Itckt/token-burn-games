@@ -22,20 +22,21 @@ function bindTwistCheckpoints(session, byId, storage, restorePosition) {
       }
       preview.append(group);
     }
-    const count = record && record.moves.length + (record.moves.length === 1 ? " turn" : " turns");
-    caption.textContent = record ? record.name || count : "Empty";
-    const label = "Slot " + (index + 1) + ", " + caption.textContent + (record?.name ? ", " + count : "");
+    const count = record && record.moves.length + " 步";
+    caption.textContent = record ? record.name || count : "未儲存";
+    const label = "位置 " + (index + 1) + "，" + caption.textContent + (record?.name ? "，" + count : "");
     button.title = label;
     button.setAttribute("aria-label", label);
   }
 
   function refresh() {
-    const saved = !!shelf.get(selected), locked = session.trialActive;
+    const saved = !!shelf.get(selected), locked = session.trialActive || session.exerciseActive;
     name.disabled = save.disabled = locked;
     restore.disabled = clear.disabled = locked || !saved;
-    save.textContent = saved ? "Replace slot" : "Save position";
-    byId("checkpoint-help").textContent = locked ? "End the time trial to save or restore a position." :
-      "Save the last completed turn. Restore a slot to resume free play from there.";
+    save.textContent = saved ? "覆寫位置" : "儲存位置";
+    byId("checkpoint-help").textContent = session.exerciseActive ? "返回自由練習後，先可以儲存、載入或清除位置。" :
+      session.trialActive ? "結束計時賽後，先可以儲存或載入位置。" :
+      "儲存最後完成嘅一轉。載入之後，可以由嗰個位置繼續自由練習。";
   }
   function select(index) {
     selected = index;
@@ -48,7 +49,7 @@ function bindTwistCheckpoints(session, byId, storage, restorePosition) {
     const button = document.createElement("button"), label = document.createElement("span");
     const preview = document.createElement("span"), caption = document.createElement("strong");
     button.className = "checkpoint-slot";
-    label.textContent = "Slot " + (i + 1);
+    label.textContent = "位置 " + (i + 1);
     preview.className = "mini-net";
     preview.setAttribute("aria-hidden", "true");
     button.append(label, preview, caption);
@@ -60,25 +61,25 @@ function bindTwistCheckpoints(session, byId, storage, restorePosition) {
   select(0);
 
   save.addEventListener("click", () => {
-    if (session.trialActive) return;
+    if (session.trialActive || session.exerciseActive) return;
     const persisted = shelf.save(selected, name.value, session.history);
     renderSlot(selected);
     select(selected);
-    status.textContent = "Slot " + (selected + 1) + (persisted ? " saved on this device." : " saved for this session only.");
+    status.textContent = "位置 " + (selected + 1) + (persisted ? " 已儲存喺呢部機。" : " 只喺今次開啟保留。");
   });
   restore.addEventListener("click", () => {
     const record = shelf.get(selected);
-    if (record && !session.trialActive) {
-      restorePosition(record.moves, record.name || "Slot " + (selected + 1));
-      status.textContent = "Restored slot " + (selected + 1) + ".";
+    if (record && !session.trialActive && !session.exerciseActive) {
+      restorePosition(record.moves, record.name || "位置 " + (selected + 1));
+      status.textContent = "已載入位置 " + (selected + 1) + "。";
     }
   });
   clear.addEventListener("click", () => {
-    if (session.trialActive || !shelf.get(selected)) return;
+    if (session.trialActive || session.exerciseActive || !shelf.get(selected)) return;
     const persisted = shelf.clear(selected);
     renderSlot(selected);
     select(selected);
-    status.textContent = "Slot " + (selected + 1) + (persisted ? " cleared." : " cleared for this session only.");
+    status.textContent = "位置 " + (selected + 1) + (persisted ? " 已清除。" : " 只喺今次開啟清除。");
   });
   window.addEventListener("storage", event => {
     const editing = name.value !== (shelf.get(selected)?.name || "");
@@ -86,7 +87,7 @@ function bindTwistCheckpoints(session, byId, storage, restorePosition) {
     updated.forEach(renderSlot);
     if (updated.includes(selected)) {
       if (!editing) name.value = shelf.get(selected)?.name || "";
-      status.textContent = "The selected slot changed in another tab.";
+      status.textContent = "呢個位置啱啱喺另一個分頁改過。";
       refresh();
     }
   });

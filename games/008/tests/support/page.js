@@ -151,6 +151,7 @@ function mount(options = {}) {
   window.matchMedia = () => ({ matches: !!options.touch });
   window.devicePixelRatio = options.dpr || 1;
   Object.assign(window, { window, document, console, Math, Float32Array, Uint8Array });
+  if (options.storage) window.localStorage = options.storage;
   const context = vm.createContext(window);
   for (const src of scripts) vm.runInContext(fs.readFileSync(path.join(root, src), "utf8"), context, { filename: src });
   return page;

@@ -1,127 +1,215 @@
-# Loop Foundry
+# 彈珠街坊 — Loop Foundry
 
-Loop Foundry is an offline 3D marble-run workshop. Snap together ramps, banked corners, gap jumps, powered strips and full vertical loops. Choose a striped marble, set its launch speed and race your best time to the chequered flag.
+離線 3D 彈珠遊戲兼砌路工房。今版喺上一版基礎加入 **真實深水埗街區**：地政總署道路中線、樓宇外框同高度，配合可玩彈珠路線、香港時間同按日期計算嘅日照。原有街坊配送、準點挑戰、新手教學、物理、迴環、飛躍、重播、三珠競速同自由編輯保留。
 
-## Open the workshop
+## 點開？同原本一樣
 
-Keep `index.html`, `style.css`, and the `js` directory together. **Double-click `index.html`** in a modern browser with WebGL enabled. All geometry, shaders, interface icons, and piece previews are generated locally. The page runs directly from disk.
+1. **先解壓成個 ZIP**，唔好直接喺壓縮檔預覽入面開網頁。
+2. 保持成個資料夾完整，包括 `index.html`、`style.css`、`district.css`、`post.css` 同 `js/`。
+3. **雙擊 `index.html`**，用支援 WebGL 嘅現代瀏覽器開啟。
 
-1. Open **Kowloon Switchback**, the starting layout. Leave **Launch speed** at **10 m/s** and click **Drop marble**. The marble drops from the gate, descends two ramps, and rolls upside down through the loop.
-2. Try **5 m/s** on the same course and watch where the marble loses contact. Drag the scene to see the gap between the loop entrance and exit.
-3. Choose **Layouts → New blank track** to build your own. Each library piece snaps in at **Build at**, which starts at the finish. **Undo** restores the previous layout, including after a preset change.
+唔使安裝、唔使 build、唔使開 server、唔使登入，亦唔需要上網。沒有新增第三方 dependency。模型、材質、圖示同聲效全部由本地程式產生。
 
-Between lectures at HKBU, try sending three different finishes down the Kowloon course about two seconds apart. A clean trio earns a milk tea break.
+## 今輪新增：實景深水埗
 
-## Controls
+按頂欄 **「實景深水埗」**，就會進入 **415 × 440 米**嘅離線街區模型。預設係香港時間 **2026-11-26 14:00**，可以先用「街區全景」或者「正北鳥瞰」認路，再按「出閘行街」。兩條路線建議用 **10 模型單位/s** 起步；`V` 跟隨彈珠，`F` 對準賽道。
 
-Open **Controls** in the top bar for the in-page guide. Click or tab to the 3D view for shortcuts. Focused buttons support Enter and Space, and the speed slider supports the arrow keys.
+| 路線 | 真實街段 | 原始道路中線距離 | 圓角彈珠軌距離 | 預設單珠實際模擬到站 |
+| --- | --- | ---: | ---: | ---: |
+| 鴨寮尋寶線 | 鴨寮街 → 北河街 → 基隆街 | 467.84 m | 456.35 m | 約 26.30 秒 |
+| 福華電腦線 | 欽州街 → 福華街 → 北河街 | 437.74 m | 426.29 m | 約 29.77 秒 |
 
-| Action | Control |
+時間係遊戲模擬結果，唔係真實街道行程時間。道路線形來自有 ID 嘅政府資料；遊戲將街口圓角化，加入離模型地面 8.8 米嘅原創彈珠裝置。兩條線喺轉角相對來源中線最多內縮約 3.93 米，畫面同表格分開顯示原線距離同圓角距離。
+
+實景入面有以下可核對細節：
+
+- **55 條顯示道路折線**，來自 54 個來源 features。保留街道方向、街距、街口位置同中英文名，冇將街網扭成正南北方格。
+- **498 個完整建築物部分**，按真實凹多邊形外框同基底／頂部標高建立；包括平台同上蓋塔樓。496 個部分使用來源高度，2 個缺高度嘅臨時構築物有明確 3 米替代值標記。
+- **統一幾何比例：4 實地米 = 1 模型單位**，三個方向用同一比例。小地圖有北箭嘴、比例尺、路線同目前彈珠位置。
+- **北河街街市、黃金／高登商場區域、鴨寮街排檔街段**，有核對過嘅地址參考點／街段標記，唔會當成準確店門入口。
+- 參考香港白底黑字、英文上排中文下排嘅街牌；窗格、冷氣機、條紋簷篷、地舖色塊同屋頂設施由程式原創生成。
+- 「返回工房」會還原原本路線、現場彈珠、暫停狀態、出閘速度、原有挑戰及重播位置。城市路線唔會覆蓋工房藍圖，亦唔會誤領配送印章。
+
+城市內可以照用計時、ghost、重播、慢鏡同三珠競速。實景路線固定；想自由改路，按標題旁嘅「返回工房」。開其他預設路線或匯入藍圖亦會返回工房。重新開頁會回到原有工房，城市嘅當次運行同天氣選擇唔會跨頁面保存。
+
+### 香港時間、陽光同天氣
+
+四個離線預設係 **秋日下午、日落前、七月雨景、夜色**。時間滑桿由 **06:00 至 22:00 HKT（UTC+8）**，每格 6 分鐘；改時間會重算太陽高度同方位，更新光線、軌道／彈珠陰影、色溫、霧感、路面濕潤效果同夜間窗光。
+
+太陽用 NOAA 公布嘅 fractional-year 近似式計算，並用天文台 2026 年 11 月月曆核對。HKO 1991–2020 月份氣候平均獨立顯示：十一月平均氣溫 **22.2°C**、濕度 **72%**、每月雨量 **39.3 mm**；七月則係 **28.9°C、81%、385.8 mm**。
+
+**氣候平均唔係當日觀測或即時預報。** 雨紋、霧、濕地強度同夜間補光係遊戲美術設定；月雨量冇被換算成當刻落雨量。夜景保留實際太陽喺地平線以下嘅數值，但用人造補光保持可玩，冇假裝計咗月球位置。天氣唔改物理參數。
+
+### 哪部分係資料，哪部分係設計？
+
+| 項目 | 依據／範圍 |
 | --- | --- |
-| Drop the selected marble | **Drop marble** or **Space** |
-| Pause or resume | Pause/play button or **P** |
-| Play at quarter, half or normal speed | **Playback** in **Marble setup** |
-| Advance a paused run by 1/60 s | **Step** or **.** |
-| Start a three-marble pace heat | **Time trials → Start heat** or **H** |
-| Clear marbles and scores | Circular arrow beside pause or **C** |
-| Add straight, ramp, left bend, right bend, loop, S-bend | Click a card or press **1–6**, respectively |
-| Add a drive strip / brake strip | Click a card or press **7 / 8** |
-| Add a gap jump | **Gap jump** card or **9** |
-| Change the release height | Enter **Gate height** under **Build**, then **Apply** or **Enter** |
-| Review the last completed attempt | **Time trials → Replay last run** or **R** |
-| Inspect a replay | Drag its timeline, use **P** to play or pause, or **.** to step while paused |
-| Return to the live run | **Back to live**, **R** or **Escape** |
-| Show or hide the best-run ghost | **Race best ghost** in **Time trials**, or **G** |
-| Copy or open a portable track code | **Layouts → Track blueprints…** |
-| Force an uphill ramp | **Shift-click Ramp** or **Shift+2** |
-| Select an insertion point | Tap a piece in the scene, click the **Course profile**, or choose a section under **Build at** |
-| Reorder the selected piece | **Earlier** or **Later** beneath the profile |
-| Remove the selected piece, or the last piece when appending | Remove button or **Backspace** |
-| Undo / redo a track edit | History buttons, **Ctrl/Cmd+Z**, **Ctrl/Cmd+Shift+Z** |
-| Orbit | Drag with one pointer or use the **arrow keys** |
-| Zoom | Mouse wheel, two-finger pinch, or **+ / −** |
-| Fit the entire course | Fit button or **F** |
-| Switch viewpoint | Camera menu at lower left |
-| Follow a marble or return to the full course | **Follow marble** in the camera menu, or **V** to toggle |
-| Open / close keyboard help | **? / Escape** |
+| 街道位置、方位、接點 | 地政總署 Road Centreline，保留來源 ID |
+| 建築外框、基底、頂部 | 地政總署 Building；高度係 HKPD 大約標高 |
+| 地標位置 | 政府 ALS 地址參考點、食環署及旅發局對照；唔係入口測量 |
+| 日照方向 | 指定日期、香港時間同深水埗位置，按 NOAA 近似式計算 |
+| 月份溫度、濕度、雨量 | 天文台 1991–2020 氣候平均 |
+| 路闊、平面地形、彈珠軌、外牆色、店面、雨景 | 原創建模／遊戲假設；道路寬度未量測，地面用 HKPD +4 米平面 |
+| 樓宇陰影 | 較輕量嘅立面明暗，冇做完整城市逐幢投影；軌道／彈珠仍有動態陰影 |
 
-The blank layout includes a release gate and a finish bay. Add up to **48 pieces** between them. A downhill ramp stops at the minimum track height of 0.9 m. Placing another ramp there makes it climb. The length readout measures the full centreline, including the gate and finish bay.
+本版冇使用 OpenStreetMap 資料，亦冇使用或複製 Google Maps／Street View 圖片。全部城景係由幾何同原創材質畫出，唔係街景貼圖。街牌採系統字體近似官方排列，冇下載字體或照抄商店商標。
 
-The marble at the release gate previews the next queued heat entrant or the selected finish for a solo drop. Up to **24** released marbles can share a run. An occupied gate holds the next drop. Cross the blue halfway gate and the chequered line going forward to finish. The counter records each finish once, and the bay collects the marble shortly afterwards. A track edit starts a fresh run and clears its score. The layout and its undo history live in the current page session. A blueprint code lets you keep the layout for another session.
+### 真實資料來源及致謝
 
-## Physics and rendering
+**地理資料 © 香港特別行政區政府・地政總署（CSDI）。本項目承認政府、CSDI 及相關提供者對來源資料嘅知識產權。** 遊戲畫面亦有同一來源標示。擷取日期：2026-11-26。
 
-Each marble is a solid sphere with position, linear velocity, angular velocity, and quaternion orientation. Gravity acts at **9.81 m/s²**. The solver advances velocities and positions in fixed **1/180-second** steps. Normal impulses resolve impacts. Friction impulses at the point of contact turn sliding into rolling, visible in the painted stripe.
+| 官方來源 | 今版實際用法 |
+| --- | --- |
+| [地政總署道路中線](https://portal.csdi.gov.hk/csdi-webpage/metadata/landsd_rcd_1637310758814_80061/html) | 2026-11-10 資料集版本；EPSG:2326 原生米數坐標、街道名、接點、道路 ID |
+| [地政總署建築物](https://portal.csdi.gov.hk/csdi-webpage/metadata/landsd_rcd_1637211194312_35158/html) | 2026-11-19 資料集版本；完整建築部分輪廓同 HKPD 基底／頂部高度 |
+| [政府地址搜尋服務 ALS](https://data.gov.hk/en-data/dataset/hk-dpo-als_01-als)、[食環署設施位置](https://www.fehd.gov.hk/english/map/fehd_map_e.xml) | 街市同電腦商場地址參考點；北河街街市地址對照 |
+| [旅發局：高登及黃金](https://www.discoverhongkong.com/tc/place-to-go/travel.guide-golden-computer-centre-and-arcade.html)、[政府鴨寮街場地資料](https://fpf.ccidahk.gov.hk/en/location/detail.php?id=485) | 地標名稱、位置範圍、電子零件及排檔背景 |
+| [運輸署：深水埗行人專用街道](https://www.td.gov.hk/tc/transport_in_hong_kong/pedestrians/pedestrianisation/sham_shui_po/index.html) | 部分時間行人街段標記；唔當成即時封路狀態 |
+| [天文台 1991–2020 氣候平均](https://www.hko.gov.hk/en/cis/normal/1991_2020/normals.htm) | 月份氣溫、濕度、雨量同雲量數據 |
+| [天文台 2026 年 11 月月曆](https://www.weather.gov.hk/en/gts/astron2026/files/2026cal11.pdf)、[NOAA 太陽位置公式](https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF) | 日照近似計算同日出／日落回歸核對 |
+| [路政署 H2206D 街牌圖則](https://www.hyd.gov.hk/en/technical_references/standard_drawings/hyd_standard_drawings/doc/section_2/pdf/h2206d.pdf) | 白底黑字、中英排列同圓角風格 |
 
-The collision surface uses the same sampled channel profile as the visible track. A spatial grid narrows each sphere query to nearby triangles. The solver finds the closest point on each candidate face, edge, or corner and also handles sphere-to-sphere impacts, end stops, and the tabletop. An underpowered marble can stall or fall out of a loop. A fast one can overshoot a ramp or escape a bend.
+完整來源、原始摘錄、欄位定義、授權連結、資料限制同重現方法見 [GEODATA-SOURCES](docs/GEODATA-SOURCES.md) 及 [ATMOSPHERE-SOURCES](docs/ATMOSPHERE-SOURCES.md)。原創 [地理檢查圖](qa/ssp-geography.svg) 有兩條路線、原始中線、外框同尺度；佢係資料圖，唔係遊戲截圖。
 
-The raw WebGL renderer draws indexed meshes with directional lighting, filtered shadows, and procedural marble finishes. Piece previews use the same track geometry. The animation loop targets 60 fps with interpolated marble poses, an eased orbit camera, a bounded drawing resolution, and cached shadows. Frames stop when the camera settles and both the simulation and replay are idle. The page holds their clocks while hidden and restores the scene after a recoverable WebGL context loss.
+## 第一次玩：先送一單
 
-## Run the tests
+按畫面嘅 **「開始新手配送」**，或者上方 **「街坊挑戰」**。
 
-From this folder, use Node.js 22 or newer and run
+1. 新手由「深水埗 · 街市第一單」開始，7 m/s 已經可以成功。
+2. 按 **「出閘」**。滑鼠可以拖動鏡頭；手機可以雙指縮放。
+3. 按 **「跟隨」** 拉近粒珠。`P` 暫停，右邊 `½×` 睇慢鏡，`F` 返回全景。
+4. 到終點會顯示時間同印章；按 **「下一站」** 繼續。
+
+教學可以略過，亦可以喺工具欄底部按 **「再睇新手教學」** 重開。聲效預設關閉，按「聲效：關」可以開啟。
+
+## 新玩法一：街坊速遞
+
+完成上一站就解鎖下一站。每站最多三個印章，合共 12 個。
+
+| 站 | 地區／委託 | 玩法重點 | 兩章限時 | 三章額外條件 | 起步上限 |
+| --- | --- | --- | --- | --- | --- |
+| 01 | 深水埗 · 街市第一單 | 彎道控制，唔係越快越好 | 7.50 秒 | 起步 ≤ 8 m/s | 11 m/s |
+| 02 | 獅子山 · 山腳接力站 | 借加速帶同煞車帶幫手 | 10.30 秒 | 起步 ≤ 5 m/s | 10.5 m/s |
+| 03 | 九龍塘 · 迴環趕堂線 | 用細幅度調整掌握迴環 | 11.30 秒 | 起步 ≤ 9.5 m/s | 10.5 m/s |
+| 04 | 觀塘 · 天橋飛躍單 | 越過空隙，穩定落地 | 7.50 秒 | 起步 ≤ 10 m/s | 12 m/s |
+
+- **一章：** 成功過半程閘，再向前越過終點。
+- **兩章：** 同時喺限時內送到。
+- **三章：** 同時符合限時同較低起步力度。
+- 「慳力」只按遊戲發射速度判斷，唔係真實耗電或碳排放計算。
+- 每單只追蹤一粒指定彈珠；出閘時會記低速度，途中調滑桿唔會改返今次成績。
+- 中途改軌道會返回自由工房，唔再計該單獎勵；已攞印章會保留。
+
+## 新玩法二：準點送餐
+
+切換到 **「準點送餐」**，揀三條路線之一。呢個模式唔需要先解鎖配送關卡。
+
+| 交收單 | 目標時間 |
+| --- | --- |
+| 深水埗 · 奶茶啱啱好 | 7.30 秒 |
+| 獅子山 · 凍檸茶交收 | 9.90 秒 |
+| 觀塘 · 西多士飛橋 | 7.30 秒 |
+
+早到同遲到都計誤差。絕對誤差 **≤ 0.50 秒一章、≤ 0.25 秒兩章、≤ 0.10 秒三章**。畫面會寫明早／遲咗幾多。用速度掣 `±0.1` 同 `±0.5` 微調，或者睇重播比較。每條路線會保留最細嘅到站誤差。
+
+## 自由工房仍然完整保留
+
+「路線」可以開原有 Kowloon Switchback、Golden Hairpin、Lion Rock Relay、Podium Post，亦可以新建空白路線。最多 48 件軌道、24 粒彈珠；原有九種零件、編輯中段、升降出閘位、Undo／Redo、三珠競速、ghost 同重播全部保留。
+
+喺「砌路」點 **「斜坡：自動 ↓」**，可以切換強制上斜，觸控亦用到。原本 `Shift-click`／`Shift+2` 上斜方式保留。「自動」會優先落斜，去到最低高度就上斜，跟原有規則一樣。
+
+原有三珠賽喺自由工房「計時」入面，按 **Start heat**。配送挑戰每次只處理一單，唔會混入三珠賽。
+
+## 操作速查
+
+| 操作 | 控制 |
+| --- | --- |
+| 出閘 | 「出閘」／`Space` |
+| 暫停或繼續 | 暫停掣／`P` |
+| 清除今次運行及計時 | 圓形箭嘴／`C`；已攞印章保留 |
+| 微調速度 | 滑桿／`±0.1`／`±0.5` |
+| 慢鏡 | `¼×`／`½×`／`1×` |
+| 暫停時前進 1/60 秒 | Step／`.` |
+| 跟隨彈珠 | 「跟隨」／`V` |
+| 返回全景 | Fit／`F` |
+| 旋轉／縮放 | 拖動或方向鍵／滾輪、雙指或 `+`、`−` |
+| 加入零件 | 零件卡／`1–9` |
+| 強制上斜 | 方向掣／`Shift-click Ramp`／`Shift+2` |
+| 移除選中或最後一件 | Remove／`Backspace` |
+| Undo／Redo | 歷史掣／`Ctrl/Cmd+Z`、`Ctrl/Cmd+Shift+Z` |
+| 三珠競速 | 自由工房 Start heat／`H` |
+| 重播／返回現場 | Replay last run／`R`；`Escape` 返回現場 |
+| 開關最佳影子 | Race best ghost／`G` |
+| 詳細操作 | 「點樣玩」／`?` |
+
+文字框、選單、滑桿保留正常鍵盤操作。視窗失去可見狀態時，物理同重播會停鐘。
+
+## 保存、備份同藍圖
+
+- 自由工房每次改路會嘗試保存目前路線；同一瀏覽器、同一檔案位置再次開啟，可以恢復。
+- 進入挑戰前會另外備份當時嘅工房路線。挑戰中改路後，就算重新開頁，底部 **「還原挑戰前路線」** 都可以搵返嗰份備份。
+- 保存配送印章、準點最佳誤差、教學完成狀態同聲效偏好。
+- 彈珠位置、Undo 歷史、自由模式計時、ghost 同重播仍只喺本次頁面有效。
+- 本機保存被限制、私隱模式封鎖或空間不足時，遊戲繼續玩到，但跨次開啟保存可能唔可用；工具欄會如實顯示。
+- **重要自砌路線可用「路線 → 藍圖」複製代碼另外留底。** 搬資料夾、轉瀏覽器或清除瀏覽資料，都可能用唔返原本本機紀錄。
+- 匯入同目前完全一樣嘅藍圖唔會再清空運行、暫停狀態或重播。
+
+## 修正與視覺
+
+連續 6 秒模擬時間低於 0.12 m/s 嘅停滯彈珠會結束該次並回收，唔使等 90 秒先讓出閘口。重新滾動會重設停滯計時；一般 90 秒上限保留。
+
+主畫面顯示成功／失敗、時間同下一步建議，提供再試、重播、下一站。建議按狀態同路線類型提供，唔會假裝精確知道每次跌軌成因。
+
+新增本地程式生成嘅紅燈籠起點、天星綠琺瑯色門牌、竹棚式綁節、加闊終點棋盤格、較清楚嘅彈珠條紋同暖色工房介面。停低一刻嘅陰影快取亦已修正。
+
+## 開發與測試
+
+遊玩唔需要 Node。開發測試可用 Node.js 22 或以上，喺 project 資料夾執行：
 
 ```sh
 node tests/run.js
 ```
 
-The suite uses Node's built-in test runner, assertions, filesystem, and VM in a single process. It checks vector and matrix conventions, mesh indices and normals, piece joins, camera framing, edit history, collision impulses, rolling, fixed-step timing, marble collection, and complete runs through all four named layouts.
+只用 Node 內建工具，無 npm install。原本 143 項測試保留，另加原生坐標與高度、道路接點、真實輪廓避碰、兩條實景通關、日照、街牌投影、模型批次上限、時間／天氣控制、跨模式保存及 WebGL 恢復測試。結果與限制見 `docs/VALIDATION.md`。
 
-The integration tests load the scripts in the order declared by `index.html` and drive the actual workshop handlers with a small in-memory DOM and a recording WebGL context. They verify draw calls, buffer ownership, shader source structure, keyboard and pointer controls, scoring, and graphics recovery. GPU rasterization and display frame rate require a real graphics driver to measure.
+`tools/build-district-data.py` 只係可選資料重現工具，用 Python 標準函式庫從已包含嘅快照重新產生 JS。**玩家唔需要執行，唔係 build step。**
 
-## Source map
+測試環境使用記錄式 WebGL 同簡化 DOM；**實際 GPU 畫面、瀏覽器 CSS 排版、手機觸控手感及 FPS 未完成真瀏覽器實測**。WebGL 失敗提示、重試、context recovery 同原有解析度上限保留。
 
-| File | Responsibility |
+## 專案內容
+
+| 檔案／資料夾 | 用途 |
 | --- | --- |
-| `index.html`, `style.css` | Workshop layout, responsive controls, and help |
-| `js/math.js`, `js/camera.js` | Vector, matrix, quaternion, framing, orbit and follow calculations |
-| `js/track.js` | Parametric pieces, cross sections, layouts, and undo/redo |
-| `js/mesh.js` | Indexed channels, track hardware, flag, and spheres |
-| `js/physics.js` | Spatial indexing, rigid-body contacts, fixed stepping, and scoring |
-| `js/trials.js` | Swept timing gates, recent finishes and best-run records |
-| `js/replay.js`, `js/replay-panel.js` | Pose recording, ghost interpolation, replay transport and speed plot |
-| `js/heat.js` | Pace lineups, staggered releases and heat standings |
-| `js/blueprint.js` | Portable track codes and layout validation |
-| `js/render.js`, `js/icons.js` | WebGL programs, shadows, previews, and canvas-drawn interface icons |
-| `js/picking.js`, `js/scene-input.js` | Ray intersections with track meshes, tap selection, orbit and pinch gestures |
-| `js/build-panel.js` | Course profile, piece selection and library controls |
-| `js/panels.js` | Timing board, heat standings, bench tabs and blueprint controls |
-| `js/app.js` | Workshop controls, simulation clock, and graphics lifecycle |
-| `tests/` | Command-line test suites and their test doubles |
+| `index.html`, `style.css`, `district.css` | 本地入口、介面、響應式樣式 |
+| `js/` | 完整遊戲源碼，無外部下載 |
+| `js/street.js` | 新任務、評分、解鎖、保存與 session |
+| `js/street-panel.js` | 粵語教學、任務介面、回饋、可選聲效 |
+| `js/district*.js` | 內置地理資料、坐標轉換、真實街網路線、城景模型及介面 |
+| `js/atmosphere.js` | HKO 氣候常數、NOAA 日照近似、離線天氣外觀 |
+| `data/` | WGS84 GeoJSON、EPSG:2326 原始摘錄、地標參考回應 |
+| `tools/build-district-data.py` | 可選、無 dependency 嘅離線資料重現工具 |
+| `qa/ssp-geography.svg`, `qa/ssp-geography.png` | 原創地理檢查圖，非遊戲截圖 |
+| `tests/` | 原有及新增回歸測試 |
+| `CHANGELOG.md` | 5 個弱點、改動原因、相容性決定 |
+| `docs/VALIDATION.md` | 交付測試、校準數據、已知限制 |
+| `docs/GEODATA-SOURCES.md`, `docs/ATMOSPHERE-SOURCES.md` | 地理、氣候、日照、街牌來源及建模界線 |
+| `docs/ORIGINAL-TECHNICAL-NOTES.md` | 完整保留原版 README 作技術／歷史參考 |
 
-## Time trials and blueprints
+## Round 1 (Codex)
 
-**Try Lion Rock Relay.** Open it from **Layouts**, select **Time trials**, set **5 m/s** and drop a marble. The drive strip carries it through the loop. The brake strip slows it for the bend. A solo run takes about **10.15 s**. After it finishes, try **8 m/s**. Watch the stippled mint ghost and check how much of your lead at halfway survives the last two corners.
+**深水埗集印**係一程沿真街道送郵袋嘅彈珠挑戰。雙擊 `index.html`，按工房張路線卡上面嘅「打開集印郵路」，就可以喺黃昏嘅鴨寮街開始。頂欄「實景深水埗」亦可以揀郵路、時間同天氣。
 
-- **Active track pieces.** The chevrons on a drive strip mark a powered bed that builds forward speed toward 12 m/s. The paired bars on a brake strip slow a fast marble toward 4 m/s in either direction. Both act through contact with the centre bed. Their impulses change forward velocity and rolling spin together. An airborne marble coasts over them.
-- **Time trials.** Every course gets a blue split gate halfway along the centreline from release to flag. Each marble has its own clock. The board shows the newest drop, its split, the course best and the three most recent finishes. A table landing or a 90-second timeout ends an attempt. Crossing times are interpolated within the physics step.
-- **Best-run ghost.** Each new drop can race the fastest completed run available at launch. The ghost follows a path sampled 30 times per simulation second, including the exact finish position. It shares the pause control and takes up zero marble slots. **G** toggles its visibility. Clearing marbles or editing the layout resets the timing board and ghost.
-- **Portable blueprints.** In **Layouts → Track blueprints…**, choose a name for the exported copy and use **Copy code**. Paste a code into **Open a track code** to load the whole layout as one undoable edit. The code preserves piece order, forced uphill ramps and release height. If clipboard access is restricted, the page selects the code for your device’s Copy command. The relay’s complete code is `LF1/4/DPOBLSR/Lion Rock Relay`.
+1. **四站攞三印，再過終點**就交到件。可以先睇小地圖上面嘅 ① 至 ④，再按 **J** 或「開始集印」出閘。兩條線建議都係 10 模型單位/s。
+2. 睇住下一站嘅街名同距離。**白針入綠格時按 J 或點「蓋印」**得 60 分，中央金格得 100 分。每站有一次機會。入閘前嘅琥珀色範圍已經接受按鍵，喺呢度按會當太早。過咗綠格會漏印。
+3. `P` 可以暫停，`½×` 可以放慢練習。每次蓋印都有判定同分數，開咗聲效仲會有入格提示音。到終點會結算用時、印數同個人最佳。每條線分開記錄，滿分 400。送達後可以即刻接另一條線。
 
-The physics step now handles motion and contacts before reading the timing gates. A marble parked in the finish bay or crossing the line backwards can no longer earn a finish. Resuming uses the held pose for both the marble and its ghost. Failed shader and program allocations are released before a graphics retry.
+| 郵路 | 依次經過嘅印站 | 綠格 | 中央金格 |
+| --- | --- | ---: | ---: |
+| 鴨寮尋寶線 · 普通 | 桂林街口 → 鴨寮街排檔 → 汝州街口 → 北河街街市 | ±14 m | ±4 m |
+| 福華電腦線 · 進階 | 長沙灣道口 → 黃金／高登商場區 → 桂林街口 → 北河街口 | ±8 m | ±2.5 m |
 
-The expanded Node suite covers powered contact on rotated tracks, gate direction and order, sub-step finishes, overlapping attempts, ghost playback at different refresh rates, and blueprint round trips and rejection. The workshop tests also exercise clipboard fallback, undo after import and a race that survives graphics recovery.
+**地圖資料與鳴謝。** 隨附嘅街網同 498 個樓宇部分來自香港特別行政區政府地政總署 CSDI。街口印站取自相連道路嘅接點。街市同商場嘅地址點取自政府地址搜尋服務，以鴨寮街 × 北河街為原點，將 WGS84 經緯度換算成本地東、北米數，再投影到圓角軌道。印站係沿路設置嘅遊戲裝置。路線卡同城景列明底圖來源，並顯示社群鳴謝 **(c) OpenStreetMap contributors**。[地理資料說明](docs/GEODATA-SOURCES.md)
 
-## Round 2
+**畫面同效能。** 郵路加咗有編號嘅發光拱門、跟珠鏡頭同前景開窗效果，令粒珠經過高樓之間都睇得見。小地圖用實際樓宇輪廓，再疊上今程郵路。直軌只畫兩端，彎位、坡度同物理取樣保留。全區城景由 363,619 減到 320,899 個頂點，全景用 11 個繪圖批次。近鏡按 80 米街區略過視野外嘅建築。汝州街口測試視角提交 34,855 個城景三角形，全景係 166,917 個。
 
-For a quick race between classes in Kowloon Tong, open **Lion Rock Relay**, set **7 m/s**, focus the scene and press **H**. The 5, 7 and 9 m/s marbles all clear the loop. The last marble to leave the gate wins on elapsed time in about **9.70 s**.
-
-- **Edit the middle of a course.** The elevation profile plots channel height against distance travelled, so a loop shows its full climb and descent. Click a section or choose it under **Build at** to highlight the matching piece in 3D. Cards insert before the highlight, in the order you add them. Move it with **Earlier / Later**, remove it with **Backspace**, or choose **Finish** to resume appending. Each layout change is one undoable edit. Selecting a piece keeps the current race running.
-- **Run a pace heat.** The three entrants use the chosen speed and the speeds 2 m/s to either side, within the gate’s 0–16 m/s range. The lineup locks when the heat starts. Releases use two seconds of simulation time between entrants. If the gate or all 24 slots are occupied, the next entrant waits up to four extra simulation seconds. A missed start appears as **Gate blocked**. The board ranks finishers by their own elapsed times and shares places for times equal to the millisecond. Clear or edit the course to cancel a heat.
-- **Follow the action.** Press **V** for a close-up of the newest marble still racing. The camera eases around bends with a level horizon, and the readout shows the marble’s speed and height above the table. Drag or zoom during the chase. After collection the camera returns to the gate. **F** fits the whole course.
-- **Inspect a tumble.** Select **¼×** or **½×** under **Playback** to watch a marble lose contact with the loop. Pause and use **Step** or **.** to advance three physics ticks, exactly **1/60 s**. The marble, ghost, heat queue and timing gates all use that same simulation time.
-
-The solver now updates the timing board once per physics tick, after resolving contacts for every marble. This fixes the crash on the first step after a drop and lets the board order simultaneous finishers by the instant each crossed the flag. Graphics recovery also preserves follow zoom and the held race clock.
-
-The new Node tests cover middle edits at the 48-piece limit, profile picking, blocked and tied heats, releases between runs on an empty track, follow framing on portrait stages, and slow-motion and single-step timing. Page-level tests exercise the controls through real workshop handlers and recorded WebGL draws.
-
-## Round 3
-
-Try **Layouts → Podium Post**, a campus delivery run for an assignment due before lunch. At the original **4 m** gate height, a **7 m/s** drop falls short of the landing. At **10 m/s** the marble clears the gap and reaches the flag in **7.322 s**. Press **R** after either attempt to watch the takeoff again.
-
-- **Build a gap jump.** Card **9** adds a curved takeoff and a sloping landing deck with **2 m of open air** between them. Striped lips mark the edges. A short jump can strike the exposed end of the landing. A halfway gate in the gap stands on its own posts. The preset’s blueprint is `LF1/4/SJSBLS/Podium Post`.
-- **Pick a piece in 3D.** Tap the visible surface to highlight the piece and set **Build at**. The nearest track surface wins where pieces overlap. Tap the release bay to build at the start, or the tabletop or finish bay to append. Selection keeps the current run and its scores.
-- **Adjust the gate.** Enter a height from **0.9 to 12 m** and choose **Apply**. The profile and downstream ramps rebuild together. The change takes one undo step, and blueprints retain fractional heights.
-- **Review a run.** Finishes, table landings and timeouts each leave a replay of the most recently ended attempt. The speed graph marks the halfway crossing in gold. Scrub to see the marble’s stripe, speed and height, or use slow motion and **Step** to inspect a landing. **Back to live** restores the race and its heat queue at the instant you left them.
-
-The live renderer now interpolates rotation and position together, keeping the stripe in step with the rolling marble. Replay and ghost playback share the same 30 Hz position samples and exact endpoint. Node tests cover free flight, impacts against both jump lips, picking an inverted loop, precise seeks, and a heat held through replay. A graphics-recovery test checks the displayed replay pose after restoration.
+**驗證。** 喺本機行 `node tests/run.js`。新增測試核對兩份 GeoJSON 嘅全部坐標、印站位置、兩線實際物理滿分通關、早按漏印、暫停、重試、保存、重播、WebGL 恢復同繪圖批次。數量來自 Node 記錄式 WebGL，實機 FPS 仍待量度。

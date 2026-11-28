@@ -146,17 +146,20 @@
     const fraction = travel - Math.floor(travel);
     const strength = state.strength;
     const shear = 0.10 + 0.19 * strength;
-    const theta = drop.theta - state.phase - fraction * shear;
+    // Rain is released by the same tightening, twisting bands as the cloud
+    // billboards and radar. Only the fall adds tangential wind drift.
+    const radius = drop.r * radialScale(strength);
+    const theta = drop.theta + bandTurn(drop.r, state.phase, strength) - fraction * shear;
     const c = Math.cos(theta), s = Math.sin(theta);
     const y = (1 - fraction) * drop.height;
     const length = Math.min(drop.height - y + 0.008, drop.length * (0.80 + 1.50 * strength));
-    const slant = length * shear * drop.r / drop.height;
-    output[offset] = drop.r * c;
+    const slant = length * shear * radius / drop.height;
+    output[offset] = radius * c;
     output[offset + 1] = y;
-    output[offset + 2] = drop.r * s;
-    output[offset + 3] = drop.r * c - slant * s;
+    output[offset + 2] = radius * s;
+    output[offset + 3] = radius * c - slant * s;
     output[offset + 4] = y + length;
-    output[offset + 5] = drop.r * s + slant * c;
+    output[offset + 5] = radius * s + slant * c;
   }
 
   const api = { MAX_CLOUDS, MAX_RAIN, DEFAULT_SIGNAL, ARM_REACH, LEVELS, normalized, randomSource, makeState,

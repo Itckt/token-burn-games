@@ -78,12 +78,12 @@ test("Radar switches products, moves the antenna independently of the probe and 
     close(draw.uniforms.uPeakWind, storm.readings(state.strength, state.time).wind);
     close(draw.uniforms.uScale, storm.radialScale(state.strength));
     const v = doppler.velocity(point, site, field.sample(state, point).wind);
-    assert.equal(p.get("probe-radial").textContent, doppler.reading(v));
+    assert.equal(p.get("probe-radial").textContent, doppler.reading(v).replace(/ toward$/, " 朝向雷達").replace(/ away$/, " 遠離雷達"));
     assert.equal(p.frames.size, 0);
   };
   check(doppler.SITES.campus);
   p.data("site", "pier").click(); p.step(); check(doppler.SITES.pier);
-  assert.match(p.get("radar-coordinates").textContent, /40.0 km E · 55.0 km S/);
+  assert.match(p.get("radar-coordinates").textContent, /40.0 km 東 · 55.0 km 南/);
   for (const level of [1, 5, 10]) { p.input("signal", level); p.step(); check(doppler.SITES.pier); }
   p.get("radar-place").click(); p.step(); check(point);
   assert.equal(p.get("probe-radial").textContent, "—");
@@ -91,7 +91,7 @@ test("Radar switches products, moves the antenna independently of the probe and 
   assert.deepEqual(p.gl.draws.at(-1).uniforms.uSite, [point.x, point.z]);
   assert.equal(p.get("probe-radial").textContent, "—");
   p.get("radar-place").click(); p.data("probe", "wall").click(); p.step();
-  assert.match(p.get("probe-radial").textContent, /toward$/);
+  assert.match(p.get("probe-radial").textContent, /朝向雷達$/);
   p.data("layer", "grid").click(); p.step();
   assert.equal(p.gl.draws.at(-1).uniforms.uGrid, 0);
   assert.equal(p.gl.resources.length, resources); assert.equal(p.gl.uploads, uploads);

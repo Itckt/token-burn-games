@@ -398,3 +398,19 @@ test('a failed beacon link or partial cable car, beam or rig upload retires all 
     assert.equal(p.frames.size, 0);
   }
 });
+
+
+test('the edge resolve samples the actual scene pixel size through resizing and constrained render targets', () => {
+  const p = loadPage({reduced:true, width:1000, height:500, renderLimit:700});
+  p.ready(); p.tick();
+  for (const [width, height] of [[1000, 500], [390, 700], [0, 0]]) {
+    p.canvas.clientWidth = width; p.canvas.clientHeight = height;
+    p.win.emit('resize'); p.tick();
+    const screen = p.gl.draws.filter(draw => !draw.indexed);
+    const scene = screen.find(draw => draw.uniforms.uMirror?.[0] === 1);
+    const finish = screen.at(-1);
+    assert.deepEqual(finish.uniforms.uTexel, [1 / scene.viewport[2], 1 / scene.viewport[3]]);
+    assert.equal(finish.sampled.uImage, scene.output);
+    assert.equal(screen.length, 6, 'edge smoothing reuses the existing composite pass');
+  }
+});

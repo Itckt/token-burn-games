@@ -95,7 +95,7 @@
   function marble(p, v = [0,0,0], color = 0, number = 0) {
     const q = [0,0,0,1];
     return {p:p.slice(), prev:p.slice(), v:v.slice(), prevSpeed:length(v), spin:[0,0,0], q, prevQ:q, color,
-      number, run:Trials.attempt(p, v), age:0, prevAge:0, finishAge:0, tableAge:0, finished:false, onTable:false};
+      number, run:Trials.attempt(p, v), age:0, prevAge:0, finishAge:0, tableAge:0, stillAge:0, finished:false, onTable:false};
   }
   function staticContact(ball, normal, depth, rebound = 0.07, friction = 0.30) {
     ball.p = madd(ball.p,normal,depth);
@@ -203,6 +203,7 @@
     }
     clear() {
       this.balls = [];
+      this.collection = null;
       this.timing = new Trials.TimingBoard(this.course);
       this.heat = null;
       this.dropped = 0;
@@ -257,8 +258,12 @@
       for (let i=0; i<this.balls.length; i++) for (let j=i+1; j<this.balls.length; j++) {
         collideMarbles(this.balls[i],this.balls[j]);
       }
+      for (const ball of this.balls) {
+        ball.stillAge = length(ball.v) < Trials.STALL_SPEED ? ball.stillAge + dt : 0;
+      }
       this.timing.advance(this.balls,dt);
-      this.balls = this.balls.filter(b => b.age<Trials.TIME_LIMIT && b.finishAge<1.6 && b.tableAge<4);
+      this.collection?.advance(dt);
+      this.balls = this.balls.filter(b => b.run.state !== "stalled" && b.age<Trials.TIME_LIMIT && b.finishAge<1.6 && b.tableAge<4);
       this.dispatchHeat();
     }
     stepFrame() {

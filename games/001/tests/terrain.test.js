@@ -61,14 +61,15 @@ test('walking ascends continuously, stays on the deck behind its rails and desce
   assert.equal(canStand(34.7,18.5,world),false);
 });
 
-test('one short movement substep cannot cut through the rim of a round post',()=>{
+test('one short movement sweeps and slides around a round post without cutting through its rim',()=>{
   const post={bounds:{west:-2,east:2,north:-2,south:2},colliders:[{kind:'circle',x:0,z:0,r:.2}]};
   const state=sim.makeState([-.09,.519,0,0]);
   assert.ok(canStand(state.x,state.z,post) && canStand(.09,state.z,post));
   assert.equal(canWalk(state.x,state.z,.09,state.z,post),false);
   sim.move(state,.18,0,post);
-  close(state.x,-.09);
-  state.z=.521;
+  assert.ok(canStand(state.x,state.z,post));
+  assert.ok(state.x>0 && state.x<.09 && state.z>.52,'a grazing step follows the outside of the post');
+  state.x=-.09; state.z=.521;
   sim.move(state,.18,0,post);
   close(state.x,.09);
 });

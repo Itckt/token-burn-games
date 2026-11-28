@@ -8,10 +8,13 @@
   const { lunarOrbit } = dep("lunar");
   const { AU_KM } = dep("observations");
   const { J2000, DAY_MS, MIN_DAYS, MAX_DAYS, dateAt } = dep("time");
+  const { HKO_SITE } = common ? require("./hk-reference.js") : root.OrbitAtlas.hkReference;
+  const { SITES } = common ? require("./hk-geography.js") : root.OrbitAtlas.hkGeography;
   const sites = Object.freeze([
     { id: "kowloon", name: "Kowloon Tong", latitude: 22.34, longitude: 114.18, hours: 8 },
     { id: "cape", name: "Cape Town", latitude: -33.92, longitude: 18.42, hours: 2 },
-    { id: "dome", name: "Dome A, Antarctica", latitude: -80.37, longitude: 77.35, hours: 0 }
+    { id: "dome", name: "Dome A, Antarctica", latitude: -80.37, longitude: 77.35, hours: 0 },
+    SITES.harbour, SITES.astropark, HKO_SITE
   ].map(Object.freeze));
   const targets = Object.freeze([moon, sun, ...planets.filter(body => body.id !== "earth")]);
   const obliquity = radians(23.43929), cosTilt = Math.cos(obliquity), sinTilt = Math.sin(obliquity);

@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hant-HK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#141e23">
-  <title>Slipwake · Relay Yard</title>
+  <title>Slipwake · 西環實景貨場</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pilot.css">
   <script defer src="src/math.js"></script>
   <script defer src="src/arena.js"></script>
   <script defer src="src/pickup.js"></script>
@@ -20,7 +21,13 @@
   <script defer src="src/game.js"></script>
   <script defer src="src/tape.js"></script>
   <script defer src="src/mesh.js"></script>
+  <script defer src="src/site-data.js"></script>
+  <script defer src="src/courier.js"></script>
+  <script defer src="src/pilot.js"></script>
+  <script defer src="src/environment.js"></script>
   <script defer src="src/art.js"></script>
+  <script defer src="src/district.js"></script>
+  <script defer src="src/pilot-art.js"></script>
   <script defer src="src/effects.js"></script>
   <script defer src="src/controls.js"></script>
   <script defer src="src/renderer.js"></script>
@@ -28,6 +35,10 @@
   <script defer src="src/hud.js"></script>
   <script defer src="src/menus.js"></script>
   <script defer src="src/review.js"></script>
+  <script defer src="src/tutorial.js"></script>
+  <script defer src="src/site-guide.js"></script>
+  <script defer src="src/courier-ui.js"></script>
+  <script defer src="src/pilot-ui.js"></script>
   <script defer src="src/client.js"></script>
 </head>
 <body>
@@ -35,7 +46,7 @@
     <header class="topbar">
       <div class="brand" aria-label="Slipwake Arena Circuit">
         <canvas data-icon="brand" class="brand-mark" aria-hidden="true"></canvas>
-        <div><div class="wordmark">SLIPWAKE</div><div class="brand-sub">ARENA CIRCUIT</div></div>
+        <div><div class="wordmark">SLIPWAKE</div><div class="brand-sub">西環 · 實景貨場</div></div>
       </div>
       <div class="scoreboard" aria-label="Match scoreboard">
         <div class="score-side tide">
@@ -48,19 +59,33 @@
           <canvas data-icon="ember" aria-hidden="true"></canvas>
         </div>
       </div>
+      <div id="post-score" class="post-score post-only" aria-label="Courier shift">
+        <div><small>已送達 / POSTED</small><strong id="post-count">0 / 3</strong></div>
+        <div class="post-stamps" id="post-stamps" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div><small>限時 / SHIFT</small><strong id="post-clock">01:28</strong></div>
+      </div>
+      <div class="pilot-score pilot-only" aria-label="Harbour watch">
+        <div><small>靠泊 / CALLS</small><b id="pilot-count">0 / 3</b></div>
+        <div class="pilot-clock"><small id="pilot-watch">見習 / ELAPSED</small><b id="pilot-clock">00:00</b></div>
+      </div>
       <nav class="utilities" aria-label="Game settings">
+        <button id="motion" class="icon-button motion-button" type="button" title="減少水面、角色浮動及介面動態" aria-label="減少動態" aria-pressed="false">靜</button>
         <button id="audio" class="icon-button" title="Enable sound (M)" aria-label="Enable sound (M)" aria-pressed="false"><canvas data-icon="muted" aria-hidden="true"></canvas></button>
         <button id="pause" class="icon-button" title="Pause round (Esc)" aria-label="Pause round (Esc)" aria-pressed="false"><canvas data-icon="pause" aria-hidden="true"></canvas></button>
       </nav>
     </header>
 
-    <section id="field" class="field" aria-label="Relay Yard battlefield">
+    <section id="field" class="field" aria-label="西區公眾貨物裝卸區改編對戰場">
       <canvas id="arena" tabindex="0" aria-label="3D arena. Move with W A S D, aim with your mouse and hold the left button to fire.">A WebGL-capable browser is required to draw Relay Yard.</canvas>
       <div class="field-shade" aria-hidden="true"></div>
+      <div id="damage-flash" class="damage-flash" hidden aria-hidden="true"></div>
       <div class="location">
-        <div class="eyebrow"><i class="signal-ticks" aria-hidden="true"></i>Kowloon circuit</div>
-        <h1>Relay Yard</h1>
+        <div class="eyebrow"><i class="signal-ticks" aria-hidden="true"></i>西區公眾貨物裝卸區 · SAI WAN</div>
+        <h1>西環貨場</h1>
+        <div class="scene-weather"><span id="scene-time">12:00 HKT</span><span id="scene-climate">11 月平均 22.2°C · 東風 9.9 km/h</span></div>
+        <button id="site-open" class="site-open" type="button" title="打開真實地圖、日照與資料來源（G）">實景地圖 <kbd>G</kbd><span>↗</span></button>
         <div class="mode"><span class="mode-icon" aria-hidden="true">◆</span><span id="mode-name">Team skirmish</span><i></i> 3v3</div>
+        <div id="objective-hint" class="objective-hint">你係青綠隊。利用貨櫃掩護，擊倒對手攞分。</div>
         <div id="relay-status" class="relay-status" hidden></div>
         <div id="signal-status" class="signal-status" hidden>
           <div class="station-line"><strong id="signal-site"></strong><span id="signal-clock"></span></div>
@@ -74,32 +99,110 @@
         </div>
       </div>
       <aside class="radar" aria-label="Field radar. Circles mark allies, diamonds mark rivals, brackets mark your focus target and the flag marks your rally. A hexagon marks the core, a ring marks the station, a boxed cross marks supplies and twin rails mark the freight cart.">
-        <div class="radar-title"><span><i></i>Field radar</span><b>N ↑</b></div>
+        <div class="radar-title"><span><i></i>Field radar</span><b id="field-compass" title="真北方向；雷達以場地座標顯示"><span id="north-arrow">↑</span> N</b></div>
         <canvas id="radar" width="276" height="146" aria-hidden="true"></canvas>
         <div id="supply-status" class="supply-status" hidden><strong id="supply-site"></strong><span id="supply-state"></span></div>
         <button id="crew-sheet" class="roster-link" type="button" title="Open the crew sheet (C)"><canvas data-icon="roster" aria-hidden="true"></canvas><span>Crew sheet</span><kbd>C</kbd></button>
       </aside>
+      <div id="scene-plaques" class="scene-plaques" aria-hidden="true"></div>
+      <div id="scene-overview-note" class="scene-overview-note" hidden>西環岸線概覽 · 背景按真實座標縮尺 · 開局即返回近鏡</div>
+      <a id="map-credit" class="map-credit" href="SOURCES.html" target="_blank" rel="noopener">(c) OpenStreetMap contributors <span>· 實景縮尺改編</span></a>
       <div id="tags" aria-hidden="true"></div>
       <div id="damage-numbers" aria-hidden="true"></div>
       <div id="hitmark" hidden aria-hidden="true"></div>
+      <div id="combat-feedback" class="combat-feedback" role="status" hidden></div>
+      <div id="round-pressure" class="round-pressure" role="status" hidden></div>
+      <div id="health-warning" class="health-warning" hidden>血量偏低 · 入掩體，搵補給或用 Patch reel</div>
+      <div id="practice-target" class="practice-target" hidden aria-hidden="true">練習靶 ↓</div>
       <div id="feed" class="feed" aria-label="Recent knockouts, catches and deliveries"></div>
       <div id="respawn" class="field-notice" role="status" hidden><span>Runner offline</span><strong id="respawn-text"></strong></div>
       <div id="deployment" class="deployment">
+        <div class="scene-picker" role="group" aria-label="固定香港時間日照">
+          <span class="scene-picker-title">香港日照</span>
+          <button id="scene-noon" type="button" aria-pressed="true">午飯鐘 <b>12:00</b></button>
+          <button id="scene-golden" type="button" aria-pressed="false">收工前 <b>16:30</b></button>
+          <button id="scene-overview" class="scene-overview" type="button" aria-pressed="false">望闊啲 ↗</button>
+        </div>
+        <div class="welcome-row">
+          <button id="pilot-open" class="pilot-ticket" type="button" aria-label="西環引水 / Berth Pilot · Steer a launch to three berths">
+            <span><small>BERTH PILOT</small><strong>西環引水</strong><span>駕船靠泊 · Take the helm ↗</span></span>
+            <canvas id="pilot-ticket-art" width="240" height="92" aria-hidden="true"></canvas>
+          </button>
+          <button id="courier-open" class="post-ticket" type="button">
+            <span><small>HARBOUR POST</small><strong>西環空郵</strong></span>
+            <canvas id="post-ticket-map" width="128" height="42" aria-hidden="true"></canvas>
+            <span class="ticket-trip"><b id="post-ticket-length">840 m</b>單人 / Play ↗</span>
+          </button>
+        </div>
         <div class="mode-picker" role="group" aria-label="Match mode">
-          <button id="pick-skirmish" type="button" aria-pressed="true"><canvas data-icon="skirmish" aria-hidden="true"></canvas>Team skirmish</button>
-          <button id="pick-relay" type="button" aria-pressed="false"><canvas data-icon="relay" aria-hidden="true"></canvas>Relay run</button>
-          <button id="pick-signal" type="button" aria-pressed="false"><canvas data-icon="signal" aria-hidden="true"></canvas>Signal shift</button>
-          <button id="pick-freight" type="button" aria-pressed="false"><canvas data-icon="freight" aria-hidden="true"></canvas>Freight tug</button>
+          <button id="pick-skirmish" type="button" aria-pressed="true"><canvas data-icon="skirmish" aria-hidden="true"></canvas><span>碼頭對決<small>Team skirmish</small></span></button>
+          <button id="pick-relay" type="button" aria-pressed="false"><canvas data-icon="relay" aria-hidden="true"></canvas><span>核心速遞<small>Relay run</small></span></button>
+          <button id="pick-signal" type="button" aria-pressed="false"><canvas data-icon="signal" aria-hidden="true"></canvas><span>訊號爭奪<small>Signal shift</small></span></button>
+          <button id="pick-freight" type="button" aria-pressed="false"><canvas data-icon="freight" aria-hidden="true"></canvas><span>送飯推車<small>Freight tug</small></span></button>
+        </div>
+        <div class="round-settings"><p id="mode-description" class="mode-description">先攞 12 次擊倒就贏。新手可以先試呢個模式。</p>
+          <label class="rival-setting">3v3 對手 <select id="rival-skill" aria-label="Rival difficulty"><option value="friendly">友賽 · Friendly</option><option value="standard" selected>標準 · Standard</option><option value="expert">精英 · Expert</option></select></label>
         </div>
         <div class="launch-row"><span id="round-brief">First to 12 knockouts</span>
-          <button id="edit-deck" type="button">Edit deck</button>
-          <button id="deploy" class="deploy" title="Start with Enter, WASD or a click on the deck"><span class="deploy-arrow" aria-hidden="true"></span>Deploy <kbd>Enter</kbd></button>
+          <button id="practice-start" type="button">新手熱身 <span>6 個小練習 →</span></button>
+          <button id="edit-deck" type="button">揀戰術卡</button>
+          <button id="deploy" class="deploy" title="按 Enter、WASD 或點擊場地，直接開始"><span class="deploy-arrow" aria-hidden="true"></span>直接開局 <kbd>Enter</kbd></button>
+        </div>
+        <div class="quick-controls"><span><kbd>WASD</kbd> 行</span><span><kbd>滑鼠</kbd> 瞄準</span><span><kbd>左鍵</kbd> 射擊</span><span><kbd>Space</kbd> 衝刺</span></div>
+      </div>
+      <section id="post-hud" class="post-hud post-only" aria-label="Next delivery">
+        <div class="post-place"><span id="post-leg">NEXT DROP · 1 / 3</span><h2 id="post-name">堅尼地城游泳池</h2><strong id="post-en">Kennedy Town Swimming Pool</strong>
+          <div class="post-track" aria-hidden="true"><i id="post-progress"></i></div>
+          <div class="post-approach"><b id="post-range">206 m</b><span id="post-side">右線 / Right</span></div>
+        </div>
+        <div class="post-street"><span id="post-road-en">Shing Sai Road</span><b id="post-road">城西道</b></div>
+      </section>
+      <div id="post-callout" class="post-callout post-only"></div>
+      <section class="pilot-instruments pilot-only" aria-label="Berth approach">
+        <div class="pilot-order"><small id="pilot-leg">下一泊位 / NEXT BERTH</small><h2 id="pilot-ref">WD-06</h2>
+          <div class="pilot-leg-data"><b id="pilot-range">69 m</b><span id="pilot-course">西區公眾貨物裝卸區</span></div>
+        </div>
+        <div class="pilot-chart-frame"><canvas id="pilot-chart" width="360" height="210" aria-label="North-up harbour chart. The white boat is you. Numbered circles mark the calls."></canvas></div>
+      </section>
+      <div class="pilot-prompt pilot-only" id="pilot-prompt">
+        <div class="pilot-pointer" aria-hidden="true"><i id="pilot-pointer"></i></div>
+        <div><b id="pilot-action">W 開船 / Ahead</b><span id="pilot-detail">沿金箭嘴駛向泊位</span>
+          <div class="pilot-hold" id="pilot-hold" role="progressbar" aria-label="Mooring lines" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pilot-fill"></i></div>
         </div>
       </div>
+      <section id="coach" class="coach" aria-label="碼頭熱身教學" hidden>
+        <div class="coach-kicker"><span id="coach-step">熱身 1 / 6</span><span>安全練習 · 隨時可走</span></div>
+        <div class="coach-track" aria-hidden="true"><i id="coach-fill"></i></div>
+        <h2 id="coach-title"></h2>
+        <kbd id="coach-bind"></kbd><p id="coach-text"></p>
+        <p id="coach-progress" class="coach-progress" role="status" aria-live="polite"></p>
+        <div class="coach-actions"><button id="coach-next" type="button" disabled>下一步 →</button><button id="coach-skip" type="button">略過呢步</button><button id="coach-exit" type="button">返回揀模式</button></div>
+      </section>
       <noscript><div class="no-script">Enable JavaScript in your browser to play Slipwake.</div></noscript>
     </section>
 
     <footer class="dashboard">
+      <section class="pilot-console pilot-only" aria-label="Launch controls">
+        <div class="pilot-readout"><small>航速 / SPEED</small><b id="pilot-speed">0.0 kn</b></div>
+        <div class="pilot-readout"><small>真航向 / HDG</small><b id="pilot-heading">000°</b></div>
+        <div class="pilot-controls" role="group" aria-label="Hold keys or click controls to toggle. Click again to release.">
+          <button id="pilot-port" type="button"><kbd>A</kbd> 左 / Port</button>
+          <button id="pilot-ahead" type="button"><kbd>W</kbd> 前 / Ahead</button>
+          <button id="pilot-starboard" type="button"><kbd>D</kbd> 右 / Stbd</button>
+          <button id="pilot-astern" type="button"><kbd>S</kbd> 後 / Astern</button>
+          <button id="pilot-brake" type="button"><kbd>Space</kbd> 停船繫纜 / Brake &amp; tie</button>
+        </div>
+        <button id="pilot-help" type="button" class="guide-link"><kbd>?</kbd> 引水手冊</button>
+      </section>
+      <section class="post-console post-only" aria-label="Flight controls">
+        <div class="post-power"><small>電量 / BOOST</small><b id="post-speed">43 km/h</b><div class="post-track" id="post-battery" role="meter" aria-label="Boost charge" aria-valuemin="0" aria-valuemax="6" aria-valuenow="6"><i id="post-charge"></i></div></div>
+        <div class="post-keys">
+          <button id="post-left" type="button"><kbd>A</kbd> 左 / Left</button><button id="post-right" type="button"><kbd>D</kbd> 右 / Right</button>
+          <button id="post-boost" type="button" aria-pressed="false" title="Hold W or click to toggle boost"><kbd>W</kbd> 加速 / Boost</button><button id="post-brake" type="button" aria-pressed="false" title="Hold S or click to toggle airbrake"><kbd>S</kbd> 慢飛 / Brake</button>
+          <button id="post-drop" type="button"><kbd>Space</kbd> 交件 / Post</button>
+        </div>
+        <button id="post-help" type="button" class="guide-link"><kbd>?</kbd> 飛行手冊</button>
+      </section>
       <section class="runner-panel" aria-label="Your runner">
         <div class="portrait-frame"><canvas id="portrait" class="portrait-art" aria-hidden="true"></canvas></div>
         <div class="runner-stats">
@@ -114,14 +217,14 @@
           <div class="ability-icon"><canvas data-icon="driver" aria-hidden="true"></canvas></div>
           <div><div class="ability-name">Pulse driver</div><div class="bind"><kbd>LMB</kbd><span>Fire</span></div></div>
         </div>
-        <div id="dash-card" class="ability" title="Press Space to dash in your movement direction.">
+        <button id="dash-card" class="ability ability-button" type="button" title="按 Space 或點呢度衝刺。跟移動方向；停低時跟準星。">
           <div class="ability-icon"><canvas data-icon="dash" aria-hidden="true"></canvas><span class="cooldown"></span></div>
           <div><div class="ability-name">Slip dash</div><div class="bind"><kbd>Space</kbd><span>Dash</span></div></div>
-        </div>
-        <div id="pulse-card" class="ability pulse" title="Press E to damage and push back nearby opponents.">
+        </button>
+        <button id="pulse-card" class="ability ability-button pulse" type="button" title="按 E 或點呢度，震開附近對手。貨櫃會擋住。">
           <div class="ability-icon"><canvas data-icon="pulse" aria-hidden="true"></canvas><span class="cooldown"></span></div>
           <div><div class="ability-name">Arc pulse</div><div class="bind"><kbd>E</kbd><span>Burst</span></div></div>
-        </div>
+        </button>
       </div>
       <section class="deck-panel" aria-label="Tactic deck">
         <div class="deck-heading"><strong>Tactic deck</strong><div class="energy-line" title="Card energy"><span class="energy-label">Energy</span>
@@ -132,6 +235,9 @@
           <button id="card-2" class="deck-card" type="button"><kbd>2</kbd><canvas data-icon="patch" aria-hidden="true"></canvas><strong class="card-name">Patch reel</strong><span class="card-cost">2</span></button>
         </div>
         <div id="deck-note" class="deck-note">Next · Catch net</div>
+        <div id="chain" class="chain-strip" title="助攻、成功回彈或傳球各加一格；三格換一點能量，最多六點。">
+          <strong>碼頭連攜</strong><span class="chain-pips" aria-hidden="true"><i></i><i></i><i></i></span><span id="chain-value">0 / 3</span><small>→ +1 能量</small>
+        </div>
       </section>
       <div class="controls-panel">
         <div class="move-hint"><div class="wasd" aria-label="W A S D"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><span>Move</span></div>
@@ -139,13 +245,13 @@
           <div class="move-hint" title="Press R over open deck to rally your crew"><kbd>R</kbd><span id="rally-state">Rally crew</span></div>
           <div class="move-hint" title="Right-click a rival to focus fire. Right-click open deck to clear."><kbd>RMB</kbd><span id="focus-state">Focus fire</span></div>
         </div>
-        <button id="guide" class="guide-link"><kbd>?</kbd> Field guide</button>
+        <button id="guide" class="guide-link"><kbd>?</kbd> 玩法手冊</button>
       </div>
     </footer>
   </main>
   <div id="overlay" class="overlay" hidden>
     <section id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1">
-      <div class="dialog-kicker"><i class="signal-ticks" aria-hidden="true"></i><span>Relay Yard</span></div>
+      <div class="dialog-kicker"><i class="signal-ticks" aria-hidden="true"></i><span>Slipwake · Sai Wan</span></div>
       <h2 id="dialog-title"></h2>
       <div id="dialog-content"></div>
       <div id="dialog-actions" class="dialog-actions"></div>

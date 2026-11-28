@@ -2,7 +2,7 @@
   "use strict";
   const byId = id => document.getElementById(id);
   const seconds = time => time === null ? "—" : time.toFixed(3) + " s";
-  const stateLabels = {rolling: "Rolling", finished: "Finished", "off-track": "Off track", "timed-out": "Timed out"};
+  const stateLabels = {rolling: "Rolling", finished: "Finished", "off-track": "Off track", "timed-out": "Timed out", stalled: "Stalled"};
   const finishFor = color => FoundryRender.FINISHES[color] || FoundryRender.FINISHES[0];
   function write(el, value) {
     const text = String(value);
@@ -68,7 +68,7 @@
   }
 
   function benchTabs(refresh) {
-    const tabs = [byId("build-tab"), byId("trials-tab")];
+    const tabs = [byId("build-tab"), byId("trials-tab"), byId("play-tab")].filter(Boolean);
     function activate(tab) {
       for (const item of tabs) {
         const selected = item === tab;
@@ -84,12 +84,16 @@
         const key = event.key;
         if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(key)) return;
         event.preventDefault();
-        const next = key === "Home" ? tabs[0] : key === "End" ? tabs[1] : tabs[1 - index];
+        const next = key === "Home" ? tabs[0] : key === "End" ? tabs.at(-1) :
+          tabs[(index + (key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
         activate(next);
         next.focus();
       });
     }
-    return {showBuild() { activate(tabs[0]); }, showTrials() {
+    return {showBuild() { activate(tabs[0]); }, showPlay() {
+      const play = byId("play-tab");
+      if (play) activate(play);
+    }, showTrials() {
       const fromBuild = document.activeElement === tabs[0] || byId("build-panel").contains(document.activeElement);
       activate(tabs[1]);
       if (fromBuild) tabs[1].focus();
@@ -112,14 +116,14 @@
       return {row, place, name, speed, result};
     });
     const labels = {...stateLabels, queued: "Queued", waiting: "Gate held", blocked: "Gate blocked"};
-    function refresh(world, speed, color, online, reviewing = false) {
+    function refresh(world, speed, color, online, reviewing = false, speedUnit = "m/s") {
       const heat = world.heat;
       const rows = heat ? heat.standings() : FoundryHeat.lineup(speed, color, FoundryRender.FINISHES.length);
       for (const [i, entry] of rows.entries()) {
         const pos = positions[i], finish = finishFor(entry.color);
         write(pos.place, entry.place ? "#" + entry.place : "");
         write(pos.name, finish.name);
-        write(pos.speed, entry.speed + " m/s");
+        write(pos.speed, entry.speed + " " + speedUnit);
         let result = labels[entry.state] || "Ready";
         if (entry.state === "finished") result = seconds(entry.millis / 1000);
         else if (entry.state === "rolling" && (world.paused || reviewing)) result = "Paused";

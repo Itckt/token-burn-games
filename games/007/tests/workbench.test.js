@@ -31,12 +31,12 @@ function checkNet(page, moves) {
     }
     assert.ok(button.getAttribute("aria-label").includes(cells.slice(6).join(" ")));
   }
-  assert.equal(page.text("net-score"), matches + " / 54 matched");
+  assert.equal(page.text("net-score"), matches + " / 54 對色");
 }
 
 test("the editor validates without changing the puzzle, respects typing, and loads and inverts every preset", () => {
   const page = boot({ gl: null }), input = page.get("algorithm-input");
-  assert.equal(page.text("algorithm-feedback"), "4 turns");
+  assert.equal(page.text("algorithm-feedback"), "4 步");
   for (const key of ["r", "s", "z", " "]) assert.equal(page.key(key, input).defaultPrevented, false);
   for (const bad of ["", "R U (B X)2", "(RU)99999"]) {
     edit(page, bad);
@@ -44,16 +44,16 @@ test("the editor validates without changing the puzzle, respects typing, and loa
     assert.equal(input.getAttribute("aria-invalid"), String(bad !== ""));
     page.click("algorithm-play");
     assert.deepEqual(page.moves(), cube.STARTER.map(formatMove));
-    if (bad.includes("X")) assert.match(page.text("algorithm-feedback"), /Character 8/);
+    if (bad.includes("X")) assert.match(page.text("algorithm-feedback"), /第 8 個字/);
   }
   const examples = page.get("algorithm-presets").children;
-  assert.deepEqual(examples.map(b => b.textContent), PRESETS.map(p => p.name));
+  assert.deepEqual(examples.map(b => b.textContent), ["四步角塊循環", "棋盤花紋", "九龍來回線", "三角塊換位"]);
   examples.forEach((button, i) => {
     button.click();
     const moves = parse(PRESETS[i].text);
     assert.equal(input.value, PRESETS[i].text);
     assert.equal(button.getAttribute("aria-pressed"), "true");
-    assert.equal(page.text("algorithm-feedback"), moves.length + " turns");
+    assert.equal(page.text("algorithm-feedback"), moves.length + " 步");
     page.click("algorithm-invert");
     assert.deepEqual(parse(input.value), cube.inverseSequence(moves));
     page.click("algorithm-invert");
@@ -67,17 +67,17 @@ test("editor playback, both step controls, scrubbing and Keep position share the
   const planned = ["R", "U'", "R", "U'", "F2"];
   edit(page, "(RU′)2 F2");
   page.click("algorithm-play");
-  assert.equal(page.text("timeline-title"), "Algorithm steps");
-  assert.equal(page.text("puzzle-state"), "Playing");
+  assert.equal(page.text("timeline-title"), "公式步驟");
+  assert.equal(page.text("puzzle-state"), "示範中");
   assert.equal(page.get("review-bar").hidden, false);
   assert.deepEqual(page.moves(), planned.map(formatMove));
   edit(page, "L2");
   assert.ok(page.get("algorithm-play").disabled);
   assert.ok(page.get("cube-net").children.every(button => button.disabled));
   seek(page, 2);
-  assert.equal(page.text("solve-label"), "Resume");
+  assert.equal(page.text("solve-label"), "繼續");
   checkNet(page, [...cube.STARTER, ...planned.slice(0, 2)]);
-  assert.equal(page.get("review-position").getAttribute("aria-valuetext"), "2 of 5 turns complete");
+  assert.equal(page.get("review-position").getAttribute("aria-valuetext"), "已完成 2 / 5 步");
   page.click("solve");
   page.frame();
   page.frame(75);
@@ -88,7 +88,7 @@ test("editor playback, both step controls, scrubbing and Keep position share the
   assert.equal(page.text("sequence-label"), "1 / 5");
   page.click("step");
   page.settle();
-  assert.equal(page.text("puzzle-state"), "Paused");
+  assert.equal(page.text("puzzle-state"), "已暫停");
   assert.equal(page.text("sequence-label"), "2 / 5");
   page.click("end-review");
   assert.ok(page.get("review-bar").hidden);
@@ -100,7 +100,7 @@ test("editor playback, both step controls, scrubbing and Keep position share the
   assert.deepEqual(page.moves(), ["L2"]);
   page.click("solve");
   page.settle();
-  assert.equal(page.text("puzzle-state"), "Solved");
+  assert.equal(page.text("puzzle-state"), "已還原");
   checkNet(page, []);
 });
 
@@ -111,16 +111,16 @@ test("a finished solution can be reviewed back to its starting mix and replayed 
   const route = page.moves(), count = page.text("turn-count");
   assert.equal(page.get("replay").hidden, false);
   page.click("replay");
-  assert.equal(page.text("puzzle-state"), "Solving");
+  assert.equal(page.text("puzzle-state"), "還原中");
   assert.equal(page.text("turn-count"), "08");
   checkNet(page, cube.STARTER);
   page.settle();
   assert.deepEqual(page.moves(), route);
   assert.equal(page.text("turn-count"), count);
-  assert.equal(page.text("net-score"), "54 / 54 matched");
+  assert.equal(page.text("net-score"), "54 / 54 對色");
   seek(page, 0);
   assert.ok(page.get("back-step").disabled);
-  assert.equal(page.text("puzzle-state"), "Paused");
+  assert.equal(page.text("puzzle-state"), "已暫停");
   page.click("reset-cube");
   page.settle();
   assert.ok(page.get("review-bar").hidden && page.get("replay").hidden);
@@ -141,7 +141,7 @@ test("the unfolded net works without WebGL, honors Prime and Shift, and changes 
   page.settle();
   checkNet(page, ["B'"]);
   page.click("prime");
-  assert.match(face("D").getAttribute("aria-label"), /counterclockwise/);
+  assert.match(face("D").getAttribute("aria-label"), /逆時針/);
   face("D").click();
   page.settle();
   assert.deepEqual(page.moves(), ["B′", "D′"]);
@@ -194,10 +194,10 @@ test("missing worker reply envelopes and message decoding errors recover from th
     const worker = page.workers[0];
     if (failure === "decode") worker.messageError();
     else worker.reply(failure);
-    assert.equal(page.text("puzzle-state"), "Solving");
+    assert.equal(page.text("puzzle-state"), "還原中");
     assert.deepEqual(page.moves(), cube.inverseSequence(cube.STARTER).map(formatMove));
     page.settle();
-    assert.equal(page.text("puzzle-state"), "Solved");
+    assert.equal(page.text("puzzle-state"), "已還原");
   }
 });
 
@@ -205,7 +205,7 @@ test("editor effects follow the draft across presets, errors and inversion witho
   const page = boot({ gl: null }), counts = () =>
     ["effect-corners", "effect-edges", "effect-repeats"].map(id => page.text(id));
   assert.deepEqual(counts(), ["4", "3", "6×"]);
-  page.get("algorithm-presets").children.find(b => b.textContent === "Three corners").click();
+  page.get("algorithm-presets").children.find(b => b.textContent === "三角塊換位").click();
   assert.deepEqual(counts(), ["3", "0", "3×"]);
   edit(page, "[R:(U F)2]");
   const before = counts();
@@ -244,11 +244,11 @@ function checkTracker(page, moves, name) {
   assert.equal(page.get("piece-location").hidden, !info);
   if (!info) assert.equal(page.text("piece-location"), "");
   if (info) {
-    assert.ok(page.text("piece-location").includes(name + " at " + info.slot));
+    assert.ok(page.text("piece-location").includes(name + " 喺 " + info.slot));
     for (const s of info.stickers) {
-      assert.ok(page.text("piece-location").includes(s.home + " faces " + s.face));
+      assert.ok(page.text("piece-location").includes(s.home + " 色朝" + ({ U: "上", R: "右", F: "前", D: "下", L: "左", B: "後" })[s.face] + "（" + s.face + "）"));
       const face = page.get("cube-net").children.find(b => b.style.gridArea === s.face);
-      assert.ok(face.getAttribute("aria-label").includes("Tracked " + name));
+      assert.ok(face.getAttribute("aria-label").includes("追蹤緊 " + name));
     }
   }
   if (page.get("render-error").hidden) {

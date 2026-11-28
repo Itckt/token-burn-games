@@ -107,21 +107,27 @@ test("full slots and occupied gates defer a release and the next gap starts at t
   assert.equal(world.advance(10), 0);
 });
 
-test("a parked marble blocks queued runners within a bounded wait and pausing holds the deadline", () => {
+test("a stalled gate marble is recovered so later heat runners can launch, and pause holds both deadlines", () => {
   const world = new P.World(blank);
   world.spawn(0);
+  const parked = world.followBall;
   world.startHeat();
   world.paused = true;
   assert.equal(world.advance(500), 0);
   near(world.timing.clock, 0);
   assert.equal(world.heat.next, 0);
   world.paused = false;
-  for (let i = 0; i < 17 / P.DT && world.heat.pending; i++) world.step();
-  near(world.timing.clock, H.GATE_WAIT * 3 + H.GAP * 2);
+  for (let i = 0; i < 17 / P.DT && world.hasWork; i++) world.step();
+  assert.equal(parked.run.state, "stalled");
+  assert.ok(parked.age > 6 && parked.age < 7);
+  assert.equal(world.heat.entries[0].gateState, "blocked", "the first entrant keeps its four-second gate deadline");
+  near(world.heat.entries[1].releasedAt, parked.age);
+  near(world.heat.entries[2].releasedAt, parked.age + H.GAP);
   assert.deepEqual(world.heat.standings().map(entry => [entry.state, entry.place]),
-    [["blocked", null], ["blocked", null], ["blocked", null]]);
-  assert.equal(world.dropped, 1);
-  assert.equal(world.completed, 0);
+    [["finished", 1], ["finished", 2], ["blocked", null]]);
+  assert.equal(world.dropped, 3);
+  assert.equal(world.completed, 2);
+  assert.equal(world.hasWork, false);
   assert.equal(world.heat.active, false);
 });
 

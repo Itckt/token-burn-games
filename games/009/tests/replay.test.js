@@ -68,11 +68,11 @@ test("the replay and speed trace are deterministic at different wall rates for a
   }
 });
 
-test("a timed-out run keeps its bounded trace through collection and clears with the course records", () => {
+test("a stalled run keeps its bounded trace through collection and clears with the course records", () => {
   const world = finishRun(T.PRESETS.empty, 0, 30), record = world.timing.lastReplay;
-  assert.equal(record.state, "timed-out");
-  near(record.time, Trial.TIME_LIMIT);
-  assert.equal(record.path.length, Trial.TIME_LIMIT*Replay.SAMPLE_HZ+1);
+  assert.equal(record.state, "stalled");
+  assert.ok(record.time > Trial.STALL_LIMIT && record.time < Trial.STALL_LIMIT+1);
+  assert.equal(record.path.length, Math.ceil(record.time*Replay.SAMPLE_HZ)+1);
   assert.equal(world.balls.length, 0);
   near(Replay.pose(record,record.time).speed, 0, 1e-6);
   assert.equal(world.timing.best, null);

@@ -16,11 +16,19 @@
     {name:'A toast to go', items:[0,0,1], cash:50}
   ];
   const coins = [{value:10,stock:2},{value:5,stock:2},{value:2,stock:4},{value:1,stock:4}];
-  const fresh = (bill = 0) => ({bill, dish:[], settled:false});
+  function fresh(bill = 0, request) {
+    const state={bill,dish:[],settled:false};
+    if (request && Array.isArray(request.items) && request.items.length===menu.length &&
+      request.items.every(qty=>Number.isInteger(qty) && qty>=0) && Number.isInteger(request.cash) && request.cash>=0) {
+      state.request={name:String(request.name || 'Afternoon tea'),items:request.items.slice(),cash:request.cash};
+    }
+    return state;
+  }
+  const billFor = state => state.request || bills[state.bill];
   const subtotal = bill => bill.items.reduce((sum,qty,i)=>sum+qty*menu[i].price,0);
   const counted = state => state.dish.reduce((sum,value)=>sum+value,0);
   function balance(state) {
-    const bill = bills[state.bill];
+    const bill = billFor(state);
     return bill.cash-subtotal(bill)-counted(state);
   }
   function left(state,coin) { return coin.stock-state.dish.filter(value=>value===coin.value).length; }
@@ -62,6 +70,6 @@
       },parts.tillDrawer);
     });
   }
-  const api = {id, menu, bills, coins, fresh, subtotal, counted, balance, left, add, undo, settle, next, travel, build};
+  const api = {id, menu, bills, coins, fresh, billFor, subtotal, counted, balance, left, add, undo, settle, next, travel, build};
   if (local) module.exports=api; else PocketPlaces.till=api;
 })();

@@ -1,0 +1,656 @@
+{
+  "scope": "Native GLES replay of actual renderer command stream; not browser DOM or input QA",
+  "capturedAt": "2026-11-26T11:42:33.439Z",
+  "sourceSHA256": {
+    "renderer.js": "4facad5a7e86871e15e50db8045e86085105fd3e8663beb5f6a92b196fbd8d6d",
+    "shaders.js": "d75c45f8b0783835ea6c829ac2310dc56c0637057c117953c7a694252c8313bb",
+    "eastdam.js": "9136f64c3f40cf99f7b73473566fc4e78c340f135851bef4a21ef979e53156b6",
+    "eastdam-meshes.js": "7ab7ac7fe10146ed42bafe8face0b7bac54ea00a4d8695319aee56ec77de91c7",
+    "terrain.js": "6796946459c85f0b7c22210741b6ec8e577605435029c09632679fde23fa032b",
+    "simulation.js": "52fae866ad8c59b9a30b26e6a9b129f22ae9cda0ecde04d8da13ced7274aa159",
+    "hk-sun.js": "19c6c4d22852f17c4d88d03b8607c86806ecef93b7ca8796026c4f71bb0f5f93"
+  },
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "version": "OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1",
+  "shadingLanguage": "OpenGL ES GLSL ES 3.20",
+  "shaderPairs": [
+    {
+      "kind": "land",
+      "stages": [
+        {
+          "stage": "vertex",
+          "compiled": true,
+          "log": ""
+        },
+        {
+          "stage": "fragment",
+          "compiled": true,
+          "log": ""
+        }
+      ],
+      "linked": true,
+      "log": ""
+    },
+    {
+      "kind": "water",
+      "stages": [
+        {
+          "stage": "vertex",
+          "compiled": true,
+          "log": ""
+        },
+        {
+          "stage": "fragment",
+          "compiled": true,
+          "log": ""
+        }
+      ],
+      "linked": true,
+      "log": ""
+    },
+    {
+      "kind": "sky",
+      "stages": [
+        {
+          "stage": "vertex",
+          "compiled": true,
+          "log": ""
+        },
+        {
+          "stage": "fragment",
+          "compiled": true,
+          "log": ""
+        }
+      ],
+      "linked": true,
+      "log": ""
+    },
+    {
+      "kind": "rain",
+      "stages": [
+        {
+          "stage": "vertex",
+          "compiled": true,
+          "log": ""
+        },
+        {
+          "stage": "fragment",
+          "compiled": true,
+          "log": ""
+        }
+      ],
+      "linked": true,
+      "log": ""
+    },
+    {
+      "kind": "runoff",
+      "stages": [
+        {
+          "stage": "vertex",
+          "compiled": true,
+          "log": ""
+        },
+        {
+          "stage": "fragment",
+          "compiled": true,
+          "log": ""
+        }
+      ],
+      "linked": true,
+      "log": ""
+    },
+    {
+      "kind": "gate",
+      "stages": [
+        {
+          "stage": "vertex",
+          "compiled": true,
+          "log": ""
+        },
+        {
+          "stage": "fragment",
+          "compiled": true,
+          "log": ""
+        }
+      ],
+      "linked": true,
+      "log": ""
+    },
+    {
+      "kind": "shadow",
+      "stages": [
+        {
+          "stage": "vertex",
+          "compiled": true,
+          "log": ""
+        },
+        {
+          "stage": "fragment",
+          "compiled": true,
+          "log": ""
+        }
+      ],
+      "linked": true,
+      "log": ""
+    }
+  ],
+  "replayShaders": [
+    {
+      "id": 1,
+      "compiled": true,
+      "log": ""
+    },
+    {
+      "id": 2,
+      "compiled": true,
+      "log": ""
+    },
+    {
+      "id": 4,
+      "compiled": true,
+      "log": ""
+    },
+    {
+      "id": 5,
+      "compiled": true,
+      "log": ""
+    },
+    {
+      "id": 7,
+      "compiled": true,
+      "log": ""
+    },
+    {
+      "id": 8,
+      "compiled": true,
+      "log": ""
+    },
+    {
+      "id": 30,
+      "compiled": true,
+      "log": ""
+    },
+    {
+      "id": 31,
+      "compiled": true,
+      "log": ""
+    }
+  ],
+  "replayPrograms": [
+    {
+      "kind": "land",
+      "linked": true,
+      "log": ""
+    },
+    {
+      "kind": "sky",
+      "linked": true,
+      "log": ""
+    },
+    {
+      "kind": "water",
+      "linked": true,
+      "log": ""
+    },
+    {
+      "kind": "shadow",
+      "linked": true,
+      "log": ""
+    }
+  ],
+  "framebuffers": [
+    {
+      "id": {
+        "resource": 12
+      },
+      "status": "0x8cd5",
+      "complete": true
+    },
+    {
+      "id": {
+        "resource": 27
+      },
+      "status": "0x8cd5",
+      "complete": true
+    },
+    {
+      "id": {
+        "resource": 21
+      },
+      "status": "0x8cd5",
+      "complete": true
+    },
+    {
+      "id": {
+        "resource": 24
+      },
+      "status": "0x8cd5",
+      "complete": true
+    }
+  ],
+  "frames": [
+    {
+      "name": "eastdam-overview-1630",
+      "hour": 16.5,
+      "elapsed": 1,
+      "camera": {
+        "position": [
+          235,
+          235,
+          261
+        ],
+        "yaw": -0.7487173756407964,
+        "pitch": -0.575168965310693
+      },
+      "weather": [
+        0,
+        0
+      ],
+      "file": null,
+      "draws": 22,
+      "triangles": 276786,
+      "meanRGB": [
+        150.64992838541667,
+        163.90217447916666,
+        144.4783203125
+      ],
+      "rangeRGB": [
+        [
+          90,
+          227
+        ],
+        [
+          100,
+          219
+        ],
+        [
+          89,
+          193
+        ]
+      ],
+      "imageIncluded": false
+    },
+    {
+      "name": "eastdam-overview-1210",
+      "hour": 12.166666666666666,
+      "elapsed": 6,
+      "camera": {
+        "position": [
+          235,
+          235,
+          261
+        ],
+        "yaw": -0.7487173756407964,
+        "pitch": -0.575168965310693
+      },
+      "weather": [
+        0,
+        0
+      ],
+      "file": "eastdam-overview.png",
+      "draws": 22,
+      "triangles": 276786,
+      "meanRGB": [
+        149.98149088541666,
+        176.31519368489583,
+        160.55432942708333
+      ],
+      "rangeRGB": [
+        [
+          86,
+          212
+        ],
+        [
+          103,
+          218
+        ],
+        [
+          99,
+          202
+        ]
+      ],
+      "imageIncluded": true
+    },
+    {
+      "name": "eastdam-columns-1210",
+      "hour": 12.166666666666666,
+      "elapsed": 11,
+      "camera": {
+        "position": [
+          139.5484257360626,
+          48.24282263484381,
+          15.752383300981975
+        ],
+        "yaw": -0.7617805083924978,
+        "pitch": -0.21907530479015389
+      },
+      "weather": [
+        0,
+        0
+      ],
+      "file": "eastdam-columns.png",
+      "draws": 20,
+      "triangles": 209528,
+      "meanRGB": [
+        153.37162109375,
+        166.78887044270834,
+        135.87203287760417
+      ],
+      "rangeRGB": [
+        [
+          50,
+          233
+        ],
+        [
+          70,
+          230
+        ],
+        [
+          61,
+          207
+        ]
+      ],
+      "imageIncluded": true
+    },
+    {
+      "name": "eastdam-cave-1210",
+      "hour": 12.166666666666666,
+      "elapsed": 16,
+      "camera": {
+        "position": [
+          -126.00575991159641,
+          24,
+          181.12833803033527
+        ],
+        "yaw": 2.2789687838721715,
+        "pitch": -0.5155490074589791
+      },
+      "weather": [
+        0,
+        0
+      ],
+      "file": "eastdam-cave.png",
+      "draws": 20,
+      "triangles": 209528,
+      "meanRGB": [
+        93.07884440104166,
+        119.88446451822917,
+        108.04375813802083
+      ],
+      "rangeRGB": [
+        [
+          17,
+          205
+        ],
+        [
+          22,
+          218
+        ],
+        [
+          21,
+          202
+        ]
+      ],
+      "imageIncluded": true
+    },
+    {
+      "name": "eastdam-breakwater-1210",
+      "hour": 12.166666666666666,
+      "elapsed": 21,
+      "camera": {
+        "position": [
+          54,
+          61,
+          183
+        ],
+        "yaw": 1.1994780525256896,
+        "pitch": -0.4189458519161398
+      },
+      "weather": [
+        0,
+        0
+      ],
+      "file": null,
+      "draws": 20,
+      "triangles": 209528,
+      "meanRGB": [
+        132.3347021484375,
+        166.94177571614583,
+        156.672978515625
+      ],
+      "rangeRGB": [
+        [
+          53,
+          212
+        ],
+        [
+          107,
+          231
+        ],
+        [
+          74,
+          208
+        ]
+      ],
+      "imageIncluded": false
+    },
+    {
+      "name": "eastdam-memorial-1210",
+      "hour": 12.166666666666666,
+      "elapsed": 26,
+      "camera": {
+        "position": [
+          -222.41828621557977,
+          79,
+          177.8998546616036
+        ],
+        "yaw": -1.1659045405098132,
+        "pitch": -0.31718311673801497
+      },
+      "weather": [
+        0,
+        0
+      ],
+      "file": null,
+      "draws": 20,
+      "triangles": 209528,
+      "meanRGB": [
+        156.409267578125,
+        159.9028662109375,
+        135.96213704427083
+      ],
+      "rangeRGB": [
+        [
+          24,
+          242
+        ],
+        [
+          56,
+          246
+        ],
+        [
+          58,
+          204
+        ]
+      ],
+      "imageIncluded": false
+    },
+    {
+      "name": "eastdam-higher-home-1630",
+      "hour": 16.5,
+      "elapsed": 31,
+      "camera": {
+        "position": [
+          150,
+          205,
+          240
+        ],
+        "yaw": -0.6010737544977494,
+        "pitch": -0.4940474881858079
+      },
+      "weather": [
+        0,
+        0
+      ],
+      "file": null,
+      "draws": 22,
+      "triangles": 276786,
+      "meanRGB": [
+        150.44905924479167,
+        162.4777783203125,
+        143.45642903645833
+      ],
+      "rangeRGB": [
+        [
+          84,
+          226
+        ],
+        [
+          113,
+          215
+        ],
+        [
+          94,
+          190
+        ]
+      ],
+      "imageIncluded": false
+    },
+    {
+      "name": "eastdam-higher-home-1210",
+      "hour": 12.166666666666666,
+      "elapsed": 36,
+      "camera": {
+        "position": [
+          150,
+          205,
+          240
+        ],
+        "yaw": -0.6010737544977494,
+        "pitch": -0.4940474881858079
+      },
+      "weather": [
+        0,
+        0
+      ],
+      "file": null,
+      "draws": 22,
+      "triangles": 276786,
+      "meanRGB": [
+        151.51318196614582,
+        177.25083170572915,
+        160.765244140625
+      ],
+      "rangeRGB": [
+        [
+          82,
+          216
+        ],
+        [
+          116,
+          218
+        ],
+        [
+          103,
+          202
+        ]
+      ],
+      "imageIncluded": false
+    },
+    {
+      "name": "eastdam-corner-home-1630",
+      "hour": 16.5,
+      "elapsed": 41,
+      "camera": {
+        "position": [
+          235,
+          235,
+          261
+        ],
+        "yaw": -0.7487173756407964,
+        "pitch": -0.575168965310693
+      },
+      "weather": [
+        0,
+        0
+      ],
+      "file": null,
+      "draws": 22,
+      "triangles": 276786,
+      "meanRGB": [
+        150.63133138020834,
+        163.89119140625,
+        144.47283203125
+      ],
+      "rangeRGB": [
+        [
+          90,
+          227
+        ],
+        [
+          100,
+          216
+        ],
+        [
+          89,
+          191
+        ]
+      ],
+      "imageIncluded": false
+    },
+    {
+      "name": "eastdam-corner-home-1210",
+      "hour": 12.166666666666666,
+      "elapsed": 46,
+      "camera": {
+        "position": [
+          235,
+          235,
+          261
+        ],
+        "yaw": -0.7487173756407964,
+        "pitch": -0.575168965310693
+      },
+      "weather": [
+        0,
+        0
+      ],
+      "file": null,
+      "draws": 22,
+      "triangles": 276786,
+      "meanRGB": [
+        149.95257649739582,
+        176.299228515625,
+        160.54635904947918
+      ],
+      "rangeRGB": [
+        [
+          86,
+          212
+        ],
+        [
+          103,
+          218
+        ],
+        [
+          99,
+          202
+        ]
+      ],
+      "imageIncluded": false
+    }
+  ],
+  "errors": [],
+  "commands": 3036,
+  "scene": {
+    "seed": "ED-2026",
+    "gridSegments": 144,
+    "trees": 61,
+    "rocks": 41,
+    "waterRegions": 47,
+    "waterLevels": [
+      60.96,
+      0
+    ]
+  }
+}

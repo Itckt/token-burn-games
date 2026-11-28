@@ -130,7 +130,8 @@
       byId("relay-guidance").textContent = Math.round(Math.hypot(dx, dy, dz)) + " m " + turn + " · " + rise;
       if (run.started && !i) byId("relay-split").textContent = best ? "Best " + R.formatTime(best.at(-1)) : "First split ahead";
     }
-    return { configure, takeRequest, begin, advance, refresh, stop, get flight() { return run && !run.finished ? run : null; } };
+    return { configure, requestStart, takeRequest, begin, advance, refresh, stop,
+      get flight() { return run && !run.finished ? run : null; } };
   }
   A.flightPanel = { bindProbe, bindRelay };
 })(globalThis.FieldAtlas);

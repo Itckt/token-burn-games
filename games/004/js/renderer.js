@@ -172,6 +172,7 @@
       for (const p of Object.values(this.p)) gl.deleteProgram(p.id);
       for (const tex of [this.facades, this.noise, this.signs]) if (tex) gl.deleteTexture(tex);
       const meshes = new Set([this.world, this.tram, this.rotor, this.cabins, this.lanterns, this.cableCar, this.beam, this.rig,
+        this.realWorld, this.realFerry,
         ...this.fleet.map(v => v.mesh)]);
       for (const mesh of meshes) if (mesh) releaseMesh(gl, mesh);
       if (this.triangle) gl.deleteBuffer(this.triangle);
@@ -183,6 +184,10 @@
       this.facades=texture(gl,Textures.facadeAtlas(city.seed,this.textureLimit),0,this.facades);
       this.noise=texture(gl,Textures.noisePixels(city.seed+3,size),size,this.noise);
       this.world=uploadMesh(gl,City.buildWorld(city),this.world);
+    }
+    prepareReality() {
+      if(!this.realWorld) this.realWorld=uploadMesh(this.gl,root.HarbourRealWorld.buildWorld());
+      if(!this.realFerry) this.realFerry=uploadMesh(this.gl,root.HarbourRealWorld.buildFerry());
     }
     resize(width,height) {
       const gl=this.gl;
@@ -254,7 +259,7 @@
       const {range, slope, spread, aperture} = Beacon.optics;
       this.gl.uniform3fv(u.uLamp, Beacon.lamp);
       this.gl.uniform2fv(u.uSweep, scene.sweep);
-      this.gl.uniform4f(u.uOptics, range, slope, spread, aperture);
+      this.gl.uniform4f(u.uOptics, scene.real ? 0 : range, slope, spread, aperture);
     }
     drawEnvironment({shot, basis, lens}, scene, mirror, target) {
       const gl = this.gl, env = this.p.environment;
@@ -266,7 +271,9 @@
       gl.uniform1f(env.u.uMirror,mirror); gl.uniform1f(env.u.uPixel,2*lens[1]/target.h);
       const {boats} = scene;
       for (const [uniform,boat] of [[env.u.uFerryWake,boats[0]],[env.u.uLaunchWake,boats[1]],[env.u.uJunkWake,boats[2]]]) {
-        gl.uniform4f(uniform,boat.x,boat.z,Math.cos(boat.angle),Math.sin(boat.angle));
+        const sleeping=scene.real && boat.running===false;
+        const angle=scene.real && Number.isFinite(boat.travelAngle)?boat.travelAngle:boat.angle;
+        gl.uniform4f(uniform,sleeping?100000:boat.x,sleeping?100000:boat.z,Math.cos(angle),Math.sin(angle));
       }
       this.bind(mirror<0 ? this.noise : this.targets.reflection.texture,0,env.u.uReflection);
       this.bind(this.noise,1,env.u.uNoise);
@@ -278,17 +285,23 @@
       gl.useProgram(building.id); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
       gl.frontFace(mirror<0 ? gl.CW : gl.CCW);
       gl.uniformMatrix4fv(building.u.uProjection,false,projection); gl.uniform1f(building.u.uMirror,mirror);
+      gl.uniform1f(building.u.uSolarTime,scene.time);
       this.conditions(building.u, scene);
       this.beaconOptics(building.u, scene);
       gl.uniform4f(building.u.uHands, ...scene.clock.hands);
       gl.uniform1f(building.u.uBallLift, scene.clock.lift);
-      gl.uniform1f(building.u.uDialPixel, 2 * lens[1] / (target.h * Timehouse.dialRadius));
+      gl.uniform1f(building.u.uDialPixel, 2 * lens[1] / (target.h * (scene.real ? root.HarbourRealWorld.clockDialRadius : Timehouse.dialRadius)));
       gl.uniform2f(building.u.uCabin, 0, 0);
       gl.uniform1f(building.u.uTramDirection, tram.direction);
       this.bind(this.facades,0,building.u.uFacades); this.bind(this.signs,1,building.u.uSigns);
       gl.uniform4f(building.u.uModel,0,0,0,0); gl.uniform1f(building.u.uScale,1);
       gl.uniform3fv(building.u.uWheel, scene.sheaveTurn);
       gl.uniform2f(building.u.uHoist, 0, 0);
+      if(scene.real) {
+        this.drawMeshes(this.realWorld);
+        boats.slice(0,2).forEach(boat=>this.drawModel(this.realFerry,boat));
+        return;
+      }
       this.drawMeshes(this.world);
       this.drawModel(this.tram, tram);
       gl.uniform4f(building.u.uModel, Quay.wheel.x, Quay.wheel.y, Quay.wheel.z, 0);
@@ -332,6 +345,7 @@
       this.drawMeshes(this.lanterns, lamps);
     }
     drawLights(view, scene, mirror, target) {
+      if(scene.real) return;
       const gl = this.gl;
       gl.disable(gl.CULL_FACE);
       gl.enable(gl.BLEND);
@@ -377,6 +391,29 @@
       const view = {shot, basis, lens, projection};
       this.scenery(view,scene,-1);
       this.scenery(view,scene,1);
+      this.composite(time,weather);
+    }
+    renderReal(shot, conditions, vessels, power=1) {
+      this.prepareReality();
+      const aspect=this.canvas.width/this.canvas.height;
+      // RealTour's FOV is radians; the original Flight API uses degrees.
+      const half=Math.tan(shot.fov/2)/power;
+      const lens=[half*aspect,half],basis=M.cameraBasis(shot.eye,shot.aim,shot.up);
+      const near=Number.isFinite(shot.near)?M.clamp(shot.near,.05,40):.1;
+      const projection=M.multiply(M.perspective(2*Math.atan(lens[1]),aspect,near,650),M.viewMatrix(shot.eye,basis));
+      const minute=conditions.minute, hourAngle=M.wrap(minute,720)/720*M.TAU, minuteAngle=M.wrap(minute,60)/60*M.TAU;
+      const boats=[...vessels,{x:100000,z:100000,y:0,angle:0}];
+      const scene={real:true,time:minute*60,boats,weather:conditions.weather,twilight:conditions.twilight,
+        tide:conditions.tideWorld,sweep:[1,0],tram:{direction:1},sheaveTurn:[1,0,0],
+        clock:{hands:[Math.sin(hourAngle),Math.cos(hourAngle),Math.sin(minuteAngle),Math.cos(minuteAngle)],lift:0}};
+      const view={shot,basis,lens,projection};
+      // Magnitude identifies the dated world; the sign alone reflects geometry.
+      // This shares the seven WebGL 1 programs without exceeding 16 fragment uniforms.
+      this.scenery(view,scene,-2); this.scenery(view,scene,2);
+      this.composite(scene.time/30,scene.weather);
+    }
+    composite(time,weather) {
+      const gl=this.gl,t=this.targets,p=this.p,aspect=this.canvas.width/this.canvas.height;
       this.target(t.glow); gl.useProgram(p.extract.id);
       this.bind(t.scene.texture,0,p.extract.u.uImage); gl.uniform2f(p.extract.u.uTexel,1/t.scene.w,1/t.scene.h); this.screen();
       gl.useProgram(p.blur.id); this.target(t.blur); this.bind(t.glow.texture,0,p.blur.u.uImage);
@@ -384,6 +421,7 @@
       this.target(t.glow); this.bind(t.blur.texture,0,p.blur.u.uImage);
       gl.uniform2f(p.blur.u.uStep,0,1.5/t.glow.h); this.screen();
       this.target(null); gl.useProgram(p.finish.id); this.bind(t.scene.texture,0,p.finish.u.uImage);
+      gl.uniform2f(p.finish.u.uTexel, 1 / t.scene.w, 1 / t.scene.h);
       gl.uniform3fv(p.finish.u.uRain, [weather[1], time % 20000, aspect]);
       this.bind(t.glow.texture,1,p.finish.u.uBloom); this.screen();
     }

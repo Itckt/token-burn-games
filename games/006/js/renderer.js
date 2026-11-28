@@ -85,15 +85,19 @@
     const poses = new Float32Array(4 * (passengers.MAX_WAITING + 1));
     const chunks = new Map();
     let platform = null;
-    let previousChunk = null, idleTask = null, prepared = null, skyVisible = false;
+    let previousChunk = null, previousBack = null, firstChunk = 0, lastChunk = 0;
+    let idleTask = null, prepared = null, skyVisible = false;
     function cancelPreparation() {
       if (idleTask !== null) window.cancelIdleCallback(idleTask);
       idleTask = null; prepared = null;
     }
-    function stream(center) {
-      if (previousChunk === center) return;
-      previousChunk = center;
-      const first = center-3, last = center+10;
+    function stream(center, behind) {
+      if (previousChunk === center && previousBack === behind) return;
+      previousChunk = center; previousBack = behind;
+      // Keep the same fourteen sections, favouring the direction being
+      // viewed. At least three remain on either side for nearby windows.
+      const first = center-behind, last = first+13;
+      firstChunk = first; lastChunk = last;
       const ready = prepared;
       cancelPreparation();
       for (const [i,pair] of chunks) if (i<first || i>last) { release(pair); chunks.delete(i); }
@@ -126,8 +130,9 @@
       if (canvas.width !== w || canvas.height !== h) { canvas.width=w; canvas.height=h; }
       gl.viewport(0,0,w,h);
       const center = Math.floor(s.position/R.CHUNK);
-      stream(center);
       const trackX = R.trackOffset(s.position), heading = Math.atan(R.trackSlope(s.position));
+      const rearward = M.clamp((0.5 - Math.cos(heading + 0.105 + camera.yaw)) / 1.5, 0, 1);
+      stream(center, 3 + Math.round(7 * rearward));
       const sn = Math.sin(heading), cs = Math.cos(heading), motion = Math.min(1,s.speed/10);
       const sway = motion*Math.sin(s.position*0.31)*0.007;
       const eye = cameraMath.eye(camera, sway, motion*Math.sin(s.position*0.55)*0.004, trackX, cs, sn);
@@ -197,8 +202,8 @@
         draw(sky); gl.uniform1f(u.Sky,0);
       }
       gl.enable(gl.BLEND); gl.depthMask(false);
-      for (let i=center+10;i>=center;i--) drawChunk(i,chunks.get(i),'glass');
-      for (let i=center-3;i<center;i++) drawChunk(i,chunks.get(i),'glass');
+      for (let i=lastChunk;i>=center;i--) drawChunk(i,chunks.get(i),'glass');
+      for (let i=firstChunk;i<center;i++) drawChunk(i,chunks.get(i),'glass');
       drawCab('glass'); gl.depthMask(true); gl.disable(gl.BLEND);
     }
     return { render, cancelPreparation };

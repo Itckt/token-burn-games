@@ -33,7 +33,7 @@
   function mount(player, {toggle, play, seek}) {
     const open = byId("review-run"), scrub = byId("replay-scrub"), playButton = byId("replay-play");
     const marker = byId("replay-marker"), emptyHint = byId("replay-hint").textContent;
-    let lastRecord;
+    let lastRecord, lastUnit;
     open.addEventListener("click", toggle);
     byId("replay-exit").addEventListener("click", toggle);
     playButton.addEventListener("click", play);
@@ -41,18 +41,19 @@
       if (player.record) seek(Number(scrub.value) / Number(scrub.max) * player.record.time);
     });
 
-    function refresh(record, online) {
+    function refresh(record, online, speedUnit = "m/s") {
       const disabled = !record || !online;
       if (open.disabled !== disabled) open.disabled = disabled;
       setText("review-action", player.record ? "Return to live" : "Replay last run");
-      if (record === lastRecord) return;
+      if (record === lastRecord && speedUnit === lastUnit) return;
       lastRecord = record;
+      lastUnit = speedUnit;
       byId("replay-chart").hidden = !record;
       setText("replay-outcome", record ? stateLabels[record.state] : "");
       setText("replay-hint", record ? "#" + record.number + " " + finishFor(record.color).name : emptyHint);
       if (!record) return;
       const peak = Math.max(...record.speeds);
-      setText("replay-peak", peak.toFixed(1) + " m/s peak");
+      setText("replay-peak", peak.toFixed(1) + " " + speedUnit + " peak");
       setText("replay-duration", record.time.toFixed(3) + " s");
       setText("replay-split-mark", record.split === null ? "" : "Halfway " + record.split.toFixed(2) + " s");
       speedChart(byId("replay-trace"), record, peak);

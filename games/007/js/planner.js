@@ -1,15 +1,26 @@
 "use strict";
 
 function createTwistPlanner(session, changed) {
+  const WORKER_TIMEOUT_MS = 8000;
   let worker = null, workerURL = null;
+  let deadline = null, pendingTicket = null;
+
+  function clearDeadline() {
+    if (deadline !== null) window.clearTimeout(deadline);
+    deadline = pendingTicket = null;
+  }
 
   function release() {
+    clearDeadline();
     if (worker) worker.terminate();
     if (workerURL) URL.revokeObjectURL(workerURL);
     worker = workerURL = null;
   }
   function accept(ticket, moves) {
-    if (session.receiveSolution(ticket, moves)) changed();
+    if (session.receiveSolution(ticket, moves)) {
+      clearDeadline();
+      changed();
+    }
   }
   function useHistory(ticket) {
     if (session.mode === "planning" && ticket === session.ticket) {
@@ -41,6 +52,17 @@ function createTwistPlanner(session, changed) {
     changed();
     try {
       if (!worker) connect();
+      pendingTicket = job.ticket;
+      deadline = window.setTimeout(() => {
+        // A queued callback from an older request must never touch a new cube.
+        if (pendingTicket !== job.ticket) return;
+        if (session.mode !== "planning" || session.ticket !== job.ticket) {
+          clearDeadline();
+          return;
+        }
+        release();
+        useHistory(job.ticket);
+      }, WORKER_TIMEOUT_MS);
       worker.postMessage(job);
     } catch {
       release();

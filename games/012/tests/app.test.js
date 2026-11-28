@@ -149,6 +149,9 @@ test("canvas hit testing, double click, drag suppression and pointer cancellatio
   eqText(p,"profile-name","Earth"); assert.ok(!canvas.classList.contains("dragging"));
   canvas.emit("pointerdown",pointer); canvas.emit("pointercancel",pointer); canvas.emit("pointerup",pointer);
   eqText(p,"profile-name","Earth");
+  for (let tap = 0; tap < 2; tap++) {
+    canvas.emit("pointerdown",pointer); canvas.emit("pointerup",pointer);
+  }
   canvas.emit("dblclick",pointer); eqText(p,"view-name","Following Jupiter");
 });
 
@@ -162,7 +165,7 @@ test("wheel, pinch, zoom buttons, arrows and resize reach the camera and rendere
   }
   changed(()=>p.get("zoom-in").click()); changed(()=>p.get("zoom-out").click());
   changed(()=>assert.ok(canvas.emit("wheel",{deltaY:3,deltaMode:1}).defaultPrevented));
-  changed(()=>p.key("ArrowUp")); changed(()=>p.key("ArrowRight")); changed(()=>p.key("+")); changed(()=>p.key("-"));
+  changed(()=>p.key("ArrowUp", {target:canvas})); changed(()=>p.key("ArrowRight", {target:canvas})); changed(()=>p.key("+")); changed(()=>p.key("-"));
   const touch=(id,x)=>({button:0,pointerId:id,clientX:x,clientY:90});
   changed(()=>{
     canvas.emit("pointerdown",touch(1,170)); canvas.emit("pointerdown",touch(2,230));

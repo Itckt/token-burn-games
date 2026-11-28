@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hant-HK">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#131517">
-  <title>Twistlab — Cube simulator</title>
+  <meta name="theme-color" content="#0c191c">
+  <title>扭扭街 · Twistlab HK</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131517'/%3E%3Cpath d='m16 3 11 6-11 6L5 9Zm-12 9 10 6v11L4 23Zm14 6 10-6v11l-10 6Z' fill='%23c2f783'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="world.css">
   <script defer src="js/math.js"></script>
   <script defer src="js/cube.js"></script>
   <script defer src="js/notation.js"></script>
@@ -26,10 +27,48 @@
   <script defer src="js/trialpanel.js"></script>
   <script defer src="js/coach.js"></script>
   <script defer src="js/checkpointpanel.js"></script>
+  <script defer src="js/arcade.js"></script>
+  <script defer src="js/feedback.js"></script>
+  <script defer src="js/playroom.js"></script>
+  <script defer src="js/geography.js"></script>
+  <script defer src="js/streetroll.js"></script>
+  <script defer src="js/streetmesh.js"></script>
+  <script defer src="js/streetview.js"></script>
+  <script defer src="js/environment.js"></script>
+  <script defer src="js/sunset.js"></script>
+  <script defer src="js/rollpanel.js"></script>
+  <script defer src="js/scenery.js"></script>
+  <script defer src="js/worldpanel.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="post-ferry" viewBox="0 0 96 80">
+      <path fill="#f3d5a5" d="M0 0h96v80H0z"/><circle cx="72" cy="20" r="12" fill="#df794e"/>
+      <path fill="#bbab89" d="m0 41 9-4 8 1 9-6 14 5 10-2 13 5 12-3 10 2 11-4v13H0z"/>
+      <path fill="#518079" d="M0 45h96v35H0z"/><path d="M3 55h17m51 2h20M6 71h22m10-4h24m9-4h18m-29 10h21" stroke="#c8d4ad" stroke-width="1.5"/>
+      <path d="M9 50h78l-9 10H20z" fill="#254f48"/><path d="m14 50 5-14h57l6 14z" fill="#f6e6bc" stroke="#355b50" stroke-width="1.5"/>
+      <path d="M16 44h63m-60-9h57m-49-5h41M45 30v-9h6v9" fill="none" stroke="#30574d" stroke-width="3"/>
+      <path d="m24 37-1 5m8-5-1 5m8-5v5m8-5v5m8-5v5m8-5 1 5m6-5 2 5" stroke="#497269" stroke-width="3"/>
+      <path d="m26 34 1-4h41l3 4m-57 16h66" fill="none" stroke="#e9ce99" stroke-width="2"/>
+    </symbol>
+    <symbol id="post-opera" viewBox="0 0 96 80">
+      <path fill="#edcca0" d="M0 0h96v80H0z"/><circle cx="75" cy="18" r="11" fill="#dc7955"/>
+      <path d="M5 67h86v7H5zM10 39l28-21 38 14 12 11H10z" fill="#436d63"/>
+      <path d="m15 40 23-17 32 12m-47 3 15-11 22 8" fill="none" stroke="#b0b89a" stroke-width="1.6"/>
+      <path d="M14 65V43h13v-8c6 1 10-2 12-8h13c3 6 7 9 13 8v8h15v22z" fill="#f6e4ba" stroke="#755d46" stroke-width="1.6"/>
+      <path d="M25 65V48h7v17m6 0V51q0-10 9-10t9 10v14m6 0V48h7v17" fill="#6b5144"/>
+      <path d="M19 67h56M16 70h63M37 36h20" stroke="#b27050" stroke-width="2"/>
+      <path d="M27 50h3m33 0h4m-40 4q2 2 3 0m33 1q2-2 4 0" fill="none" stroke="#f0ca94"/>
+    </symbol>
+    <symbol id="post-gallery" viewBox="0 0 96 80">
+      <path fill="#ecd3ad" d="M0 0h96v80H0z"/><circle cx="72" cy="19" r="13" fill="#d77955"/>
+      <path fill="#8eac9e" d="m0 48 14-9 9 4 16-8 18 9 15-3 24 8v31H0z"/>
+      <path d="m12 35 49-12 24 10v29L36 74 12 61z" fill="#d6d4bd" stroke="#4e6964" stroke-width="1.7"/>
+      <path d="m13 41 23 11 48-12v8L36 60 13 49z" fill="#517c78"/>
+      <path d="m13 54 23 11 48-12m-48-9v28m9-32v30m10-32v29m10-32v30m10-32v29" fill="none" stroke="#758c82" stroke-width="1.5"/>
+      <path d="M2 76h27m31-4h32m-46 5h36" stroke="#cfdbbb" stroke-width="1.7"/>
+    </symbol>
     <symbol id="i-brand" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M16 1.5 29.5 9 16 16.5 2.5 9ZM1.7 11.6l12.7 7.1v12.5L1.7 24.1Zm15.9 7.1 12.7-7.1v12.5l-12.7 7.1Z"/><path d="m5.5 16.4 5.3 3v3.5l-5.3-3Zm15.4 5.8 5.4-3v3.5l-5.4 3Z" fill="#141719" stroke="none"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5.5c3.2-.9 6.2-.3 9 1.7 2.8-2 5.8-2.6 9-1.7v13c-3.2-.9-6.2-.3-9 1.7-2.8-2-5.8-2.6-9-1.7zM12 7.2v13"/></symbol>
     <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.5 7.2M4 4.7V10h5.3"/></symbol>
@@ -61,116 +100,244 @@
 
   <header class="topbar">
     <div class="bar-inner">
-      <div class="brand"><svg class="brand-symbol" aria-hidden="true"><use href="#i-brand"/></svg><span>Twistlab</span></div>
-      <nav class="navigation" aria-label="Workspace">
-        <button class="nav-item selected" id="nav-simulator" aria-current="page">Simulator</button>
-        <a class="nav-item" href="#cross-coach">Practice</a>
-        <a class="nav-item" href="#algorithm-input">Algorithms</a>
-        <a class="nav-item" href="#time-trial">Time trials</a>
-        <button class="nav-item" id="guide-open"><svg class="icon"><use href="#i-book"/></svg>Move guide</button>
+      <div class="brand"><svg class="brand-symbol" aria-hidden="true"><use href="#i-brand"/></svg><span>扭扭街</span><small class="brand-sub">TWISTLAB / HK</small></div>
+      <nav class="navigation" aria-label="遊戲導覽">
+        <button class="nav-item selected" id="nav-simulator" aria-current="page">扭計骰</button>
+        <a class="nav-item" href="#game-hub">街站挑戰</a>
+        <a class="nav-item" href="#world-panel">香港實景</a>
+        <a class="nav-item" id="nav-practice" href="#cross-coach">進階練習</a>
+        <button class="nav-item" id="guide-open"><svg class="icon"><use href="#i-book"/></svg>記號說明</button>
       </nav>
-      <span class="local-status"><span class="live-dot"></span>Local session</span>
+      <span class="local-status"><span class="live-dot"></span>離線遊戲室</span>
     </div>
   </header>
 
   <main class="workspace">
-    <div class="workspace-heading">
-      <div><div class="title-line"><h1>Cube simulator</h1><span class="size-tag" aria-label="3 by 3 by 3 cube">3 × 3 × 3</span></div>
-        <p>Turn the cube, rehearse an algorithm or study a solve one move at a time.</p></div>
-      <button class="quiet-button reset-button" id="reset-cube"><svg class="icon"><use href="#i-reset"/></svg>Reset cube</button>
+    <div class="workspace-heading street-heading">
+      <div class="street-intro"><div class="title-line"><h1>轉個彎，扭啱晒。</h1><span class="size-tag">3 × 3 × 3</span></div>
+        <p>跟住四步扭方塊，或者落街做一轉郵差。</p>
+        <button class="single-ticket" id="roll-open" aria-haspopup="dialog" aria-controls="roll-dialog"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>街角翻骰 · 四件自由派送 <b aria-hidden="true">→</b></button>
+      </div>
+      <button class="roll-ticket post-ticket" id="sunset-open" aria-haspopup="dialog" aria-controls="roll-dialog">
+        <svg id="roll-preview" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+        <span class="roll-ticket-copy"><small>KOWLOON / SUNSET POST</small><strong>日落郵班</strong><span>沿街蓋印，日落前翻骰送達。</span><b class="post-depart">出班 <span aria-hidden="true">↗</span></b></span>
+        <svg class="postage hero-postage" viewBox="0 0 96 80" aria-hidden="true"><use href="#post-ferry"/></svg>
+      </button>
     </div>
 
+    <section class="game-hub panel" id="game-hub" aria-label="玩法同目標">
+      <div class="hub-header">
+        <div class="mode-tabs" role="group" aria-label="揀玩法">
+          <button class="mode-tab" id="mode-free" aria-pressed="true"><span>01</span> 自由練習</button>
+          <button class="mode-tab" id="mode-route" aria-pressed="false"><span>02</span> 街站闖關</button>
+          <button class="mode-tab" id="mode-pattern" aria-pressed="false"><span>03</span> 霓虹拼色</button>
+        </div>
+        <div class="hub-actions"><button class="text-button" id="tour-start">新手跟住做</button><button class="quiet-button" id="sound-toggle" aria-pressed="false" title="本機合成短音效，可隨時關閉">音效：關</button><button class="quiet-button reset-button" id="reset-cube" title="還原方塊並返回自由練習" aria-label="還原方塊並返回自由練習"><svg class="icon"><use href="#i-reset"/></svg>重新開始</button></div>
+      </div>
+      <div class="challenge-body">
+        <div class="challenge-brief">
+          <p class="heading-eyebrow" id="challenge-eyebrow">慢慢扭，冇時間限制</p>
+          <h2 id="challenge-title">第一次玩？由四小步開始。</h2>
+          <p id="challenge-description">點一面就轉一格；拖曳只會轉視角。新手教學會帶你認識 R、R′ 同 U2。</p>
+          <p class="challenge-meta" id="challenge-progress">亦可以揀「街站闖關」，一關一個清楚目標。</p>
+        </div>
+        <div id="pattern-preview" class="pattern-preview" hidden>
+          <span class="target-caption">目標圖 · 每格字母代表原本顏色</span>
+          <div class="target-net" id="target-net" role="img" aria-label="要砌出嘅六面色格"></div>
+        </div>
+      </div>
+      <div class="challenge-toolbar" id="challenge-toolbar" hidden>
+        <div class="level-picker"><label for="challenge-level">揀一站</label><select id="challenge-level" aria-label="選擇關卡"></select></div>
+        <button class="quiet-button run-button" id="challenge-start">開檔挑戰</button>
+        <button class="quiet-button" id="challenge-retry" hidden>再試呢關</button>
+        <button class="quiet-button" id="challenge-hint" hidden>睇下一步</button>
+        <button class="quiet-button" id="challenge-apply" hidden>試呢一步</button>
+        <button class="quiet-button run-button" id="challenge-next" hidden>去下一站</button>
+        <button class="text-button" id="challenge-exit">返回自由練習</button>
+        <dl class="challenge-stats"><div><dt>你嘅步數</dt><dd id="challenge-turns">0</dd></div><div><dt>本站最佳</dt><dd id="challenge-stars">☆☆☆</dd></div></dl>
+      </div>
+      <p class="challenge-hint" id="challenge-hint-text" role="status" hidden></p>
+      <p class="challenge-result" id="challenge-result" role="status" hidden></p>
+    </section>
+
     <div class="studio">
-      <section class="viewport-card" aria-label="Cube viewport">
+      <section class="viewport-card" aria-label="3D 扭計骰">
         <div class="stage" id="stage">
+          <div id="place-scenery" class="place-scenery" aria-hidden="true"></div>
           <div class="registration" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <canvas id="cube-canvas" tabindex="0" aria-label="Interactive 3D cube. Drag to orbit, click a face to turn, or Alt-click a corner or edge between turns to track it."></canvas>
+          <canvas id="cube-canvas" tabindex="0" aria-label="3D 扭計骰。拖曳轉視角；點一面轉一格；U R F D L B 鍵轉指定面。"></canvas>
+          <div id="cube-cue" class="cube-cue" hidden><span>下一轉</span><b id="cube-cue-move"></b><small id="cube-cue-action"></small></div>
           <div class="stage-top">
-            <span class="view-label" id="view-label"><svg class="icon"><use href="#i-frame"/></svg><span id="view-name">Perspective</span></span>
+            <span class="view-label" id="view-label"><svg class="icon"><use href="#i-frame"/></svg><span id="view-name">立體視角</span></span>
             <span class="trial-stage" id="trial-stage" hidden aria-hidden="true"><svg class="icon"><use href="#i-timer"/></svg><b id="trial-stage-time">0:00.00</b><span id="trial-stage-code"></span></span>
             <div class="view-tools">
-              <button class="icon-button explode-button" id="explode-view" aria-label="Exploded view" aria-pressed="false" title="Separate the pieces for inspection"><svg class="icon" aria-hidden="true"><use href="#i-explode"/></svg><span>Explode</span></button>
-              <button class="icon-button letters-button" id="sticker-letters" aria-label="Show sticker letters" aria-pressed="false" title="Show home-face letters on all stickers">Aa</button>
-              <button class="icon-button" id="reset-view" aria-label="Reset camera view" title="Reset view (Home)"><svg class="icon"><use href="#i-view"/></svg></button>
-              <button class="icon-button" id="expand-view" aria-label="Expand viewport" aria-controls="stage" aria-pressed="false" title="Expand viewport"><svg class="icon"><use id="expand-icon" href="#i-expand"/></svg></button>
+              <button class="icon-button explode-button" id="explode-view" aria-label="分開方塊睇結構" aria-pressed="false" title="分開方塊睇結構"><svg class="icon" aria-hidden="true"><use href="#i-explode"/></svg><span>拆開睇</span></button>
+              <button class="icon-button letters-button" id="sticker-letters" aria-label="顯示每格顏色字母" aria-pressed="false" title="每格加上原本面嘅字母，唔使單靠顏色">Aa</button>
+              <button class="icon-button" id="reset-view" aria-label="視角歸位" title="視角歸位（Home）"><svg class="icon"><use href="#i-view"/></svg></button>
+              <button class="icon-button" id="expand-view" aria-label="放大遊戲畫面" aria-controls="stage" aria-pressed="false" title="放大遊戲畫面"><svg class="icon"><use id="expand-icon" href="#i-expand"/></svg></button>
             </div>
           </div>
           <div class="stage-bottom">
-            <svg id="axes" viewBox="0 0 68 58" role="img" aria-label="Camera orientation axes">
+            <svg id="axes" viewBox="0 0 68 58" role="img" aria-label="視角方向座標軸">
               <g id="axis-x"><line/><text>X</text></g><g id="axis-y"><line/><text>Y</text></g><g id="axis-z"><line/><text>Z</text></g>
               <circle cx="31" cy="32" r="2.5" fill="#acb4b5"/>
             </svg>
-            <div class="view-hint"><svg class="icon"><use href="#i-mouse"/></svg><span>Drag to orbit</span><i></i><span>Scroll to zoom</span></div>
+            <div class="view-hint"><svg class="icon"><use href="#i-mouse"/></svg><span>拖曳睇另一面</span><i></i><span>點面轉一格</span></div>
           </div>
-          <div class="render-error" id="render-error" role="alert" hidden><svg class="icon"><use href="#i-view"/></svg><h2>3D view unavailable</h2><p id="render-error-text">Enable WebGL or hardware acceleration in your browser, then reopen this file.</p><a href="#cube-net" id="net-shortcut">Use the face net</a></div>
+          <div class="render-error" id="render-error" role="alert" hidden><svg class="icon"><use href="#i-view"/></svg><h2>3D 畫面暫時開唔到</h2><p id="render-error-text">請開啟瀏覽器嘅 WebGL／硬件加速，再重開檔案；亦可以用六面圖繼續玩。</p><a href="#cube-net" id="net-shortcut">用六面圖繼續玩</a></div>
         </div>
         <dl class="readouts">
-          <div><dt>Puzzle state</dt><dd><span class="state-dot" id="state-dot"></span><span id="puzzle-state">Mixed</span></dd></div>
-          <div><dt>Turn count</dt><dd class="mono" id="turn-count">08</dd></div>
-          <div><dt>Last turn</dt><dd class="mono" id="last-turn">U′</dd></div>
+          <div><dt>而家狀態</dt><dd><span class="state-dot" id="state-dot"></span><span id="puzzle-state">未還原</span></dd></div>
+          <div><dt>歷史總步數</dt><dd class="mono" id="turn-count">08</dd></div>
+          <div><dt>上一轉</dt><dd class="mono" id="last-turn">U′</dd></div>
         </dl>
+        <div class="place-strip">
+          <div class="place-name"><strong id="place-name">尖沙咀 · 鐘樓海旁</strong><small id="place-name-en">TSIM SHA TSUI</small></div>
+          <div class="place-clock"><strong id="place-clock">香港時間</strong><small id="place-clock-note">按裝置時鐘 · UTC+8</small></div>
+          <a class="text-button" href="#world-panel">地圖 · 天氣 · 尋寶 ↗</a>
+        </div>
       </section>
 
       <aside class="deck panel" aria-labelledby="deck-title">
-        <h2 class="deck-title" id="deck-title"><span class="deck-icon"><svg class="icon"><use href="#i-sliders"/></svg></span>Control deck</h2>
+        <h2 class="deck-title" id="deck-title"><span class="deck-icon"><svg class="icon"><use href="#i-sliders"/></svg></span>落手扭</h2>
+        <section class="tour-card" id="tour-card" aria-labelledby="tour-title" hidden>
+          <p id="tour-step" class="heading-eyebrow">新手跟住做 · 1 / 4</p>
+          <h3 id="tour-title">試吓右面</h3>
+          <p id="tour-copy"></p>
+          <div class="tour-actions"><button class="quiet-button run-button" id="tour-action">試吓 R</button><button class="text-button" id="tour-retry">由頭學</button><button class="text-button" id="tour-exit">略過</button></div>
+        </section>
         <div class="actions">
-          <button id="scramble" class="action primary"><svg class="icon"><use href="#i-shuffle"/></svg><span>Scramble</span><kbd>S</kbd></button>
-          <button id="solve" class="action secondary"><svg class="icon"><use id="solve-icon" href="#i-play"/></svg><span id="solve-label">Auto-solve</span><kbd>Space</kbd></button>
+          <button id="scramble" class="action primary"><svg class="icon"><use href="#i-shuffle"/></svg><span>打亂</span><kbd>S</kbd></button>
+          <button id="solve" class="action secondary"><svg class="icon"><use id="solve-icon" href="#i-play"/></svg><span id="solve-label">自動還原</span><kbd>Space</kbd></button>
         </div>
         <div class="speed-section">
-          <div class="section-label"><label for="speed">Playback speed</label><output for="speed" id="speed-value">1×</output></div>
-          <input id="speed" type="range" aria-label="Playback speed" aria-valuetext="1 times" min="0" max="4" step="1" value="2">
+          <div class="section-label"><label for="speed">示範速度</label><output for="speed" id="speed-value">1×</output></div>
+          <input id="speed" type="range" aria-label="示範播放速度" aria-valuetext="1 倍速" min="0" max="4" step="1" value="2">
         </div>
         <div class="faces-section">
-          <div class="section-label"><h3>Face turns</h3><div class="turn-modifiers" role="group" aria-label="Turn modifiers">
-            <button id="prime" class="prime-button" aria-pressed="false" title="Reverse face turns"><svg class="icon"><use href="#i-prime"/></svg>Prime</button>
-            <button id="half" class="prime-button" aria-pressed="false" title="Toggle half turns (2)">Half</button>
+          <div class="section-label"><h3>揀一面轉</h3><div class="turn-modifiers" role="group" aria-label="轉動方向">
+            <button id="prime" class="prime-button" aria-pressed="false" title="逆時針轉 90 度；亦可按住 Shift"><svg class="icon"><use href="#i-prime"/></svg>逆時針</button>
+            <button id="half" class="prime-button" aria-pressed="false" title="半轉 180 度（2 鍵切換）">半轉 2</button>
           </div></div>
           <div class="face-grid" id="face-grid"></div>
+          <div class="turn-feedback" id="turn-feedback"><span id="pending-turns">準備好</span><span id="input-hint">方向以正對該面為準</span></div>
+          <button class="text-button" id="show-net">睇六面圖 ↗</button>
         </div>
       </aside>
     </div>
 
+    <section class="world-panel panel" id="world-panel" aria-labelledby="world-title">
+      <div class="world-heading">
+        <div><p class="heading-eyebrow">香港實景筆記 · 兩個街角，慢慢睇</p><h2 id="world-title">一塊方塊，兩段街景。</h2><p>點地標讀細節，或者跟線索集齊四張印章。睇地圖唔會改動你扭緊嗰局。</p></div>
+        <div class="world-tabs" role="group" aria-label="揀實景地區">
+          <button id="world-tst" aria-pressed="true">尖沙咀海旁<small>TSIM SHA TSUI</small></button>
+          <button id="world-ymt" aria-pressed="false">油麻地街角<small>YAU MA TEI</small></button>
+        </div>
+      </div>
+      <div class="world-layout">
+        <div class="world-map-column">
+          <div class="world-map-frame">
+            <svg id="world-map" viewBox="0 0 600 400" role="group" aria-labelledby="world-map-title world-map-description">
+              <title id="world-map-title">香港實際道路同建築物位置</title>
+              <desc id="world-map-description">北向上。編號地標可以點選，亦可以用下面嘅地標按鈕。道路中心線及建築輪廓來自地政總署。</desc>
+              <g id="world-map-features"></g>
+              <g id="world-map-pins"></g>
+              <g id="world-map-guide"></g>
+            </svg>
+          </div>
+          <p class="map-caption" id="world-map-caption">實際道路中心線＋建築佔地輪廓；北向上，比例尺按米計。線寬及標記尺寸為易讀而調整。</p>
+          <p class="map-caption map-community">地圖社群鳴謝 · (c) OpenStreetMap contributors</p>
+          <details class="street-list"><summary>本圖街道（中英名）</summary><ul id="world-roads"></ul></details>
+          <div class="landmark-list" id="landmark-list" role="group" aria-label="地標列表"></div>
+        </div>
+        <div class="world-info">
+          <article class="place-card" aria-labelledby="landmark-title">
+            <p class="heading-eyebrow" id="landmark-kicker">地標筆記</p><h3 id="landmark-title">尖沙咀鐘樓</h3><p id="landmark-en"></p>
+            <ul id="landmark-facts"></ul>
+            <p class="place-distance" id="landmark-distance"></p>
+            <div class="place-source" id="landmark-sources"></div>
+          </article>
+          <div class="field-game" aria-labelledby="field-title">
+            <p class="heading-eyebrow">新玩法 · 實景尋寶</p><h3 id="field-title">四張地標印章</h3>
+            <p id="field-clue">睇材料、方向同歷史線索，再點地圖上嘅地標。答錯可以再試，冇倒數。</p>
+            <p id="field-result" role="status" aria-live="polite">今次探索：0 / 4</p>
+            <div class="field-actions"><button class="quiet-button run-button" id="field-start">開始尋寶</button><button class="quiet-button" id="field-next" hidden>下一張印章 →</button><button class="text-button" id="field-exit" hidden>先自由睇地圖</button></div>
+          </div>
+          <button class="quiet-button" id="world-challenge">去尖沙咀街站挑戰 →</button>
+          <p class="environment-note">撳「去街站挑戰」會載入該站開局；其他街站仍然係原有方塊關卡。</p>
+        </div>
+      </div>
+      <div class="world-environment">
+        <div class="environment-heading"><p class="heading-eyebrow">同一個地方，唔同時候</p><h3>調日期、睇天色。</h3></div>
+        <div class="environment-controls">
+          <label for="world-date">場景日期<input id="world-date" type="date" min="1900-01-01" max="2100-12-31" aria-describedby="world-solar"></label>
+          <label for="world-time">場景香港時間<input id="world-time" type="time" step="60" aria-describedby="world-time-note"></label>
+          <label for="world-weather">天氣演示<select id="world-weather"><option value="clear">晴 · 乾地</option><option value="cloud">陰 · 厚雲</option><option value="rain">雨 · 濕地反光</option></select></label>
+          <button class="quiet-button" id="world-now">香港此刻</button>
+        </div>
+        <p class="solar-readout" id="world-solar"></p>
+        <p class="environment-note" id="world-time-note">香港時間按裝置時鐘換算，唔係網上報時。天色係實景參考插畫。</p>
+        <p class="heading-eyebrow" id="climate-title">天文台 1991–2020 氣候平均值 · 觀測站：天文台</p>
+        <dl class="climate-readouts" aria-labelledby="climate-title">
+          <div><dt>平均氣溫</dt><dd id="climate-temperature"></dd></div>
+          <div><dt>平均相對濕度</dt><dd id="climate-humidity"></dd></div>
+          <div><dt>月總雨量平均</dt><dd id="climate-rain"></dd></div>
+          <div><dt>平均雲量</dt><dd id="climate-cloud"></dd></div>
+        </dl>
+        <p class="environment-note">以上係所選月份嘅歷史氣候平均值，唔係即時天氣或預報；月雨量亦唔係落雨機會。晴／陰／雨由你揀，唔會因為某月多雨就強制落雨。</p>
+      </div>
+      <details class="source-notice" open>
+        <summary>香港天文台資料聲明及使用條款</summary>
+        <p>氣候資料摘自香港天文台網站；知識產權屬香港特別行政區政府。2026 年太陽數據由香港天文台經 DATA.GOV.HK 提供。</p>
+        <p>免責聲明
+本網站／刊物／產品／服務載有一些複製或摘錄自香港天文台(下稱「天文台」)網站的資料，有關網站包括https://www.weather.gov.hk和https://www.hko.gov.hk，以及weather.gov.hk和hko.gov.hk的子域。本網站／刊物／產品／服務所載任何內容提供複製或摘錄自天文台網站所載的資料或連接至天文台網站的連結，並不構成天文台與任何人就本網站／刊物／產品／服務，或所載任何內容有任何形式的合作或聯繫。本網站／刊物／產品／服務並無任何資料構成任何申述、保證或暗示天文台同意、認可、推薦或批准本網站／刊物／產品／服務的任何內容。對於任何因使用、不當使用、依據或不能使用本網站／刊物／產品／服務的任何內容而引致或涉及的任何損失、毀壞或損害(包括但不限於因而造成的損失、毀壞或損害)，天文台概不承擔任何法律責任、義務或責任。</p>
+        <p><a href="data/hko-notice.html" target="_blank" rel="noopener noreferrer">完整知識產權告示及使用條件（離線可睇）</a></p>
+      </details>
+      <p class="world-credits">地理資料來源：香港特別行政區政府 地政總署及空間數據共享平台（CSDI）。© 香港特別行政區政府；數據知識產權屬政府及相關機構。<a href="https://portal.csdi.gov.hk/csdi-webpage/metadata/landsd_rcd_1637310758814_80061/html" target="_blank" rel="noopener noreferrer">道路資料</a> · <a href="https://portal.csdi.gov.hk/csdi-webpage/metadata/landsd_rcd_1637211194312_35158/html" target="_blank" rel="noopener noreferrer">建築資料</a> · <a href="https://portal.csdi.gov.hk/csdi-webpage/doc/TNC" target="_blank" rel="noopener noreferrer">使用條款</a>。氣候及天文數據：<a href="https://www.hko.gov.hk/en/cis/normal/1991_2020/normals.htm" target="_blank" rel="noopener noreferrer">香港天文台</a> · <a href="https://data.gov.hk/en-data/dataset/hk-hko-rss-times-of-sunrise-suntransit-sunset/resource/65e96ebd-956c-492e-9152-080422764487" target="_blank" rel="noopener noreferrer">2026 日出日落</a>。來源連結需要上網；玩遊戲唔需要。街景係原創插畫，唔係實測立面或導航。資料詳見 SOURCES.md。</p>
+    </section>
+
     <section class="timeline panel" aria-labelledby="timeline-title">
-      <div class="timeline-head"><div class="timeline-title"><svg class="icon"><use href="#i-history"/></svg><h2 id="timeline-title">Move history</h2><span class="sequence-label" id="sequence-label">Starter mix</span></div>
+      <div class="timeline-head"><div class="timeline-title"><svg class="icon"><use href="#i-history"/></svg><h2 id="timeline-title">轉動記錄</h2><span class="sequence-label" id="sequence-label">熱身開局</span></div>
         <div class="timeline-actions">
-          <button class="text-button" id="back-step" hidden>Previous step</button>
-          <button class="text-button" id="step" hidden><svg class="icon"><use href="#i-step"/></svg>Next step</button>
-          <button class="text-button" id="replay" hidden><svg class="icon"><use href="#i-reset"/></svg>Replay</button>
-          <button class="text-button" id="undo" title="Undo last turn (Z)"><svg class="icon"><use href="#i-undo"/></svg>Undo</button>
+          <button class="text-button" id="back-step" hidden>上一步</button>
+          <button class="text-button" id="step" hidden><svg class="icon"><use href="#i-step"/></svg>下一步</button>
+          <button class="text-button" id="replay" hidden><svg class="icon"><use href="#i-reset"/></svg>重播</button>
+          <button class="text-button" id="undo" title="撤銷上一轉（Z）"><svg class="icon"><use href="#i-undo"/></svg>撤銷</button>
         </div></div>
-      <div class="sequence" id="sequence" aria-label="Move sequence" tabindex="0"></div>
+      <div class="sequence" id="sequence" aria-label="轉動次序" tabindex="0"></div>
       <div class="review-bar" id="review-bar" hidden>
-        <label for="review-position">Review position</label>
-        <input id="review-position" type="range" min="0" step="1" value="0" aria-label="Completed turns">
-        <button class="text-button" id="end-review" title="Return to free play at the last completed turn">Keep position</button>
+        <label for="review-position">逐步回看</label>
+        <input id="review-position" type="range" min="0" step="1" value="0" aria-label="已完成嘅步數">
+        <button class="text-button" id="end-review" title="保留最後完成嘅一轉，返回自由練習">留喺呢一步</button>
       </div>
     </section>
 
+    <details class="advanced-tools" id="advanced-tools">
+      <summary><span>進階練習室</span><small>十字教練 · 儲存位置 · 計時賽 · 公式 · 六面圖</small></summary>
     <div class="practice-row">
       <section class="coach-panel panel" id="cross-coach" aria-labelledby="cross-title">
         <div class="practice-head">
-          <div class="tool-heading"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg><h2 id="cross-title">Cross coach</h2></div>
-          <div class="target-face"><label for="cross-face">Target face</label><select id="cross-face"></select></div>
+          <div class="tool-heading"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg><h2 id="cross-title">十字教練</h2></div>
+          <div class="target-face"><label for="cross-face">目標面</label><select id="cross-face"></select></div>
         </div>
-        <ul class="cross-edges" id="cross-edges" aria-label="Target edges and current positions"></ul>
+        <ul class="cross-edges" id="cross-edges" aria-label="目標邊塊同目前位置"></ul>
         <div class="coach-actions">
           <span id="cross-progress" class="mono"></span>
-          <button class="quiet-button" id="cross-show">Show hint</button>
-          <button class="quiet-button run-button" id="cross-play" hidden>Play turn</button>
+          <button class="quiet-button" id="cross-show">睇提示</button>
+          <button class="quiet-button run-button" id="cross-play" hidden>試呢一步</button>
         </div>
         <p class="tool-hint" id="cross-note" role="status"></p>
       </section>
       <section class="checkpoint-panel panel" aria-labelledby="checkpoint-title">
-        <div class="tool-heading"><svg class="icon" aria-hidden="true"><use href="#i-checkpoint"/></svg><h2 id="checkpoint-title">Checkpoints</h2></div>
-        <p class="tool-hint" id="checkpoint-help">Save the last completed turn. Restore a slot to resume free play from there.</p>
-        <div class="checkpoint-slots" id="checkpoint-slots" role="group" aria-label="Checkpoint slots"></div>
+        <div class="tool-heading"><svg class="icon" aria-hidden="true"><use href="#i-checkpoint"/></svg><h2 id="checkpoint-title">儲存練習位置</h2></div>
+        <p class="tool-hint" id="checkpoint-help">儲存最後完成嘅一轉。載入之後，可以由嗰個位置繼續自由練習。</p>
+        <div class="checkpoint-slots" id="checkpoint-slots" role="group" aria-label="練習位置儲存格"></div>
         <div class="checkpoint-actions">
-          <label class="sr-only" for="checkpoint-name">Checkpoint name (optional)</label>
-          <input type="text" id="checkpoint-name" maxlength="40" placeholder="Name (optional)" autocomplete="off">
-          <button class="quiet-button" id="checkpoint-save">Save position</button>
-          <button class="quiet-button" id="checkpoint-restore">Restore</button>
-          <button class="text-button" id="checkpoint-clear" title="Clear the selected checkpoint">Clear</button>
+          <label class="sr-only" for="checkpoint-name">練習位置名稱（可留空）</label>
+          <input type="text" id="checkpoint-name" maxlength="40" placeholder="幫位置改個名（可留空）" autocomplete="off">
+          <button class="quiet-button" id="checkpoint-save">儲存位置</button>
+          <button class="quiet-button" id="checkpoint-restore">載入</button>
+          <button class="text-button" id="checkpoint-clear" title="清除揀咗嘅儲存位置">清除</button>
         </div>
         <p id="checkpoint-status" role="status"></p>
       </section>
@@ -178,95 +345,145 @@
 
     <section class="trial-panel panel" id="time-trial" aria-labelledby="trial-title">
       <div class="trial-setup">
-        <div class="tool-heading"><svg class="icon"><use href="#i-timer"/></svg><h2 id="trial-title">Time trial</h2></div>
-        <p class="tool-hint" id="trial-help">A code sets the starting mix. Start replaces the current cube. Inspect it, then turn to start the clock.</p>
-        <label class="editor-label" for="trial-code">Challenge code</label>
+        <div class="tool-heading"><svg class="icon"><use href="#i-timer"/></svg><h2 id="trial-title">計時挑戰</h2></div>
+        <p class="tool-hint" id="trial-help">同一代碼會有同一個開局。開始會換成呢個局；可以慢慢觀察，第一轉先開始計時。</p>
+        <label class="editor-label" for="trial-code">挑戰代碼</label>
         <div class="trial-actions">
-          <input type="text" id="trial-code" value="3-HKBU" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-describedby="trial-help trial-status" title="1–20 turns, a hyphen and up to 16 letters or digits">
-          <button class="quiet-button" id="trial-daily" title="Use today’s 12-turn code in Hong Kong time">HK daily</button>
-          <button class="quiet-button run-button" id="trial-start">Start trial</button>
-          <button class="quiet-button" id="trial-end" hidden>End trial</button>
+          <input type="text" id="trial-code" value="3-HKBU" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-describedby="trial-help trial-status" title="1–20 步、連字號，再加 1–16 個英文字母或數字">
+          <button class="quiet-button" id="trial-daily" title="用香港時間今日嘅 12 步每日題">香港每日題</button>
+          <button class="quiet-button run-button" id="trial-start">開始計時賽</button>
+          <button class="quiet-button" id="trial-end" hidden>結束計時賽</button>
         </div>
         <p id="trial-status" role="status" aria-live="polite"></p>
       </div>
       <dl class="trial-scores">
-        <div class="elapsed"><dt>Elapsed time</dt><dd id="trial-time" role="timer" aria-live="off">0:00.00</dd></div>
-        <div><dt>Your turns</dt><dd id="trial-turns">0</dd></div>
-        <div><dt>Best for code</dt><dd><span id="trial-best">—</span> <small id="trial-best-turns"></small></dd></div>
+        <div class="elapsed"><dt>已用時間</dt><dd id="trial-time" role="timer" aria-live="off">0:00.00</dd></div>
+        <div><dt>你嘅步數</dt><dd id="trial-turns">0</dd></div>
+        <div><dt>呢個局最佳</dt><dd><span id="trial-best">—</span> <small id="trial-best-turns"></small></dd></div>
       </dl>
     </section>
 
     <div class="practice-tools">
       <section class="editor-panel panel" aria-labelledby="editor-title">
-        <div class="tool-heading"><svg class="icon"><use href="#i-code"/></svg><h2 id="editor-title">Algorithm editor</h2></div>
-        <div class="presets" id="algorithm-presets" role="group" aria-label="Example sequences"></div>
-        <label class="editor-label" for="algorithm-input">Move sequence</label>
+        <div class="tool-heading"><svg class="icon"><use href="#i-code"/></svg><h2 id="editor-title">公式練習</h2></div>
+        <div class="presets" id="algorithm-presets" role="group" aria-label="公式例子"></div>
+        <label class="editor-label" for="algorithm-input">輸入轉動記號</label>
         <textarea id="algorithm-input" rows="2" spellcheck="false" autocomplete="off" aria-describedby="algorithm-help algorithm-feedback"></textarea>
-        <p class="tool-hint" id="algorithm-help">Play from the current position. Use <b>(R U)3</b> to repeat, <b>[R,U]</b> for a commutator or <b>[R:U]</b> for a conjugate.</p>
+        <p class="tool-hint" id="algorithm-help">由而家嘅位置開始。<b>(R U)3</b> 代表重複三次；<b>[R,U]</b> 代表 R U R′ U′；<b>[R:U]</b> 代表 R U R′。</p>
         <div class="editor-actions">
-          <button class="quiet-button run-button" id="algorithm-play"><svg class="icon"><use href="#i-play"/></svg>Play sequence</button>
-          <button class="quiet-button" id="algorithm-invert" title="Reverse the order and direction of all turns">Invert</button>
+          <button class="quiet-button run-button" id="algorithm-play"><svg class="icon"><use href="#i-play"/></svg>播放公式</button>
+          <button class="quiet-button" id="algorithm-invert" title="將公式每一轉嘅次序同方向倒轉">倒轉公式</button>
           <output id="algorithm-feedback" for="algorithm-input" role="status"></output>
         </div>
         <div class="effect">
-          <h3>Effect from solved</h3>
+          <h3>由六面還原開始嘅效果</h3>
           <dl class="effect-stats">
-            <div><dt>Corners affected</dt><dd id="effect-corners">—</dd></div>
-            <div><dt>Edges affected</dt><dd id="effect-edges">—</dd></div>
-            <div><dt>Repeats to restore colors</dt><dd id="effect-repeats">—</dd></div>
+            <div><dt>受影響角塊</dt><dd id="effect-corners">—</dd></div>
+            <div><dt>受影響邊塊</dt><dd id="effect-edges">—</dd></div>
+            <div><dt>幾多次返原位</dt><dd id="effect-repeats">—</dd></div>
           </dl>
         </div>
       </section>
       <section class="net-panel panel" aria-labelledby="net-title">
-        <div class="tool-heading"><svg class="icon"><use href="#i-net"/></svg><h2 id="net-title">Face net</h2><span id="net-score" class="net-score" title="Stickers matching the center of their current face"></span></div>
+        <div class="tool-heading"><svg class="icon"><use href="#i-net"/></svg><h2 id="net-title">六面展開圖</h2><span id="net-score" class="net-score" title="顏色對準所在面中心嘅色格數目"></span></div>
         <div class="cube-net" id="cube-net" role="group" aria-labelledby="net-title" aria-describedby="net-help" tabindex="-1"></div>
-        <p class="tool-hint" id="net-help">Select a face to turn it. Letters show home faces. Alt-click a 3D corner or edge between turns to track it.</p>
+        <p class="tool-hint" id="net-help">點一面就轉一格。字母代表原本顏色；中間格係面名。轉動之間按住 Alt 點 3D 角塊或邊塊，可以跟住佢睇。</p>
         <div class="tracker">
-          <label for="tracked-piece">Track a piece</label>
-          <select id="tracked-piece" aria-describedby="piece-location"><option value="">Off</option></select>
+          <label for="tracked-piece">追蹤一塊</label>
+          <select id="tracked-piece" aria-describedby="piece-location"><option value="">唔追蹤</option></select>
           <p id="piece-location" role="status" hidden></p>
         </div>
       </section>
     </div>
+    </details>
     <footer class="workspace-footer">
-      <div class="keyboard-hint"><svg class="icon"><use href="#i-keyboard"/></svg><span><b>U R F D L B</b> to turn</span><i></i><span><b>Shift</b> to reverse</span></div>
-      <span class="location"><svg class="icon"><use href="#i-pin"/></svg>HKBU · Kowloon Tong</span>
+      <div class="keyboard-hint"><svg class="icon"><use href="#i-keyboard"/></svg><span><b>U R F D L B</b> 轉面</span><i></i><span><b>Shift</b> 逆轉 · <b>2</b> 半轉</span></div>
+      <span class="location"><svg class="icon"><use href="#i-pin"/></svg>香港街角 · 原創遊戲室</span>
     </footer>
   </main>
 
   <dialog id="guide" aria-labelledby="guide-title">
-    <div class="guide-header"><div class="guide-heading"><svg class="icon"><use href="#i-book"/></svg><h2 id="guide-title">Move guide</h2></div>
-      <button id="guide-close" class="icon-button" aria-label="Close move guide" autofocus><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="guide-header"><div class="guide-heading"><svg class="icon"><use href="#i-book"/></svg><h2 id="guide-title">記號同操作</h2></div>
+      <button id="guide-close" class="icon-button" aria-label="關閉操作說明" autofocus><svg class="icon"><use href="#i-close"/></svg></button></div>
     <div class="guide-body">
-      <p>Each letter names a face of the cube. Its center tile keeps that color as the other tiles move.</p>
+      <p>每個字母代表一個固定嘅面。拖曳只會轉你嘅視角，唔會改變 U、R、F 嘅身份；以中心格認面最穩陣。</p>
       <div id="guide-faces" class="guide-faces"></div>
-      <h3>Reading a turn</h3>
-      <div class="notation"><b>R</b><span>A clockwise quarter turn, looking at the right face.</span><b>R′</b><span>A counterclockwise quarter turn, called a prime.</span><b>R2</b><span>A half turn in either direction.</span></div>
-      <h3>Controls</h3>
+      <h3>記號點讀？</h3>
+      <div class="notation"><b>R</b><span>正對右面，順時針轉 90 度。</span><b>R′</b><span>正對右面，逆時針轉 90 度。</span><b>R2</b><span>右面轉 180 度；只計一步。</span></div>
+      <h3>三種玩法</h3>
+      <p>自由練習可以打亂、自動還原同慢播。街站闖關有六個指定任務；霓虹拼色就要六面都對到目標圖。挑戰冇倒數，用提示一樣過到關。</p>
+      <p class="guide-rating">星級：完成有 1 星；無提示而且喺參考步數 +2 以內有 2 星；無提示而且喺參考步數以內有 3 星。參考步數係示範路線，唔代表全局最短。睇過提示嘅當局最多 1 星。</p>
+      <h3>常用操作</h3>
       <dl class="guide-controls">
-        <dt>Orbit / zoom</dt><dd>Drag / scroll or pinch</dd>
-        <dt>Turn a face</dt><dd>Click a face or press its letter</dd>
-        <dt>Reverse a turn</dt><dd>Hold Shift or toggle Prime</dd>
-        <dt>Half turns</dt><dd>Toggle Half or press <kbd>2</kbd>, then turn any face. Toggle it again for quarter turns.</dd>
-        <dt>Scramble / undo</dt><dd><kbd>S</kbd> / <kbd>Z</kbd></dd>
-        <dt>Solve / pause / resume</dt><dd><kbd>Space</kbd> on the viewport</dd>
-        <dt>One solution turn</dt><dd>Pause, then choose Next step</dd>
-        <dt>Review a position</dt><dd>Drag the review slider during a solution or algorithm. Resume to play from there.</dd>
-        <dt>Branch from a step</dt><dd>Keep position returns the last completed turn to free play.</dd>
-        <dt>Read sticker colors</dt><dd>Toggle Aa in the viewport, or read the six grids in the face net.</dd>
-        <dt>Play an algorithm</dt><dd>Enter face letters in the editor. Use ′ for reverse, 2 for a half turn, and (R U)3 for a repeated group.</dd>
-        <dt>Bracket notation</dt><dd>[A,B] plays A, B and their inverses in that order. [A:B] plays A, B, then the inverse of A. Either part can contain several turns.</dd>
-        <dt>Follow one piece</dt><dd>Choose its home letters under the face net or Alt-click a 3D corner or edge between turns. Alt-click it again to clear. The net rings its stickers and the 3D view lights its body.</dd>
-        <dt>Inspect the layers</dt><dd>Toggle Explode to separate the pieces. Click an outward face to turn it or Alt-click an exposed edge or corner to track it.</dd>
-        <dt>Practice a cross</dt><dd>Choose a target face in Cross coach. An aligned edge matches both centers. Show hint finds a shortest route. Play the suggested turn or try it yourself.</dd>
-        <dt>Retry a position</dt><dd>Select a checkpoint slot and save at any completed turn, including a step in playback review. Restore brings back its cube and move history.</dd>
-        <dt>Race a mix</dt><dd>Enter a code such as 3-HKBU in Time trial. Your first manual turn starts the clock. Solving stops it. Trial turns animate at a fixed speed.</dd>
-        <dt>Orbit without a mouse</dt><dd>Arrow keys on the viewport</dd>
-        <dt>Zoom / reset view</dt><dd><kbd>+</kbd> <kbd>−</kbd> / <kbd>Home</kbd></dd>
+        <dt>轉視角 / 縮放</dt><dd>拖曳 / 滾輪或雙指縮放</dd>
+        <dt>轉一面</dt><dd>點 3D 面、面按鈕、六面圖，或者按 <kbd>U R F D L B</kbd></dd>
+        <dt>反方向</dt><dd>按住 <kbd>Shift</kbd>，或者揀「逆時針」</dd>
+        <dt>半轉</dt><dd>撳「半轉 2」或 <kbd>2</kbd>，再揀要轉嘅面</dd>
+        <dt>打亂 / 撤銷</dt><dd><kbd>S</kbd> / <kbd>Z</kbd>（自由練習）</dd>
+        <dt>自動還原 / 暫停</dt><dd>畫面有焦點時按 <kbd>Space</kbd></dd>
+        <dt>回看公式</dt><dd>暫停後逐步睇；拖進度條回到已完成嘅任何一步</dd>
+        <dt>認色</dt><dd>撳「Aa」顯示字母，亦可以用六面圖</dd>
+        <dt>追蹤角塊 / 邊塊</dt><dd>按住 Alt 點 3D 方塊；或者喺六面圖下面揀一塊</dd>
+        <dt>睇結構</dt><dd>「拆開睇」會分開細塊；再撳合返埋</dd>
+        <dt>十字教練</dt><dd>四條邊嘅兩隻色都對準各自中心先算完成</dd>
+        <dt>儲存位置</dt><dd>儲存最後完成嘅一轉；載入會保留轉動歷史</dd>
+        <dt>計時賽</dt><dd>例如 <kbd>3-HKBU</kbd>；第一轉開錶，六面還原停錶。切去其他分頁照計時間</dd>
+        <dt>公式</dt><dd><kbd>(R U)3</kbd> 重複三次；<kbd>[R,U]</kbd> = R U R′ U′；<kbd>[R:U]</kbd> = R U R′</dd>
+        <dt>鍵盤睇位</dt><dd>畫面有焦點時，用方向鍵轉視角、<kbd>+ −</kbd> 縮放、<kbd>Home</kbd> 歸位</dd>
       </dl>
     </div>
   </dialog>
+  <dialog id="roll-dialog" class="roll-dialog" aria-labelledby="roll-title">
+    <header class="roll-header">
+      <div class="roll-wordmark"><svg aria-hidden="true"><use href="#i-brand"/></svg><div><small id="roll-brand-en">KOWLOON ROLL</small><h2 id="roll-title">街角翻骰</h2></div></div>
+      <div class="post-switch" role="group" aria-label="揀派送玩法"><button id="roll-classic" aria-pressed="true">自由派送</button><button id="roll-sunset" aria-pressed="false">日落郵班</button></div>
+      <span id="roll-stamps" class="roll-stamps"></span>
+      <button class="icon-button" id="roll-close" aria-label="返回扭計骰" title="返回扭計骰（Esc）"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="roll-layout">
+      <section class="roll-atlas" aria-label="街區棋盤">
+        <div class="roll-map-heading"><div><small id="roll-district-en"></small><h3 id="roll-district"></h3></div><span id="roll-sky"></span></div>
+        <div id="roll-board" class="roll-board" tabindex="0" role="group" aria-label="街角翻骰棋盤，方向鍵翻去相鄰街口" aria-describedby="roll-help">
+          <canvas id="roll-canvas" aria-hidden="true"></canvas>
+          <svg viewBox="0 0 640 400" id="roll-map" role="group" aria-label="可揀相鄰街口，雙圈係收件處">
+            <g id="roll-fallback" aria-hidden="true"></g><g id="roll-tracks" aria-hidden="true"></g>
+            <g id="roll-trail" aria-hidden="true"></g><g id="roll-marks" aria-hidden="true"></g>
+            <g id="roll-neighbours"></g><g id="roll-token" aria-hidden="true"></g>
+          </svg>
+        </div>
+        <div class="roll-location"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><div><small id="roll-here-en"></small><strong id="roll-here"></strong></div><b id="roll-metres"></b></div>
+        <div class="post-schedule" id="post-schedule" hidden>
+          <div class="post-clock"><div><small>郵班時間 · HKT</small><strong id="post-time"></strong></div><div><small id="post-date"></small><b id="post-sunset"></b></div></div>
+          <div class="post-meter" aria-hidden="true"><i id="post-daylight"></i></div><p id="post-remaining"></p>
+        </div>
+        <p class="roll-credit">街廓圖資 · 香港地政總署 CSDI · <span id="roll-relief"></span><br>地圖社群鳴謝 · (c) OpenStreetMap contributors</p>
+      </section>
+      <section class="roll-desk" aria-labelledby="roll-job">
+        <div class="roll-order"><p id="roll-number"></p><h3 id="roll-job"></h3><small id="roll-job-en"></small>
+          <ol id="post-stops" class="post-stops" aria-label="要蓋嘅地標印" hidden></ol>
+          <div class="roll-address"><b class="roll-face" id="roll-target-face"></b><div><small>呢一面朝上，送到</small><strong id="roll-goal"></strong></div></div>
+        </div>
+        <div class="roll-play">
+          <p id="roll-steps"></p>
+          <div class="roll-compass" role="group" aria-label="揀方向，每個掣顯示翻完嘅頂面">
+            <button id="roll-N" aria-label="向北翻"></button><button id="roll-W" aria-label="向西翻"></button>
+            <div class="roll-top"><small>而家頂面</small><b id="roll-up" class="roll-face"></b></div>
+            <button id="roll-E" aria-label="向東翻"></button><button id="roll-S" aria-label="向南翻"></button>
+          </div>
+          <p id="roll-help">用方向鍵、方向掣或地圖亮點。每過一個街口翻 90°，方向掣上嘅字母係下一個頂面。</p>
+        </div>
+        <p id="roll-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div class="post-receipt" id="post-receipt" hidden>
+          <svg class="postage" viewBox="0 0 96 80" aria-hidden="true"><use id="post-print" href="#post-ferry"/></svg>
+          <div><b id="post-signed"></b><p id="post-fact"></p></div>
+        </div>
+        <div class="roll-tools"><button id="roll-undo" class="quiet-button">回帶一步</button><button id="roll-hint" class="quiet-button" title="用提示可得一星">提示 · 一星</button><button id="roll-retry" class="quiet-button">重試</button><button id="roll-next" class="quiet-button" hidden>送下一件 →</button></div>
+      </section>
+    </div>
+    <nav class="roll-jobs" id="roll-jobs" aria-label="四份送件任務"></nav>
+  </dialog>
+  <div class="status-toast" id="status-toast" role="status" aria-live="polite" hidden></div>
   <div class="sr-only" id="announcement" role="status" aria-live="polite" aria-atomic="true"></div>
-  <noscript><div class="noscript">Enable JavaScript to use the 3D cube simulator.</div></noscript>
+  <noscript><div class="noscript">請啟用 JavaScript，再打開扭扭街。</div></noscript>
 </body>
 </html>

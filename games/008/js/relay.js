@@ -19,9 +19,11 @@
       const rimRadius = radius * RIM;
       const span = T.surveyInterval([station.x, station.z], [-nz, nx], -rimRadius, rimRadius);
       const [a, b] = span.map(t => [station.x - nz * t, station.z + nx * t]);
-      let highest = Math.max(route.waterLevel, grid.surfaceAt(...a));
+      const wetFloor = (x, z) => grid.waterAt ? grid.waterAt(x, z) : route.waterLevel;
+      let highest = Math.max(wetFloor(...a), grid.surfaceAt(...a));
       for (const cut of T.segmentCuts(grid, a, b)) {
-        highest = Math.max(highest, grid.surfaceAt(M.lerp(a[0], b[0], cut), M.lerp(a[1], b[1], cut)));
+        const x = M.lerp(a[0], b[0], cut), z = M.lerp(a[1], b[1], cut);
+        highest = Math.max(highest, grid.surfaceAt(x, z), wetFloor(x, z));
       }
       const y = Math.max(station.altitude, highest + rimRadius + 2);
       gates.push({ center: [station.x, y, station.z], normal: [nx, nz], radius, rimRadius });

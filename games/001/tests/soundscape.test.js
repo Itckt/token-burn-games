@@ -104,6 +104,7 @@ test('sound is opt-in, shares four loop buffers across pauses, and footsteps fol
   assert.equal(h.frames.size,0,'ambient loops run on the audio clock');
   h.key('KeyV',{repeat:true}); advance(h,20);
   assert.equal(ctx.sources.length,4);
+  h.id('walk').emit('click');
   h.key('KeyW'); advance(h,40); h.up('KeyW'); h.settle();
   const stone=ctx.sources.find(s=>!s.loop);
   assert.equal(stone.buffer.length,Math.round(RATE*.16));
@@ -154,6 +155,7 @@ test('an unavailable, denied or interrupted audio device leaves walking usable a
   audio.deny=false; h.id('sound').emit('click'); await audioTurn(); h.settle();
   assert.equal(h.audioContexts[1].sources.length,4);
   audio.failStep=true;
+  h.id('walk').emit('click');
   h.key('KeyW'); advance(h,45); h.up('KeyW'); h.settle(); await audioTurn();
   assert.equal(h.id('sound').getAttribute('aria-pressed'),'false');
   assert.ok(h.id('unavailable').hidden && h.audioContexts[1].state==='closed');

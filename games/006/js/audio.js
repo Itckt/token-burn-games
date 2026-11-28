@@ -5,6 +5,7 @@
   function createAudio(Context) {
     let ctx, master, motor, wheels, rumble, railGain, rainGain, shuttleGain;
     let enabled = false, muted = true, previousPhase = '', heardBells = 0, lastApproach = -1;
+    let ticketGain, serviceOpen = false;
 
     function initialize() {
       ctx = new Context();
@@ -50,19 +51,20 @@
     async function setEnabled(value) {
       if (value && !Context) throw new Error('Audio unavailable');
       enabled = value;
+      if (ticketGain) ticketGain.gain.setTargetAtTime(enabled && serviceOpen ? 0.48 : 0, ctx.currentTime, 0.02);
       if (!value) { quiet(true); return; }
       if (!ctx) initialize();
       await ctx.resume();
     }
 
-    function chime(frequency, delay) {
+    function chime(frequency, delay, output = master) {
       const tone = ctx.createOscillator(), envelope = ctx.createGain();
       const t = ctx.currentTime + delay;
       tone.frequency.value = frequency; envelope.gain.value = 0;
       envelope.gain.setValueAtTime(0, t);
       envelope.gain.linearRampToValueAtTime(0.075, t + 0.016);
       envelope.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
-      tone.connect(envelope); envelope.connect(master);
+      tone.connect(envelope); envelope.connect(output);
       tone.onended = () => { tone.disconnect(); envelope.disconnect(); };
       tone.start(t); tone.stop(t + 0.4);
     }
@@ -100,7 +102,20 @@
       }
     }
 
-    return { setEnabled, update };
+    function setServiceOpen(open) {
+      if (open === serviceOpen) return;
+      serviceOpen = open;
+      if (ticketGain) ticketGain.gain.setTargetAtTime(enabled && open ? 0.48 : 0, ctx.currentTime, 0.02);
+    }
+    function ticketChime(result) {
+      if (!ctx || !enabled || !serviceOpen) return;
+      if (!ticketGain) {
+        ticketGain = ctx.createGain(); ticketGain.gain.value = 0.48; ticketGain.connect(ctx.destination);
+      }
+      const notes = result === 'finish' ? [659,784,988] : result === 'pass' ? [740,988] : [440,349];
+      notes.forEach((frequency,i) => chime(frequency,i*0.115,ticketGain));
+    }
+    return { setEnabled, update, setServiceOpen, ticketChime };
   }
 
   Nightline.audio = { createAudio };

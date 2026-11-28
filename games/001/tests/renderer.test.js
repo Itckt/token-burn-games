@@ -226,3 +226,47 @@ test('a missing offscreen attachment falls back to daylight without a shadow pas
     assert.ok(gl.draws.every(d=>!d.offscreen));
   }
 });
+
+test('a WebGL 1 GPU without fragment highp still opens with matched mediump shaders and no packed shadow pass',()=>{
+  const h=page({highp:false,derivatives:false}),gl=h.gl,r=new Renderer(h.canvas,world,gl),s=state();
+  assert.equal(r.highPrecision,false);
+  assert.equal(r.shadowOK,false);
+  assert.equal(r.shadow.width,1);
+  assert.equal(gl.framebuffers.length,0);
+  for (const p of gl.programs) {
+    const [vs,fs]=p.shaders.map(shader=>shader.source);
+    assert.deepEqual(varyings(vs,'highp'),varyings(fs,'mediump'));
+    assert.doesNotMatch(fs,/precision highp float|65025|43758/);
+    balanced(vs);balanced(fs);
+  }
+  for (const light of [0,1]) {
+    s.light=light;r.draw(s);
+    assert.equal(gl.draws.slice(-3).length,3);
+    assert.equal(r.scene.p.uniforms.uHasShadow[0],0);
+    assert.equal(r.scene.p.uniforms.uNight[0],light);
+  }
+  s.weather.shower=true;weather.step(s.weather,1/60,false);r.draw(s);
+  assert.equal(gl.draws.at(-1).program,r.rain.p.id);
+  assert.ok(gl.draws.every(d=>!d.offscreen));
+  r.dispose();
+  assert.ok(gl.programs.every(p=>p.deleted) && gl.textures.every(t=>t.deleted));
+});
+
+test('bilingual signage keeps readable atlas rows and transparent gutters when the world exceeds sixteen signs',()=>{
+  const h=page(),r=new Renderer(h.canvas,world,h.gl);
+  assert.ok(world.signs.length>16);
+  assert.ok(r.labels.rowHeight>=64);
+  const words=r.labels.texture.source.pen.text;
+  for (const phrase of ['翡翠圖書館','燈籠長廊','凍奶茶 · 少甜','MILK TEA · LESS SWEET','飲啖茶']) {
+    assert.ok(words.includes(phrase),phrase);
+  }
+  const data=r.labels.buffer.data, row=r.labels.rowHeight, height=r.labels.texture.height;
+  for (let i=0;i<world.signs.length;i++) {
+    for (let j=0;j<6;j++) {
+      const v=data[(i*6+j)*5+4]*height;
+      assert.ok(v>i*row && v<(i+1)*row,'glyphs must stay inside their padded row');
+    }
+  }
+  r.draw(state());
+  assert.equal(h.gl.draws.at(-1).count,world.signs.length*6);
+});

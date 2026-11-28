@@ -34,11 +34,11 @@ test("the trial field validates without replacing the cube, respects typing and 
   page.click("trial-daily");
   assert.equal(input.value, "12-20270101");
   assert.equal(input.getAttribute("aria-invalid"), "false");
-  assert.equal(page.text("trial-status"), "12 scramble turns.");
+  assert.equal(page.text("trial-status"), "用 12 步打亂嘅固定開局。");
   page.click("solve");
   assert.ok(page.get("trial-start").disabled);
   page.key("Enter", input);
-  assert.equal(page.text("puzzle-state"), "Planning");
+  assert.equal(page.text("puzzle-state"), "計算中");
   page.click("reset-cube");
   page.key("Enter", input);
   assert.deepEqual(page.moves(), challenge(input.value).moves.map(formatMove));
@@ -55,7 +55,7 @@ test("a trial runs through the net without WebGL, records the solving commit onc
   assert.equal(input.value, "1-B");
   assert.deepEqual(page.moves(), ["U′"]);
   assert.equal(page.text("trial-stage-code"), "1-B");
-  assert.equal(page.text("speed-value"), "Trial pace");
+  assert.equal(page.text("speed-value"), "比賽固定速度");
   assert.equal(page.get("trial-stage").hidden, false);
   for (const id of ["scramble", "solve", "undo", "algorithm-play", "trial-code", "trial-daily", "speed"]) {
     assert.ok(page.get(id).disabled, id);
@@ -75,19 +75,19 @@ test("a trial runs through the net without WebGL, records the solving commit onc
   assert.equal(page.text("trial-turns"), "0");
   assert.equal(store.items.size, 0);
   page.frame(80);
-  assert.equal(page.text("puzzle-state"), "Solved");
+  assert.equal(page.text("puzzle-state"), "已還原");
   assert.equal(page.text("trial-time"), "0:00.16");
   assert.equal(page.text("trial-stage-time"), "0:00.16");
   assert.equal(page.text("trial-turns"), "1");
   assert.deepEqual(page.moves(), ["U′", "U"]);
   assert.equal(page.text("trial-best"), "0:00.16");
-  assert.equal(page.text("trial-best-turns"), "1 turn");
+  assert.equal(page.text("trial-best-turns"), "1 步");
   assert.equal(store.items.size, 1);
   assert.equal(page.text("speed-value"), "2×");
   assert.equal(page.intervals.size, 0);
   page.frame(70000);
   assert.equal(page.text("trial-time"), "0:00.16");
-  assert.equal(page.text("trial-start"), "Retry trial");
+  assert.equal(page.text("trial-start"), "再挑戰一次");
   page.click("trial-start");
   assert.deepEqual(page.moves(), ["U′"]);
   assert.equal(page.text("trial-turns"), "0");
@@ -123,7 +123,7 @@ test("elapsed time includes hidden tabs and thinking time while the idle rendere
   page.key("l", page.canvas, { shiftKey: true });
   page.key("u");
   page.settle();
-  assert.equal(page.text("puzzle-state"), "Solved");
+  assert.equal(page.text("puzzle-state"), "已還原");
   assert.equal(page.text("trial-turns"), "3");
   assert.match(page.text("trial-best"), /^1:/);
   assert.equal(page.intervals.size, 0);
@@ -145,7 +145,7 @@ test("ending or resetting a partial trial discards pending turns and assisted so
   assert.deepEqual(page.moves(), [...challenge("3-HKBU").moves, "U"].map(formatMove));
   page.click("solve");
   page.settle();
-  assert.equal(page.text("net-score"), "54 / 54 matched");
+  assert.equal(page.text("net-score"), "54 / 54 對色");
   assert.equal(page.text("trial-best"), "—");
   page.click("trial-start");
   page.key("r");
@@ -158,7 +158,7 @@ test("ending or resetting a partial trial discards pending turns and assisted so
   assert.equal(page.get("undo").disabled, true);
   assert.deepEqual(page.moves(), []);
   assert.equal(store.items.size, 0);
-  assert.equal(page.text("trial-status"), "3 scramble turns.");
+  assert.equal(page.text("trial-status"), "用 3 步打亂嘅固定開局。");
 });
 
 test("one half turn can solve a half-turn trial and counts once at the fixed animation boundary", () => {
@@ -173,7 +173,7 @@ test("one half turn can solve a half-turn trial and counts once at the fixed ani
   assert.equal(page.text("trial-turns"), "1");
   assert.equal(page.text("trial-time"), "0:00.20");
   assert.deepEqual(page.moves(), ["F2", "F2"]);
-  assert.equal(page.text("puzzle-state"), "Solved");
+  assert.equal(page.text("puzzle-state"), "已還原");
 });
 
 test("a file origin that throws on localStorage access still supports timing, finishing and retry", () => {

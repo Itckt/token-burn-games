@@ -7,7 +7,7 @@
   const previous=byId('previous'), next=byId('next');
   const orientation=byId('orientation');
   const callouts=new CupCallouts(overlay,orientation);
-  const diameter=byId('diameter'), benchDiagram=byId('bench-diagram');
+  const diameter=byId('diameter'), benchDiagram=byId('bench-diagram'), arcadeDiagram=byId('arcade-diagram');
   const elapsed=byId('elapsed'), playText=byId('play-text'), playIcon=byId('play-icon');
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const svgNS='http://www.w3.org/2000/svg';
@@ -25,7 +25,8 @@
   const opening=L.scene(0);
   let target=L.camera(opening.yaw,opening.pitch,1), view={...target}, userCamera=false;
   let raf=0, lastStamp=null, lastTimeText='', lastProgress=-1;
-  let benchOpen=false, lessonCamera=null;
+  let benchOpen=false, arcadeOpen=false, lessonCamera=null;
+  let dispatch=null;
   const mesh=G.noodles(), specimen={mesh,profile:P.measure(mesh)};
   const playback=CupPlaybackControls.mount(specimen.profile,resetTiming=>{
     if(resetTiming) lastStamp=null;
@@ -43,6 +44,24 @@
     if(!benchOpen) return;
     refreshStudy(reframe);
   });
+  const arcade=CupArcade.mount(specimen,{
+    changed:reframe=>{ if(arcadeOpen) refreshStudy(reframe); },
+    motionAllowed:()=>!reduceMotion.matches
+  });
+  const world=CupWorld.mount({changed:()=>{
+    // A street/time preview is an intentional inspection, so hold the current
+    // timing attempt while the player explores it. Resume is always explicit.
+    arcade.suspend();lastStamp=null;
+    if(!arcadeOpen) selectMode('arcade');
+    else refreshStudy(false);
+  }});
+  const cantoneseCaptions=[
+    '麵餅懸喺杯中間，底下嗰格空氣唔係白留：一陣運輸同加水都用得着。',
+    '杯底窄、杯口闊。麵餅落到啱嘅闊度，就畀斜杯壁托住，唔使另外加塊架。',
+    '送外賣有顛簸：貼身杯壁幫麵餅定位，底下嘅空隙畀杯底留咗少少變形空間。',
+    '水穿過麵條，先積喺底下，再慢慢升高。麵底都浸到，唔止上面淋到水。',
+    '麵條吸水變軟，慢慢鬆開。最初留空嗰個位，而家畀麵條伸展落去。'
+  ];
   const pointers=new Map();
   const chapters=L.steps.map((s,i)=>{
     const li=document.createElement('li'), button=document.createElement('button');
@@ -60,7 +79,8 @@
   const ticks=Array.from(document.querySelectorAll('.step-ticks i'));
   byId('duration').textContent=L.formatTime(L.duration); scrubber.max=L.duration;
   function currentScene() {
-    return benchOpen ? bench.scene : lessonTools.decorate(L.scene(state.time,specimen.profile));
+    world.sync(arcade.worldState,arcadeOpen && !!renderer);
+    return arcadeOpen ? {...arcade.scene,street:world.street} : benchOpen ? bench.scene : lessonTools.decorate(L.scene(state.time,specimen.profile));
   }
   function refreshStudy(reframe) {
     if(reframe) { setExterior(false); preset(); }
@@ -74,7 +94,7 @@
   function drawDiagram(canvas,scene,tracing,force) {
     const drawn=CupDiagram.draw(canvas,scene,tracing,force);
     if(drawn!==undefined) {
-      const reading=byId(!renderer ? 'fallback-reading' : canvas===diagram ? 'lesson-reading' : 'bench-reading');
+      const reading=byId(!renderer ? 'fallback-reading' : canvas===diagram ? 'lesson-reading' : canvas===arcadeDiagram ? 'arcade-reading' : 'bench-reading');
       if(reading.hidden!==drawn) reading.hidden=drawn;
       if(!drawn && reading.textContent!==canvas.getAttribute('aria-label')) {
         reading.textContent=canvas.getAttribute('aria-label');
@@ -82,6 +102,10 @@
     }
   }
   function syncUI(scene=currentScene(), forceDiagram=false) {
+    if (arcadeOpen) {
+      drawDiagram(arcadeDiagram,scene,false,forceDiagram);
+      return;
+    }
     if (benchOpen) {
       drawDiagram(benchDiagram,scene,false,forceDiagram);
       return;
@@ -91,6 +115,7 @@
       currentStep=index;
       byId('step-label').textContent='Step '+two(index+1)+' / '+two(L.steps.length);
       byId('step-title').textContent=step.title; byId('step-caption').textContent=step.caption;
+      byId('step-cantonese').textContent=cantoneseCaptions[index];
       byId('investigate-text').textContent=investigations[index].label;
       chapters.forEach((b,i)=>i===index ? b.setAttribute('aria-current','step') : b.removeAttribute('aria-current'));
       ticks.forEach((tick,i)=>tick.classList.toggle('on',i<=index));
@@ -121,7 +146,7 @@
   }
   function setClock(value) {
     state=value; lastStamp=null;
-    if (benchOpen) setMode(false);
+    if (benchOpen || arcadeOpen) setMode(false);
     else { syncUI(currentScene(),true); invalidate(); }
   }
   function invalidate() {
@@ -137,9 +162,15 @@
     setExterior(whole); preset(); invalidate();
   }
   function handleReset() { if(renderer) { preset(); invalidate(); } }
+  function zoomCamera(factor) {
+    if(!renderer) return;
+    target=L.zoomBy(target,factor); userCamera=true; invalidate();
+  }
   byId('cutaway').addEventListener('click',()=>changeView(false));
   byId('exterior').addEventListener('click',()=>changeView(true));
   byId('reset').addEventListener('click',handleReset);
+  byId('zoom-in').addEventListener('click',()=>zoomCamera(1.14));
+  byId('zoom-out').addEventListener('click',()=>zoomCamera(1/1.14));
   const togglePlay=()=>setClock(L.toggle(state,playback.repeating));
   play.addEventListener('click',togglePlay);
   previous.addEventListener('click',()=>setClock(L.select(state,currentStep-1)));
@@ -147,21 +178,33 @@
   scrubber.addEventListener('input',()=>setClock(L.seek(state,Number(scrubber.value))));
 
   function setMode(open,experiment) {
-    if(open) bench.open(experiment);
-    if(open!==benchOpen) {
-      benchOpen=open;
+    selectMode(open ? 'bench' : 'lesson',experiment);
+  }
+  function selectMode(mode,experiment) {
+    dispatch?.suspend();
+    const wasStudy=benchOpen || arcadeOpen, study=mode!=='lesson';
+    const changed=benchOpen!==(mode==='bench') || arcadeOpen!==(mode==='arcade');
+    if(mode==='bench') bench.open(experiment);
+    if(mode==='arcade') arcade.open(experiment);
+    if(changed) {
+      if(!wasStudy && study) lessonCamera={view:{...view},target:{...target},userCamera,exterior};
+      benchOpen=mode==='bench'; arcadeOpen=mode==='arcade';
+      arcade.setVisible(arcadeOpen);
       clearPointers();
-      if(open) {
-        lessonCamera={view:{...view},target:{...target},userCamera,exterior};
+      if(study) {
         setExterior(false); preset();
-      } else {
+      } else if(lessonCamera) {
         ({view,target,userCamera}=lessonCamera);
         setExterior(lessonCamera.exterior);
         lessonCamera=null;
       }
-      byId('mode-lesson').setAttribute('aria-pressed',String(!open));
-      byId('mode-packing').setAttribute('aria-pressed',String(open));
-      byId('lesson-panel').hidden=open; byId('packing-panel').hidden=!open;
+      byId('mode-lesson').setAttribute('aria-pressed',String(!study));
+      byId('mode-packing').setAttribute('aria-pressed',String(benchOpen));
+      byId('mode-arcade').setAttribute('aria-pressed',String(arcadeOpen));
+      byId('lesson-panel').hidden=study; byId('packing-panel').hidden=!benchOpen;
+      byId('arcade-panel').hidden=!arcadeOpen;
+      byId('game-stage-hint').hidden=!arcadeOpen || !renderer;
+      byId('lesson-sequence').hidden=arcadeOpen; byId('field-checks').hidden=arcadeOpen;
       placeDiagrams();
       lastStamp=null;
     }
@@ -169,6 +212,13 @@
   }
   byId('mode-lesson').addEventListener('click',()=>setMode(false));
   byId('mode-packing').addEventListener('click',()=>setMode(true));
+  byId('mode-arcade').addEventListener('click',()=>selectMode('arcade'));
+  byId('hero-play').addEventListener('click',()=>{
+    selectMode('arcade','orders');
+    if(guide) guide.close();
+    byId('order-diameter').focus({preventScroll:true});
+    byId('stage').scrollIntoView?.({behavior:reduceMotion.matches ? 'instant' : 'smooth',block:'start'});
+  });
   function openBenchStudy(tool,control,settings) {
     setMode(true,{diameter:P.defaultDiameter,tool,...settings});
     byId(control).focus();
@@ -205,8 +255,9 @@
     raf=0;
     const dt=lastStamp===null ? 0 : Math.max(0,(stamp-lastStamp)/1000);
     lastStamp=stamp;
-    const canPlay=!benchOpen && !help.open;
+    const canPlay=!benchOpen && !arcadeOpen && !help.open;
     if(state.playing && canPlay) state=playback.tick(state,dt);
+    if(arcadeOpen && !help.open) arcade.tick(dt);
     const s=currentScene();
     syncUI(s);
     let moving=false;
@@ -217,23 +268,25 @@
         if(reduceMotion.matches || Math.abs(view[key]-goal)<0.00015) view[key]=goal;
         else { view[key]=M.damp(view[key],goal,13,dt); moving=true; }
       }
-      if(renderer.render(view,s,exterior,benchOpen ? 0 : state.time,lessonTools.tracing)) {
+      if(renderer.render(view,s,exterior,(benchOpen || arcadeOpen) ? 0 : state.time,!arcadeOpen && lessonTools.tracing)) {
         callouts.update(renderer,s,view,exterior);
       }
     }
-    if((state.playing && canPlay) || moving) invalidate(); else lastStamp=null;
+    if((state.playing && canPlay) || (arcadeOpen && !help.open && arcade.needsFrame) || moving) invalidate(); else lastStamp=null;
   }
   function available(on) {
     byId('model-error').hidden=on; overlay.style.display=on ? '' : 'none';
+    world.sync(arcade.worldState,arcadeOpen && on);
+    byId('game-stage-hint').hidden=!arcadeOpen || !on;
     placeDiagrams();
     orientation.hidden=!on;
     canvas.tabIndex=on ? 0 : -1;
-    for(const id of ['cutaway','exterior','reset']) byId(id).disabled=!on;
+    for(const id of ['cutaway','exterior','reset','zoom-in','zoom-out']) byId(id).disabled=!on;
     document.querySelector('.gesture-help').style.visibility=on ? '' : 'hidden';
   }
   function placeDiagrams() {
     const fallback=byId('fallback-section');
-    for(const [drawing,home,active] of [[diagram,byId('lesson-inset'),!benchOpen],[benchDiagram,byId('bench-inset'),benchOpen]]) {
+    for(const [drawing,home,active] of [[diagram,byId('lesson-inset'),!benchOpen && !arcadeOpen],[benchDiagram,byId('bench-inset'),benchOpen],[arcadeDiagram,byId('arcade-inset'),arcadeOpen]]) {
       const enlarged=!renderer && active, parent=enlarged ? fallback : home;
       if(drawing.parentNode!==parent) parent.append(drawing);
       home.hidden=enlarged;
@@ -255,7 +308,12 @@
   });
   canvas.addEventListener('webglcontextrestored',startRenderer);
 
-  function clearPointers() { pointers.clear(); canvas.classList.remove('dragging'); }
+  function clearPointers() {
+    for(const id of pointers.keys()) {
+      try { if(canvas.hasPointerCapture?.(id)) canvas.releasePointerCapture(id); } catch (_) { /* Already cancelled. */ }
+    }
+    pointers.clear(); canvas.classList.remove('dragging');
+  }
   const distance=()=>{
     const [a,b]=pointers.values(); return Math.hypot(a.x-b.x,a.y-b.y);
   };
@@ -286,7 +344,13 @@
     target=L.zoomBy(target,Math.exp(-M.clamp(px,-240,240)*0.0017)); userCamera=true; invalidate();
   },{passive:false});
 
-  function openHelp() { if(!help.open) { help.showModal(); byId('help-close').focus(); lastStamp=null; } }
+  function openHelp() {
+    if(!help.open) {
+      dispatch.suspend();
+      if(arcadeOpen) arcade.suspend();
+      help.showModal(); byId('help-close').focus(); lastStamp=null;
+    }
+  }
   byId('help-open').addEventListener('click',openHelp);
   byId('help-close').addEventListener('click',()=>help.close());
   help.addEventListener('close',()=>{ lastStamp=null; invalidate(); });
@@ -298,15 +362,23 @@
   document.addEventListener('keydown',e=>{
     if(help.open || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
     const k=e.key.toLowerCase();
+    if(dispatch.handleKey(e)) { e.preventDefault(); return; }
+    if(dispatch.owns(e.target) && k!=='?') return;
+    // The timing action responds on keydown even when its button has focus;
+    // a native Space click waits for keyup and would judge the wrong moment.
+    if(k===' ' && arcadeOpen && e.target===byId('route-action')) {
+      e.preventDefault(); if(!e.repeat) arcade.act(); return;
+    }
     if(k===' ' && e.target.closest('button')) return;
     if(e.repeat && [' ','b','c','t','l','o','?'].includes(k)) { e.preventDefault(); return; }
-    if(k===' ' && !benchOpen) togglePlay();
+    if(k===' ' && arcadeOpen) arcade.act();
+    else if(k===' ' && !benchOpen) togglePlay();
     else if(k==='b') setMode(!benchOpen);
-    else if(k==='l' && !benchOpen) playback.toggleRepeat();
-    else if(k==='o' && !benchOpen) playback.toggleObservations();
-    else if(k==='t' && !benchOpen && currentStep>=3) lessonTools.toggleTrace();
-    else if(k==='arrowleft' || k==='arrowright') setClock(L.select(state,currentStep+(k==='arrowleft'?-1:1)));
-    else if(/^[1-5]$/.test(k)) setClock(L.select(state,Number(k)-1));
+    else if(k==='l' && !benchOpen && !arcadeOpen) playback.toggleRepeat();
+    else if(k==='o' && !benchOpen && !arcadeOpen) playback.toggleObservations();
+    else if(k==='t' && !benchOpen && !arcadeOpen && currentStep>=3) lessonTools.toggleTrace();
+    else if(!arcadeOpen && (k==='arrowleft' || k==='arrowright')) setClock(L.select(state,currentStep+(k==='arrowleft'?-1:1)));
+    else if(!arcadeOpen && /^[1-5]$/.test(k)) setClock(L.select(state,Number(k)-1));
     else if(k==='?') openHelp();
     else if(k==='r') handleReset();
     else if(k==='c') changeView(!exterior);
@@ -320,12 +392,23 @@
   });
   document.addEventListener('visibilitychange',()=>{
     lastStamp=null;
-    if(document.hidden) { clearPointers(); cancelAnimationFrame(raf); raf=0; }
+    if(document.hidden) { dispatch.suspend(); arcade.suspend(); clearPointers(); cancelAnimationFrame(raf); raf=0; }
     else invalidate();
   });
+  // Alt-tab can leave captured pointers behind without hiding the document.
+  globalThis.addEventListener?.('blur',()=>{ clearPointers(); dispatch.suspend(); arcade.suspend(); lastStamp=null; });
   const resize=new ResizeObserver(invalidate);
-  for(const element of [byId('stage'),diagram,benchDiagram]) resize.observe(element);
+  for(const element of [byId('stage'),diagram,benchDiagram,arcadeDiagram]) resize.observe(element);
   reduceMotion.addEventListener('change',invalidate);
   if(matchMedia('(pointer: coarse)').matches) document.querySelector('.zoom-hint').textContent='Pinch to zoom';
+  const guide=CupGuide.mount({
+    onLesson:()=>pauseAt(0),
+    onBench:()=>openBenchStudy('fit','diameter'),
+    onChallenge:kind=>{ selectMode('arcade',kind); byId('order-diameter').focus(); }
+  });
+  dispatch=VanShift.mount({motion:reduceMotion,tone:arcade.tone,onEngage:()=>{
+    arcade.suspend();
+    if(state.playing) { state=L.clock(state.time,false); lastStamp=null; syncUI(); invalidate(); }
+  }});
   startRenderer(); syncUI();
 })();

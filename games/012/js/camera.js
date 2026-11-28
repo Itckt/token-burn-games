@@ -134,7 +134,14 @@
       const roll = -0.135 * this.overviewBlend;
       const up = add(scale(vertical, Math.cos(roll)), scale(right, Math.sin(roll)));
       let desiredDistance = homeDistance;
-      if (body) desiredDistance = body.radius * (body.id === "saturn" ? 15 : 10.5);
+      if (body) {
+        const extent = body.radius * (body.id === "saturn" ? 2.28 : 1);
+        const halfAngle = Math.atan(halfFovTangent * Math.min(1, aspect));
+        // Keep the familiar desktop close-up, but fit the full globe (and
+        // Saturn's rings) when the expanded map is a tall phone viewport.
+        desiredDistance = Math.max(body.radius * (body.id === "saturn" ? 15 : 10.5),
+          extent * 1.1 / Math.sin(halfAngle));
+      }
       if (framed) {
         const halfAngle = Math.atan(halfFovTangent * Math.min(1, aspect));
         desiredDistance = (framed.track + framed.radius) * 1.1 / Math.sin(halfAngle);
@@ -192,14 +199,16 @@
   // Reserve the stage controls, map key and visible disks before placing text.
   function labelLayout(points, selected, width, height, showKey = false, showTrails = false) {
     const placed = [];
-    const keyHeight = (showKey ? 56 : 40) + (showTrails ? 18 : 0);
+    // The legend sits above the 44px touch controls, rather than on the
+    // bottom edge. Reserve its full vertical reach, including wrapped trails.
+    const keyHeight = showKey || showTrails ? (showKey && showTrails ? 112 : 90) : 40;
     const sorted = points.slice().sort((a, b) => (b.id === selected) - (a.id === selected)
       || a.depth - b.depth);
     const occupied = [
       { x: 0, y: 0, w: Math.min(177, width * 0.6), h: 49 },
-      { x: width - 58, y: 0, w: 58, h: 55 },
-      { x: 0, y: height - keyHeight, w: Math.min(235, width * 0.6), h: keyHeight },
-      { x: width - 112, y: height - 50, w: 112, h: 50 }
+      { x: width - 64, y: 0, w: 64, h: 66 },
+      { x: 0, y: height - keyHeight, w: Math.min(280, width * 0.8), h: keyHeight },
+      { x: width - 158, y: height - 70, w: 158, h: 70 }
     ];
     const overlaps = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x
       && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -226,7 +235,29 @@
     return placed;
   }
 
-  const api = { FOV, HOME, fitDistance, OrbitCamera, screenBodies, covered, pickBody, labelLayout };
+  // Harbour coordinates use east, up and south. A horizontal field of view
+  // lets the establishing shot include all three roofs on a narrow screen.
+  function harbourView(bearingDeg, elevationDeg, horizontalFov, aspect) {
+    const az = radians(bearingDeg), alt = radians(elevationDeg);
+    const right = [Math.cos(az), 0, Math.sin(az)];
+    const forward = [Math.sin(az) * Math.cos(alt), Math.sin(alt), -Math.cos(az) * Math.cos(alt)];
+    const up = cross(right, forward);
+    const halfX = Math.tan(radians(horizontalFov) / 2);
+    // On very wide panels extend the sides of the frame; reserve enough
+    // vertical angle for the roof labels above the two tallest towers.
+    const halfY = halfX / Math.min(aspect, 3);
+    const matrix = multiply(perspective(2 * Math.atan(halfY), aspect, 1, 10000), lookAt([0,0,0], forward));
+    return { matrix, forward, right: scale(right, halfY * aspect), up: scale(up, halfY) };
+  }
+
+  function harbourAimAt(view, x, y) {
+    const ray = add(view.forward, add(scale(view.right, x), scale(view.up, y)));
+    return { bearing: wrap(Math.atan2(ray[0], -ray[2])) * 180 / Math.PI,
+      elevation: Math.atan2(ray[1], Math.hypot(ray[0], ray[2])) * 180 / Math.PI };
+  }
+
+  const api = { FOV, HOME, fitDistance, OrbitCamera, screenBodies, covered, pickBody, labelLayout,
+    harbourView, harbourAimAt };
   if (common) module.exports = api;
   else (root.OrbitAtlas ||= {}).camera = api;
 })(globalThis);
